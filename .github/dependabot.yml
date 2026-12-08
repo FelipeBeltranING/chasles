@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Espera 7 días antes de proponer una versión recién publicada
+    # (protege frente a versiones comprometidas que se retiran en pocas horas).
+    cooldown:
+      default-days: 7
+    # Un solo PR semanal para todas las dependencias de desarrollo.
+    groups:
+      dev-dependencies:
+        dependency-type: development
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

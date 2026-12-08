@@ -1,0 +1,87 @@
+{
+  "name": "chasles",
+  "version": "0.0.0",
+  "description": "3D projective geometric algebra (PGA) for the web: motors, points, lines and planes in TypeScript, with GLSL/WGSL shaders and a three.js adapter.",
+  "license": "MIT",
+  "keywords": [
+    "pga",
+    "geometric-algebra",
+    "projective-geometric-algebra",
+    "motor",
+    "rigid-body",
+    "screw",
+    "webgpu",
+    "wgsl",
+    "glsl",
+    "threejs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FelipeBeltranING/chasles.git"
+  },
+  "homepage": "https://github.com/FelipeBeltranING/chasles#readme",
+  "bugs": "https://github.com/FelipeBeltranING/chasles/issues",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./motor": {
+      "types": "./dist/motor.d.ts",
+      "import": "./dist/motor.js"
+    },
+    "./rotor": {
+      "types": "./dist/rotor.d.ts",
+      "import": "./dist/rotor.js"
+    },
+    "./translator": {
+      "types": "./dist/translator.d.ts",
+      "import": "./dist/translator.js"
+    },
+    "./point": {
+      "types": "./dist/point.d.ts",
+      "import": "./dist/point.js"
+    },
+    "./line": {
+      "types": "./dist/line.d.ts",
+      "import": "./dist/line.js"
+    },
+    "./plane": {
+      "types": "./dist/plane.d.ts",
+      "import": "./dist/plane.js"
+    },
+    "./glsl": {
+      "types": "./dist/glsl/index.d.ts",
+      "import": "./dist/glsl/index.js"
+    },
+    "./wgsl": {
+      "types": "./dist/wgsl/index.d.ts",
+      "import": "./dist/wgsl/index.js"
+    },
+    "./three": {
+      "types": "./dist/three/index.d.ts",
+      "import": "./dist/three/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "fast-check": "^4.11.0",
+    "ganja.js": "^1.0.204",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

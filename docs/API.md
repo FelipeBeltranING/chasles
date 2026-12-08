@@ -10,7 +10,7 @@ todo movimiento rígido es un movimiento helicoidal, que es exactamente lo que r
 
 ## 1. Principios
 
-1. **Cero dependencias en runtime.** `three` es una *peer dependency* opcional y solo la usa `chasles/three`.
+1. **Cero dependencias en runtime.** `three` es una _peer dependency_ opcional y solo la usa `chasles/three`.
 2. **Tipos especializados, no multivectores genéricos.** Cada objeto guarda solo los componentes
    que puede tener (un motor tiene 8, no 16).
 3. **Estilo glMatrix:** funciones puras sobre `Float32Array`, con parámetro de salida `out` como
@@ -25,14 +25,14 @@ todo movimiento rígido es un movimiento helicoidal, que es exactamente lo que r
 
 ## 2. Convenciones
 
-| Convención | Propuesta | Alternativa |
-|---|---|---|
-| Base | Estilo Klein / bivector.net: `e23, e31, e12` y `e032, e013, e021` **(decidido)** | Orden lexicográfico de ganja.js: `e12, e13, e23` y `e012, e013, e023` |
-| Métrica | `e0² = 0`, `e1² = e2² = e3² = 1` | — |
-| Sentido de giro | Ángulo positivo = regla de la mano derecha (igual que three.js y glMatrix) **(decidido)** | Signo de Klein (por verificar con tests) |
-| Composición | `mul(out, a, b)` = aplicar primero `b` y luego `a` (como matrices y como glMatrix) | Al revés (primero `a`) |
-| Matrices | `Float32Array(16)` por columnas (como WebGL, three.js y glMatrix) | — |
-| Cuaterniones | `[x, y, z, w]` (como three.js y glMatrix) | — |
+| Convención      | Propuesta                                                                                 | Alternativa                                                           |
+| --------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Base            | Estilo Klein / bivector.net: `e23, e31, e12` y `e032, e013, e021` **(decidido)**          | Orden lexicográfico de ganja.js: `e12, e13, e23` y `e012, e013, e023` |
+| Métrica         | `e0² = 0`, `e1² = e2² = e3² = 1`                                                          | —                                                                     |
+| Sentido de giro | Ángulo positivo = regla de la mano derecha (igual que three.js y glMatrix) **(decidido)** | Signo de Klein (por verificar con tests)                              |
+| Composición     | `mul(out, a, b)` = aplicar primero `b` y luego `a` (como matrices y como glMatrix)        | Al revés (primero `a`)                                                |
+| Matrices        | `Float32Array(16)` por columnas (como WebGL, three.js y glMatrix)                         | —                                                                     |
+| Cuaterniones    | `[x, y, z, w]` (como three.js y glMatrix)                                                 | —                                                                     |
 
 Con la base propuesta, un punto se guarda literalmente como `[x, y, z, w]` y un plano como
 `[a, b, c, d]` de la ecuación `ax + by + cz + d = 0`. Además cada componente euclidiano del motor
@@ -48,31 +48,31 @@ pasar un `Plane` donde se espera un `Point` aunque ambos midan 4. La marca no ex
 declare const kind: unique symbol;
 type Tagged<K extends string> = Float32Array & { readonly [kind]: K };
 
-export type Motor      = Tagged<'Motor'>;      // 8 floats
-export type Rotor      = Tagged<'Rotor'>;      // 4 floats
+export type Motor = Tagged<'Motor'>; // 8 floats
+export type Rotor = Tagged<'Rotor'>; // 4 floats
 export type Translator = Tagged<'Translator'>; // 3 floats
-export type Point      = Tagged<'Point'>;      // 4 floats
-export type Line       = Tagged<'Line'>;       // 6 floats (también sirve como bivector general)
-export type Plane      = Tagged<'Plane'>;      // 4 floats
+export type Point = Tagged<'Point'>; // 4 floats
+export type Line = Tagged<'Line'>; // 6 floats (también sirve como bivector general)
+export type Plane = Tagged<'Plane'>; // 4 floats
 
 // Entradas de solo lectura (como ReadonlyVec3 de glMatrix)
-export type ReadonlyMotor = Readonly<Motor>;   // ídem ReadonlyRotor, ReadonlyPoint, ...
+export type ReadonlyMotor = Readonly<Motor>; // ídem ReadonlyRotor, ReadonlyPoint, ...
 
 // Tipos "de fuera" (glMatrix, three.js .toArray(), arrays normales)
-export type Vec3Like = ArrayLike<number>;      // [x, y, z]
-export type QuatLike = ArrayLike<number>;      // [x, y, z, w]
-export type Mat4Like = ArrayLike<number>;      // 16, por columnas
+export type Vec3Like = ArrayLike<number>; // [x, y, z]
+export type QuatLike = ArrayLike<number>; // [x, y, z, w]
+export type Mat4Like = ArrayLike<number>; // 16, por columnas
 export type OutArray = { [i: number]: number };
 ```
 
-| Tipo | Floats | Índice → componente | Notas |
-|---|---|---|---|
-| `Motor` | 8 | `0:s  1:e23  2:e31  3:e12 │ 4:e01  5:e02  6:e03  7:e0123` | Dos `vec4`: parte que rota (`r`) y parte ideal (`d`). Los 4 primeros son un `Rotor`. |
-| `Rotor` | 4 | `0:s  1:e23  2:e31  3:e12` | Con la convención propuesta, cuaternión `q = (−e23, −e31, −e12, s)`. |
-| `Translator` | 3 | `0:e01  1:e02  2:e03` | El escalar vale 1 implícitamente. Trasladar por `t` da `[−tx/2, −ty/2, −tz/2]`. |
-| `Point` | 4 | `0:e032  1:e013  2:e021  3:e123` | `= [x, y, z, w]`. Con `w = 0` es un punto ideal (una dirección). |
-| `Line` | 6 | `0:e23  1:e31  2:e12 │ 3:e01  4:e02  5:e03` | Parte euclidiana (dirección) y parte ideal (momento): coordenadas de Plücker. |
-| `Plane` | 4 | `0:e1  1:e2  2:e3  3:e0` | `= [a, b, c, d]` con `ax + by + cz + d = 0`. |
+| Tipo         | Floats | Índice → componente                                       | Notas                                                                                |
+| ------------ | ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `Motor`      | 8      | `0:s  1:e23  2:e31  3:e12 │ 4:e01  5:e02  6:e03  7:e0123` | Dos `vec4`: parte que rota (`r`) y parte ideal (`d`). Los 4 primeros son un `Rotor`. |
+| `Rotor`      | 4      | `0:s  1:e23  2:e31  3:e12`                                | Con la convención propuesta, cuaternión `q = (−e23, −e31, −e12, s)`.                 |
+| `Translator` | 3      | `0:e01  1:e02  2:e03`                                     | El escalar vale 1 implícitamente. Trasladar por `t` da `[−tx/2, −ty/2, −tz/2]`.      |
+| `Point`      | 4      | `0:e032  1:e013  2:e021  3:e123`                          | `= [x, y, z, w]`. Con `w = 0` es un punto ideal (una dirección).                     |
+| `Line`       | 6      | `0:e23  1:e31  2:e12 │ 3:e01  4:e02  5:e03`               | Parte euclidiana (dirección) y parte ideal (momento): coordenadas de Plücker.        |
+| `Plane`      | 4      | `0:e1  1:e2  2:e3  3:e0`                                  | `= [a, b, c, d]` con `ax + by + cz + d = 0`.                                         |
 
 ¿Por qué `Translator` tiene 3 y no 4? Un traslador siempre puede escribirse con escalar 1;
 guardar ese 1 no aporta nada y así componer dos trasladores es una suma. Si prefieres 4 por
@@ -221,26 +221,26 @@ import { motor, point } from 'chasles';
 
 const R = motor.fromAxisAngle(motor.create(), [0, 1, 0], Math.PI / 2); // 90° alrededor de Y
 const T = motor.fromTranslation(motor.create(), [2, 0, 0]);
-const M = motor.mul(motor.create(), T, R);                             // primero R, luego T
+const M = motor.mul(motor.create(), T, R); // primero R, luego T
 
 const p = point.fromValues(1, 0, 0, 1);
-const q = motor.sandwichPoint(point.create(), M, p);                   // → [2, 0, −1, 1]
+const q = motor.sandwichPoint(point.create(), M, p); // → [2, 0, −1, 1]
 
-const half = motor.slerp(motor.create(), motor.create(), M, 0.5);      // mitad del helicoide
+const half = motor.slerp(motor.create(), motor.create(), M, 0.5); // mitad del helicoide
 mesh.matrix.fromArray(motor.toMat4(new Float32Array(16), half));
 ```
 
 ## 6. Casos límite (contrato que comprobarán los tests)
 
-| Caso | Comportamiento |
-|---|---|
-| Ángulo 0 en `fromAxisAngle` / `exp` | Identidad exacta; `exp` de un bivector puramente ideal da un traslador exacto (`D² = 0`). |
-| Ángulo π | `log` y `slerp` siguen bien definidos; el eje se recupera de la parte bivectorial. |
-| `M` y `−M` | Representan el mismo movimiento. `log` devuelve la rama principal (ángulo en [0, π]); `slerp` toma el camino corto. |
-| Motor sin normalizar | `sandwich*`, `toMat4` y `log` **asumen** motor normalizado (no lo comprueban, por velocidad). `normalize` e `invert` sí aceptan motores sin normalizar. |
-| `NaN` en la entrada | Se propaga a la salida. Nunca se lanza una excepción. |
-| Punto ideal en `toVec3` | Devuelve `±Infinity`/`NaN`; usa `point.isIdeal` antes si importa. |
-| `out` igual a una entrada | Permitido (aliasing seguro), como en glMatrix. |
+| Caso                                | Comportamiento                                                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ángulo 0 en `fromAxisAngle` / `exp` | Identidad exacta; `exp` de un bivector puramente ideal da un traslador exacto (`D² = 0`).                                                               |
+| Ángulo π                            | `log` y `slerp` siguen bien definidos; el eje se recupera de la parte bivectorial.                                                                      |
+| `M` y `−M`                          | Representan el mismo movimiento. `log` devuelve la rama principal (ángulo en [0, π]); `slerp` toma el camino corto.                                     |
+| Motor sin normalizar                | `sandwich*`, `toMat4` y `log` **asumen** motor normalizado (no lo comprueban, por velocidad). `normalize` e `invert` sí aceptan motores sin normalizar. |
+| `NaN` en la entrada                 | Se propaga a la salida. Nunca se lanza una excepción.                                                                                                   |
+| Punto ideal en `toVec3`             | Devuelve `±Infinity`/`NaN`; usa `point.isIdeal` antes si importa.                                                                                       |
+| `out` igual a una entrada           | Permitido (aliasing seguro), como en glMatrix.                                                                                                          |
 
 ## 7. Capas y paquetes
 
@@ -273,11 +273,11 @@ bench/              precisión f16/f32/f64 y velocidad; no se publica
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".":        { "types": "./dist/index.d.ts",       "import": "./dist/index.js" },
-    "./motor":  { "types": "./dist/motor.d.ts",       "import": "./dist/motor.js" },
-    "./glsl":   { "types": "./dist/glsl/index.d.ts",  "import": "./dist/glsl/index.js" },
-    "./wgsl":   { "types": "./dist/wgsl/index.d.ts",  "import": "./dist/wgsl/index.js" },
-    "./three":  { "types": "./dist/three/index.d.ts", "import": "./dist/three/index.js" }
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./motor": { "types": "./dist/motor.d.ts", "import": "./dist/motor.js" },
+    "./glsl": { "types": "./dist/glsl/index.d.ts", "import": "./dist/glsl/index.js" },
+    "./wgsl": { "types": "./dist/wgsl/index.d.ts", "import": "./dist/wgsl/index.js" },
+    "./three": { "types": "./dist/three/index.d.ts", "import": "./dist/three/index.js" }
   },
   "peerDependencies": { "three": ">=0.160.0" },
   "peerDependenciesMeta": { "three": { "optional": true } },
@@ -370,7 +370,7 @@ Decisiones menores con propuesta por defecto (dime si alguna no te convence):
 
 - `Translator` con 3 componentes (escalar 1 implícito) en vez de 4.
 - Nombres `sandwichPoint/Line/Plane` en el módulo del motor, en lugar de `point.transformMotor(out, p, m)` al estilo glMatrix.
-- Solo ESM (sin CommonJS), Node ≥ 18.
+- Solo ESM (sin CommonJS). La CI prueba con las versiones LTS de Node (22 y 24).
 - Prefijo `chs_` en las funciones de los shaders.
 - El adaptador three.js empieza por `WebGLRenderer` (GLSL vía `onBeforeCompile`); TSL/WebGPU después.
 
@@ -380,19 +380,19 @@ ganja.js `Algebra(3,0,1)` usa la base
 `1, e0, e1, e2, e3, e01, e02, e03, e12, e13, e23, e012, e013, e023, e123, e0123` (índices 0–15).
 Con la base propuesta (opción 2a), la traducción es:
 
-| chasles | ganja (índice) | Signo |
-|---|---|---|
-| `s` | `1` (0) | + |
-| `e1, e2, e3, e0` | `e1` (2), `e2` (3), `e3` (4), `e0` (1) | + |
-| `e23` | `e23` (10) | + |
-| `e31` | `e13` (9) | **−** |
-| `e12` | `e12` (8) | + |
-| `e01, e02, e03` | (5), (6), (7) | + |
-| `e032` | `e023` (13) | **−** |
-| `e013` | `e013` (12) | + |
-| `e021` | `e012` (11) | **−** |
-| `e123` | (14) | + |
-| `e0123` | (15) | + |
+| chasles          | ganja (índice)                         | Signo |
+| ---------------- | -------------------------------------- | ----- |
+| `s`              | `1` (0)                                | +     |
+| `e1, e2, e3, e0` | `e1` (2), `e2` (3), `e3` (4), `e0` (1) | +     |
+| `e23`            | `e23` (10)                             | +     |
+| `e31`            | `e13` (9)                              | **−** |
+| `e12`            | `e12` (8)                              | +     |
+| `e01, e02, e03`  | (5), (6), (7)                          | +     |
+| `e032`           | `e023` (13)                            | **−** |
+| `e013`           | `e013` (12)                            | +     |
+| `e021`           | `e012` (11)                            | **−** |
+| `e123`           | (14)                                   | +     |
+| `e0123`          | (15)                                   | +     |
 
 Comprobación: el punto `[x, y, z, 1]` de chasles es en ganja `e123 − x·e023 + y·e013 − z·e012`,
 que es justo lo que construye `createPoint` en el pga-3d-visualizer.
