@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The package homepage on npm now points to the demo,
+  <https://felipebeltraning.github.io/chasles/>.
+- Releases are published from GitHub Actions with npm trusted publishing, so each version carries
+  provenance.
+
 ## 0.1.0 (2026-12-09)
 
 First release.
