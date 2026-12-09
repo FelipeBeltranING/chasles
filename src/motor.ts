@@ -1,2 +1,285 @@
-// Pendiente: funciones del módulo motor (docs/API.md §4).
-export {};
+// Módulo motor: movimientos rígidos (rotación + traslación) como motores de PGA.
+//
+// Orden de componentes (docs/API.md §3):
+//   índice: 0  1    2    3    4    5    6    7
+//   base:   s  e23  e31  e12  e01  e02  e03  e0123
+//
+// Truco de implementación: por dentro, un motor es un cuaternión dual M = p + q·I,
+// con I = e0123 (I·I = 0):
+//   p = (x, y, z, w) = (−e23, −e31, −e12, s)       parte que rota
+//   q = (x, y, z, w) = ( e01,  e02,  e03, e0123)   parte que traslada (mezclada con la rotación)
+// Así, el producto de motores es (p₁ + q₁I)(p₂ + q₂I) = p₁p₂ + (p₁q₂ + q₁p₂)·I.
+import type {
+  Motor,
+  OutArray,
+  Point,
+  QuatLike,
+  ReadonlyMotor,
+  ReadonlyPoint,
+  Vec3Like,
+} from './types.js';
+
+/** Motor identidad (no mueve nada): `1 + 0·e23 + … + 0·e0123`. */
+export function create(): Motor {
+  const out = new Float32Array(8) as Motor;
+  out[0] = 1;
+  return out;
+}
+
+/** Motor nuevo con los mismos componentes que `a`. */
+export function clone(a: ReadonlyMotor): Motor {
+  return new Float32Array(a) as Motor;
+}
+
+/** Copia `a` en `out` sin reservar memoria. */
+export function copy(out: Motor, a: ReadonlyMotor): Motor {
+  out.set(a);
+  return out;
+}
+
+/** Escribe los 8 componentes en `out`, en el orden `s, e23, e31, e12, e01, e02, e03, e0123`. */
+export function set(
+  out: Motor,
+  s: number,
+  e23: number,
+  e31: number,
+  e12: number,
+  e01: number,
+  e02: number,
+  e03: number,
+  e0123: number,
+): Motor {
+  out[0] = s;
+  out[1] = e23;
+  out[2] = e31;
+  out[3] = e12;
+  out[4] = e01;
+  out[5] = e02;
+  out[6] = e03;
+  out[7] = e0123;
+  return out;
+}
+
+/** Motor nuevo a partir de sus 8 componentes, en el orden de `set`. */
+export function fromValues(
+  s: number,
+  e23: number,
+  e31: number,
+  e12: number,
+  e01: number,
+  e02: number,
+  e03: number,
+  e0123: number,
+): Motor {
+  return set(new Float32Array(8) as Motor, s, e23, e31, e12, e01, e02, e03, e0123);
+}
+
+/** Pone `out` a la identidad. */
+export function identity(out: Motor): Motor {
+  return set(out, 1, 0, 0, 0, 0, 0, 0, 0);
+}
+
+/**
+ * Rotación de `angle` radianes alrededor de un eje que pasa por el origen.
+ * El ángulo positivo sigue la regla de la mano derecha (como three.js y glMatrix).
+ * `axis` debe ser unitario: no se normaliza aquí, por velocidad.
+ *
+ * R = cos(θ/2) − sin(θ/2)·(ax·e23 + ay·e31 + az·e12); en cuaternión, (a·sin(θ/2), cos(θ/2)).
+ */
+export function fromAxisAngle(out: Motor, axis: Vec3Like, angle: number): Motor {
+  const h = angle * 0.5;
+  const sn = Math.sin(h);
+  return set(out, Math.cos(h), -sn * axis[0], -sn * axis[1], -sn * axis[2], 0, 0, 0, 0);
+}
+
+/**
+ * Traslación por el vector `v`.
+ *
+ * T = 1 − ½·(vx·e01 + vy·e02 + vz·e03). Es exacta: (e01)² = 0, así que exp(·) se corta en 1 + x.
+ */
+export function fromTranslation(out: Motor, v: Vec3Like): Motor {
+  return set(out, 1, 0, 0, 0, -0.5 * v[0], -0.5 * v[1], -0.5 * v[2], 0);
+}
+
+/**
+ * Primero rota con el cuaternión unitario `q` = [x, y, z, w] y luego traslada por `v`
+ * (como `mat4.fromRotationTranslation` de glMatrix).
+ *
+ * M = T·R: parte que rota = q; parte que traslada = t·q con t = (−v/2, 0).
+ */
+export function fromRotationTranslation(out: Motor, q: QuatLike, v: Vec3Like): Motor {
+  const qx = q[0];
+  const qy = q[1];
+  const qz = q[2];
+  const qw = q[3];
+  const tx = -0.5 * v[0];
+  const ty = -0.5 * v[1];
+  const tz = -0.5 * v[2];
+  return set(
+    out,
+    qw,
+    -qx,
+    -qy,
+    -qz,
+    tx * qw + ty * qz - tz * qy, // x de t·q
+    -tx * qz + ty * qw + tz * qx, // y de t·q
+    tx * qy - ty * qx + tz * qw, // z de t·q
+    -(tx * qx + ty * qy + tz * qz), // w de t·q
+  );
+}
+
+/**
+ * Composición de motores: `out = a·b`, que aplica primero `b` y luego `a` (como las matrices).
+ * Admite que `out` sea el mismo array que `a` o que `b`.
+ *
+ * Como cuaterniones duales: parte que rota = pa·pb; parte que traslada = pa·qb + qa·pb.
+ */
+export function mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor {
+  // Se leen todas las entradas antes de escribir en `out` (por si out === a u out === b).
+  const ax = -a[1];
+  const ay = -a[2];
+  const az = -a[3];
+  const aw = a[0];
+  const adx = a[4];
+  const ady = a[5];
+  const adz = a[6];
+  const adw = a[7];
+  const bx = -b[1];
+  const by = -b[2];
+  const bz = -b[3];
+  const bw = b[0];
+  const bdx = b[4];
+  const bdy = b[5];
+  const bdz = b[6];
+  const bdw = b[7];
+
+  // Parte que rota: pa·pb
+  const px = aw * bx + ax * bw + ay * bz - az * by;
+  const py = aw * by - ax * bz + ay * bw + az * bx;
+  const pz = aw * bz + ax * by - ay * bx + az * bw;
+  const pw = aw * bw - ax * bx - ay * by - az * bz;
+
+  // Parte que traslada: pa·qb + qa·pb
+  const qx =
+    aw * bdx + ax * bdw + ay * bdz - az * bdy + (adw * bx + adx * bw + ady * bz - adz * by);
+  const qy =
+    aw * bdy - ax * bdz + ay * bdw + az * bdx + (adw * by - adx * bz + ady * bw + adz * bx);
+  const qz =
+    aw * bdz + ax * bdy - ay * bdx + az * bdw + (adw * bz + adx * by - ady * bx + adz * bw);
+  const qw =
+    aw * bdw - ax * bdx - ay * bdy - az * bdz + (adw * bw - adx * bx - ady * by - adz * bz);
+
+  return set(out, pw, -px, -py, -pz, qx, qy, qz, qw);
+}
+
+/**
+ * Reverso M̃: cambia el signo de las 6 componentes bivectoriales.
+ * Si el motor está normalizado, M̃ deshace el movimiento (es su inverso).
+ */
+export function reverse(out: Motor, a: ReadonlyMotor): Motor {
+  return set(out, a[0], -a[1], -a[2], -a[3], -a[4], -a[5], -a[6], a[7]);
+}
+
+/**
+ * Núcleo privado del sándwich M·P·M̃ para el punto homogéneo (x, y, z, w).
+ * Escribe x', y', z' en out[o], out[o+1], out[o+2] y devuelve n = |r|² (1 si M está normalizado);
+ * el w' del sándwich es n·w. Si `euclidean` es true, divide x', y', z' entre n.
+ * Es el sándwich exacto también para motores sin normalizar.
+ */
+function sandwichXYZ(
+  out: OutArray,
+  o: number,
+  m: ReadonlyMotor,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  euclidean: boolean,
+): number {
+  // Mitad que rota (cuaternión r) y mitad que traslada (cuaternión d) del motor.
+  const rx = -m[1];
+  const ry = -m[2];
+  const rz = -m[3];
+  const rw = m[0];
+  const dx = m[4];
+  const dy = m[5];
+  const dz = m[6];
+  const dw = m[7];
+
+  const n = rw * rw + rx * rx + ry * ry + rz * rz;
+
+  // Giro de v = (x, y, z): (rw² − |r|²)·v + 2(r·v)·r + 2rw·(r × v). Da n·R(v).
+  const k = rw * rw - rx * rx - ry * ry - rz * rz;
+  const rv2 = 2 * (rx * x + ry * y + rz * z);
+  const cx = ry * z - rz * y;
+  const cy = rz * x - rx * z;
+  const cz = rx * y - ry * x;
+
+  // Traslación multiplicada por n: t = −2·vec(d·conj(r)).
+  const tx = -2 * (dx * rw - dw * rx + dz * ry - dy * rz);
+  const ty = -2 * (dy * rw - dw * ry + dx * rz - dz * rx);
+  const tz = -2 * (dz * rw - dw * rz + dy * rx - dx * ry);
+
+  // Las direcciones (w = 0) solo giran: la traslación va multiplicada por w.
+  const s = euclidean ? 1 / n : 1;
+  out[o] = (k * x + rv2 * rx + 2 * rw * cx + w * tx) * s;
+  out[o + 1] = (k * y + rv2 * ry + 2 * rw * cy + w * ty) * s;
+  out[o + 2] = (k * z + rv2 * rz + 2 * rw * cz + w * tz) * s;
+  return n;
+}
+
+/**
+ * Producto sándwich M·P·M̃: aplica el motor al punto `p` = [x, y, z, w].
+ * Los puntos (w = 1) giran y se trasladan; las direcciones (w = 0) solo giran.
+ * Con un motor sin normalizar el resultado sale escalado por n = |r|², igual que el sándwich.
+ */
+export function sandwichPoint(out: Point, m: ReadonlyMotor, p: ReadonlyPoint): Point {
+  const w = p[3];
+  const n = sandwichXYZ(out, 0, m, p[0], p[1], p[2], w, false);
+  out[3] = n * w;
+  return out;
+}
+
+/** Aplica el motor al punto euclidiano `v` = [x, y, z] y escribe [x', y', z'] en `out`. */
+export function sandwichVec3<T extends OutArray>(out: T, m: ReadonlyMotor, v: Vec3Like): T {
+  sandwichXYZ(out, 0, m, v[0], v[1], v[2], 1, true);
+  return out;
+}
+
+/**
+ * Matriz 4×4 por columnas (como three.js, glMatrix y WebGL) que hace lo mismo que `sandwichPoint`.
+ * Con un motor normalizado es la matriz rígida habitual (última casilla = 1).
+ */
+export function toMat4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
+  const x = -m[1];
+  const y = -m[2];
+  const z = -m[3];
+  const w = m[0];
+  const xx = x * x;
+  const yy = y * y;
+  const zz = z * z;
+  const ww = w * w;
+  const xy = x * y;
+  const xz = x * z;
+  const yz = y * z;
+  const wx = w * x;
+  const wy = w * y;
+  const wz = w * z;
+
+  // Columna 0, 1 y 2: el giro (cuaternión → matriz de rotación, sin suponer |r| = 1).
+  out[0] = ww + xx - yy - zz;
+  out[1] = 2 * (xy + wz);
+  out[2] = 2 * (xz - wy);
+  out[3] = 0;
+  out[4] = 2 * (xy - wz);
+  out[5] = ww - xx + yy - zz;
+  out[6] = 2 * (yz + wx);
+  out[7] = 0;
+  out[8] = 2 * (xz + wy);
+  out[9] = 2 * (yz - wx);
+  out[10] = ww - xx - yy + zz;
+  out[11] = 0;
+  // Columna 3: la traslación es lo que le pasa al origen (0, 0, 0, 1).
+  out[15] = sandwichXYZ(out, 12, m, 0, 0, 0, 1, false);
+  return out;
+}

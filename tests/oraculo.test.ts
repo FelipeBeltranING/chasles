@@ -3,48 +3,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { type Blade, fromGanja, GANJA_INDEX, LAYOUT, PGA, TO_GANJA, toGanja } from './ganja.js';
-
-// ganja.js guarda los coeficientes en Float32Array: la tolerancia es la de float32.
-const TOL = 1e-4;
-
-function expectClose(actual: readonly number[], expected: readonly number[]): void {
-  expect(actual).toHaveLength(expected.length);
-  actual.forEach((a, i) => {
-    const e = expected[i] ?? Number.NaN;
-    expect(Math.abs(a - e), `componente ${i}: ${a} frente a ${e}`).toBeLessThanOrEqual(
-      TOL * (1 + Math.abs(e)),
-    );
-  });
-}
-
-/** Punto [x, y, z, w] → [x/w, y/w, z/w]. */
-function euclidean([x = 0, y = 0, z = 0, w = 1]: readonly number[]): number[] {
-  return [x / w, y / w, z / w];
-}
-
-/** Rotación con cuaternión unitario [x, y, z, w]: v' = v + 2w(q×v) + 2q×(q×v). */
-function rotateByQuat(q: readonly number[], v: readonly number[]): number[] {
-  const [qx = 0, qy = 0, qz = 0, qw = 1] = q;
-  const [vx = 0, vy = 0, vz = 0] = v;
-  const cx = qy * vz - qz * vy;
-  const cy = qz * vx - qx * vz;
-  const cz = qx * vy - qy * vx;
-  return [
-    vx + 2 * (qw * cx + qy * cz - qz * cy),
-    vy + 2 * (qw * cy + qz * cx - qx * cz),
-    vz + 2 * (qw * cz + qx * cy - qy * cx),
-  ];
-}
-
-const coord = fc.double({ min: -10, max: 10, noNaN: true });
-const vec3 = fc.tuple(coord, coord, coord);
-const unitAxis = vec3
-  .filter((v) => Math.hypot(...v) > 0.1)
-  .map((v) => {
-    const n = Math.hypot(...v);
-    return [v[0] / n, v[1] / n, v[2] / n] as const;
-  });
-const angle = fc.double({ min: -2 * Math.PI, max: 2 * Math.PI, noNaN: true });
+import { angle, coord, euclidean, expectClose, rotateByQuat, unitAxis, vec3 } from './helpers.js';
 
 /** Rotor de chasles según §3: q = (a·sin(θ/2), cos(θ/2)) y rotor = [s, −qx, −qy, −qz]. */
 function rotorFromAxisAngle(axis: readonly number[], theta: number): number[] {
