@@ -22,6 +22,8 @@ declare module 'ganja.js' {
     /** Producto sándwich a·b·ã. */
     sw(a: Multivector, b: Multivector): Multivector;
     Reverse(a: Multivector): Multivector;
+    /** Exponencial (en PGA, de un bivector da un motor). */
+    exp(a: Multivector): Multivector;
   }
 
   export default function Algebra(p: number, q?: number, r?: number): PgaAlgebra;

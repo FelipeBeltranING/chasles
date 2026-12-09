@@ -1,0 +1,206 @@
+// Tests del módulo motor: cada función se compara con ganja.js (el "juez") usando motores y
+// puntos aleatorios generados por fast-check, incluidos motores sin normalizar.
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import * as motor from '../src/motor.js';
+import * as point from '../src/point.js';
+import { fromGanja, LAYOUT, PGA, toGanja } from './ganja.js';
+import { angle, anyMotor, anyPoint, euclidean, expectClose, unitAxis, vec3 } from './helpers.js';
+
+/** Resultado de ganja.js leído en el orden de componentes de un Motor. */
+const ganjaMotor = (mv: Parameters<typeof fromGanja>[1]) => fromGanja(LAYOUT.Motor, mv);
+const g = (m: ArrayLike<number>) => toGanja(LAYOUT.Motor, m);
+
+/** Motor rígido normalizado: gira `theta` alrededor de `axis` y luego traslada `t`. */
+const rigidMotor = fc.tuple(unitAxis, angle, vec3).map(([axis, theta, t]) => {
+  const R = motor.fromAxisAngle(motor.create(), axis, theta);
+  const T = motor.fromTranslation(motor.create(), t);
+  return motor.mul(motor.create(), T, R);
+});
+
+describe('creación y copia', () => {
+  it('create e identity dan el motor identidad', () => {
+    expect(Array.from(motor.create())).toEqual([1, 0, 0, 0, 0, 0, 0, 0]);
+    const m = motor.fromValues(1, 2, 3, 4, 5, 6, 7, 8);
+    expect(Array.from(motor.identity(m))).toEqual([1, 0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('fromValues y set siguen el orden s, e23, e31, e12, e01, e02, e03, e0123', () => {
+    expect(Array.from(motor.fromValues(1, 2, 3, 4, 5, 6, 7, 8))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it('clone hace una copia independiente y copy copia sin reservar memoria', () => {
+    const a = motor.fromValues(1, 2, 3, 4, 5, 6, 7, 8);
+    const b = motor.clone(a);
+    b[0] = 99;
+    expect(a[0]).toBe(1);
+    const out = motor.create();
+    expect(motor.copy(out, a)).toBe(out);
+    expect(Array.from(out)).toEqual(Array.from(a));
+  });
+});
+
+describe('mul y reverse frente a ganja.js', () => {
+  it('mul(a, b) es el producto geométrico a·b, para cualquier par de motores', () => {
+    fc.assert(
+      fc.property(anyMotor, anyMotor, (a, b) => {
+        expectClose(motor.mul(motor.create(), a, b), ganjaMotor(PGA.Mul(g(a), g(b))));
+      }),
+    );
+  });
+
+  it('mul funciona aunque out sea la misma entrada (out === a u out === b)', () => {
+    fc.assert(
+      fc.property(anyMotor, anyMotor, (a, b) => {
+        const expected = motor.mul(motor.create(), a, b);
+        expectClose(motor.mul(motor.clone(a), motor.clone(a), b), expected);
+        const bb = motor.clone(b);
+        expectClose(motor.mul(bb, a, bb), expected);
+      }),
+    );
+  });
+
+  it('reverse es el reverso M̃ de ganja.js', () => {
+    fc.assert(
+      fc.property(anyMotor, (a) => {
+        expectClose(motor.reverse(motor.create(), a), ganjaMotor(PGA.Reverse(g(a))));
+      }),
+    );
+  });
+
+  it('un motor normalizado por su reverso da la identidad', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const r = motor.reverse(motor.create(), m);
+        expectClose(motor.mul(motor.create(), m, r), motor.create());
+      }),
+    );
+  });
+});
+
+describe('constructores', () => {
+  it('fromAxisAngle es exp(−θ/2 · L), con L la recta del eje por el origen', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, (axis, theta) => {
+        const L = toGanja(LAYOUT.Line, [axis[0], axis[1], axis[2], 0, 0, 0]);
+        const expected = ganjaMotor(PGA.exp(PGA.Mul(L, -theta / 2)));
+        expectClose(motor.fromAxisAngle(motor.create(), axis, theta), expected);
+      }),
+    );
+  });
+
+  it('fromTranslation es 1 − ½·(tx·e01 + ty·e02 + tz·e03)', () => {
+    fc.assert(
+      fc.property(vec3, (t) => {
+        const D = toGanja(LAYOUT.Line, [0, 0, 0, t[0], t[1], t[2]]);
+        const expected = ganjaMotor(PGA.Add(1, PGA.Mul(D, -0.5)));
+        expectClose(motor.fromTranslation(motor.create(), t), expected);
+      }),
+    );
+  });
+
+  it('fromRotationTranslation(q, v) es igual a mul(traslación v, rotación q)', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, vec3, (axis, theta, v) => {
+        const s = Math.sin(theta / 2);
+        const q = [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(theta / 2)];
+        const R = motor.fromAxisAngle(motor.create(), axis, theta);
+        const T = motor.fromTranslation(motor.create(), v);
+        expectClose(
+          motor.fromRotationTranslation(motor.create(), q, v),
+          motor.mul(motor.create(), T, R),
+        );
+      }),
+    );
+  });
+});
+
+describe('aplicar el motor', () => {
+  it('sandwichPoint es M·P·M̃ de ganja.js, para cualquier motor y cualquier punto', () => {
+    fc.assert(
+      fc.property(anyMotor, anyPoint, (m, p) => {
+        const expected = fromGanja(LAYOUT.Point, PGA.sw(g(m), toGanja(LAYOUT.Point, p)));
+        expectClose(motor.sandwichPoint(point.create(), m, p), expected);
+      }),
+    );
+  });
+
+  it('sandwichPoint admite que out sea el propio punto', () => {
+    fc.assert(
+      fc.property(anyMotor, anyPoint, (m, p) => {
+        const expected = motor.sandwichPoint(point.create(), m, p);
+        const same = point.fromValues(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0, p[3] ?? 0);
+        expectClose(motor.sandwichPoint(same, m, same), expected);
+      }),
+    );
+  });
+
+  it('sandwichVec3 da el punto euclidiano de sandwichPoint', () => {
+    fc.assert(
+      fc.property(rigidMotor, vec3, (m, v) => {
+        const p = motor.sandwichPoint(point.create(), m, point.fromValues(v[0], v[1], v[2], 1));
+        expectClose(motor.sandwichVec3([0, 0, 0], m, v), euclidean(p));
+      }),
+    );
+  });
+
+  it('toMat4 por un punto da lo mismo que sandwichPoint, para cualquier motor', () => {
+    fc.assert(
+      fc.property(anyMotor, anyPoint, (m, p) => {
+        const a = motor.toMat4(new Float32Array(16), m);
+        // Matriz por columnas: fila r = a[r], a[4 + r], a[8 + r], a[12 + r].
+        const mp = [0, 1, 2, 3].map(
+          (r) =>
+            (a[r] ?? 0) * (p[0] ?? 0) +
+            (a[4 + r] ?? 0) * (p[1] ?? 0) +
+            (a[8 + r] ?? 0) * (p[2] ?? 0) +
+            (a[12 + r] ?? 0) * (p[3] ?? 0),
+        );
+        expectClose(mp, motor.sandwichPoint(point.create(), m, p));
+      }),
+    );
+  });
+
+  it('toMat4 de una traslación pone el vector en la última columna', () => {
+    const a = motor.toMat4(new Float32Array(16), motor.fromTranslation(motor.create(), [1, 2, 3]));
+    expect(Array.from(a)).toEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 3, 1]);
+  });
+
+  it('ejemplo de docs/API.md: girar 90° en Y y trasladar [2, 0, 0] lleva (1, 0, 0) a (2, 0, −1)', () => {
+    const R = motor.fromAxisAngle(motor.create(), [0, 1, 0], Math.PI / 2);
+    const T = motor.fromTranslation(motor.create(), [2, 0, 0]);
+    const M = motor.mul(motor.create(), T, R);
+    const q = motor.sandwichPoint(point.create(), M, point.fromValues(1, 0, 0, 1));
+    expectClose(q, [2, 0, -1, 1]);
+  });
+
+  it('las direcciones (w = 0) giran pero no se trasladan', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, vec3, vec3, (axis, theta, t, v) => {
+        const R = motor.fromAxisAngle(motor.create(), axis, theta);
+        const M = motor.mul(motor.create(), motor.fromTranslation(motor.create(), t), R);
+        const d = point.fromValues(v[0], v[1], v[2], 0);
+        expectClose(
+          motor.sandwichPoint(point.create(), M, d),
+          motor.sandwichPoint(point.create(), R, d),
+        );
+      }),
+    );
+  });
+});
+
+describe('casos límite', () => {
+  it('ángulo 0 da exactamente la identidad', () => {
+    const m = motor.fromAxisAngle(motor.create(), [0, 0, 1], 0);
+    expect(m[0]).toBe(1);
+    for (let i = 1; i < 8; i++) expect(Math.abs(m[i] ?? Number.NaN)).toBe(0);
+  });
+
+  it('un NaN en la entrada se propaga a la salida sin lanzar excepciones', () => {
+    const a = motor.fromValues(Number.NaN, 0, 0, 0, 0, 0, 0, 0);
+    const out = motor.mul(motor.create(), a, motor.create());
+    expect(Number.isNaN(out[0])).toBe(true);
+    const p = motor.sandwichPoint(point.create(), a, point.fromValues(1, 2, 3, 1));
+    expect(Number.isNaN(p[3])).toBe(true);
+  });
+});
