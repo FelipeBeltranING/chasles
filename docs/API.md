@@ -410,6 +410,26 @@ createMotorInstances(geometry: BufferGeometry, count: number): {
 patchMaterialForMotors<T extends Material>(material: T): T             // onBeforeCompile, inyecta motorGLSL
 ```
 
+Notas del adaptador (§7.5):
+
+- `three` es una dependencia _peer_ **opcional** (`>=0.187.0`, la versión probada): solo hace
+  falta si se importa `chasles/three`.
+- Los atributos por instancia se llaman `chs_motorR` y `chs_motorD`. `createMotorInstances`
+  funciona con un `InstancedMesh` (con su `instanceMatrix` en la identidad) o con una
+  `InstancedBufferGeometry`. three.js calcula la esfera envolvente sin los motores: hay que poner
+  `frustumCulled = false` o calcularla a mano.
+- `patchMaterialForMotors` aplica el motor después del skinning y de los morph targets, justo
+  donde three.js aplicaría `instanceMatrix`: la posición con `chs_applyPoint` y la normal y la
+  tangente con `chs_applyDirection`. Sirve para los materiales de malla y para
+  `MeshDepthMaterial`/`MeshDistanceMaterial`; para que las sombras se muevan, hay que parchear
+  también el `customDepthMaterial`. Con otro tipo de material no cambia nada y avisa por consola.
+- `motorFromObject3D` y `motorFromMatrix4` ignoran la escala. Una escala negativa (reflexión) no
+  es un movimiento rígido y no se admite.
+- **Verificación en GPU:** `tests/gpu/three.html` dibuja 400 instancias con motores y con
+  `instanceMatrix` y compara las imágenes píxel a píxel. Resultado el 2026-12-09 en una NVIDIA
+  Ampere, con `MeshNormalMaterial` y `MeshStandardMaterial`: 1 píxel distinto de 28 441
+  dibujados, en un borde.
+
 ## 8. Fuera de la 0.1 (candidatos para después)
 
 - Operaciones por lotes sobre buffers grandes sin crear vistas: `motor.sandwichPointArray(outBuf, m, pointsBuf, count)`.
