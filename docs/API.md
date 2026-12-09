@@ -1,8 +1,7 @@
-# chasles: borrador de la API pública (v0.1)
+# chasles: API pública (v0.1)
 
-> **Estado: BORRADOR revisado.** Aún no hay código de implementación. Las cuatro decisiones
-> principales de la §9 están tomadas; las menores siguen con su propuesta por defecto mientras
-> nadie diga lo contrario.
+> **Estado:** implementada (v0.1 en desarrollo). Este documento empezó como borrador del diseño;
+> las notas de cada sección recogen lo que se decidió y se verificó al implementarlo.
 
 `chasles` es una librería de álgebra geométrica proyectiva 3D (PGA, Cl(3,0,1)) para la web,
 en TypeScript, sin dependencias en tiempo de ejecución. El nombre viene del teorema de Chasles:
@@ -286,15 +285,15 @@ mesh.matrix.fromArray(motor.toMat4(new Float32Array(16), half));
 
 ## 6. Casos límite (contrato que comprobarán los tests)
 
-| Caso                                | Comportamiento                                                                                                                                          |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ángulo 0 en `fromAxisAngle` / `exp` | Identidad exacta; `exp` de un bivector puramente ideal da un traslador exacto (`D² = 0`).                                                               |
-| Ángulo π                            | `log` y `slerp` siguen bien definidos; el eje se recupera de la parte bivectorial.                                                                      |
-| `M` y `−M`                          | Representan el mismo movimiento. `log` devuelve la rama principal (ángulo en [0, π]); `slerp` toma el camino corto.                                     |
-| Motor sin normalizar                | `sandwich*`, `toMat4` y `log` **asumen** motor normalizado (no lo comprueban, por velocidad). `normalize` e `invert` sí aceptan motores sin normalizar. |
-| `NaN` en la entrada                 | Se propaga a la salida. Nunca se lanza una excepción.                                                                                                   |
-| Punto ideal en `toVec3`             | Devuelve `±Infinity`/`NaN`; usa `point.isIdeal` antes si importa.                                                                                       |
-| `out` igual a una entrada           | Permitido (aliasing seguro), como en glMatrix.                                                                                                          |
+| Caso                                | Comportamiento                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ángulo 0 en `fromAxisAngle` / `exp` | Identidad exacta; `exp` de un bivector puramente ideal da un traslador exacto (`D² = 0`).                                                                                                                                                                                                                                           |
+| Ángulo π                            | `log` y `slerp` siguen bien definidos; el eje se recupera de la parte bivectorial.                                                                                                                                                                                                                                                  |
+| `M` y `−M`                          | Representan el mismo movimiento. `log` devuelve la rama principal (ángulo en [0, π]); `slerp` toma el camino corto.                                                                                                                                                                                                                 |
+| Motor sin normalizar                | `sandwichPoint`, `sandwichVec3`, `sandwichDirection`, `toMat4`, `toMat3x4`, `getTranslation`, `toRotationTranslation`, `normalize` e `invert` lo aceptan (dividen entre \|r\|² o lo dejan en el peso). `sandwichLine`, `sandwichPlane`, `log`, `slerp` y `getScrew` **asumen** motor normalizado (no lo comprueban, por velocidad). |
+| `NaN` en la entrada                 | Se propaga a la salida. Nunca se lanza una excepción.                                                                                                                                                                                                                                                                               |
+| Punto ideal en `toVec3`             | Devuelve `±Infinity`/`NaN`; usa `point.isIdeal` antes si importa.                                                                                                                                                                                                                                                                   |
+| `out` igual a una entrada           | Permitido (aliasing seguro), como en glMatrix.                                                                                                                                                                                                                                                                                      |
 
 ## 7. Capas y paquetes
 

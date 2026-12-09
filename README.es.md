@@ -1,0 +1,203 @@
+# chasles
+
+**Álgebra geométrica proyectiva 3D (PGA) para la web.** Motores, puntos, rectas y planos en
+TypeScript, con shaders GLSL/WGSL y un adaptador para three.js. Es como glMatrix, pero para la
+PGA.
+
+_[Read in English](README.md)_
+
+El nombre viene del **teorema de Chasles**: todo movimiento rígido es un movimiento de tornillo,
+un giro alrededor de un eje combinado con un avance a lo largo de él. Un **motor** guarda
+exactamente eso en 8 números. Una matriz 4×4 necesita 16.
+
+- **Sin dependencias en tiempo de ejecución.** three.js es una dependencia _peer_ opcional que
+  solo usa `chasles/three`.
+- **API al estilo de glMatrix.** Funciones puras sobre `Float32Array` con el parámetro de salida
+  `out` primero. No reserva memoria en el camino rápido, y el empaquetador puede quitar lo que
+  no uses.
+- **El mismo formato en CPU y GPU.** Un motor se sube a un shader tal cual, como dos `vec4`.
+- **Comprobada contra las referencias.** Las fórmulas están escritas a mano a partir de la
+  literatura de PGA y se prueban con tests de propiedades (miles de casos al azar) contra
+  [ganja.js](https://github.com/enkimute/ganja.js). Los shaders y el adaptador de three.js están
+  verificados en una GPU real.
+
+> **Estado:** v0.1 en desarrollo. Todavía no está publicada en npm.
+
+## Instalación
+
+```sh
+npm install chasles            # próximamente
+npm install three              # solo si usas chasles/three
+```
+
+Solo ESM. Funciona en navegadores, en Node 22 o posterior y con empaquetadores.
+
+## Primeros pasos
+
+```ts
+import { motor, point } from 'chasles';
+
+// 90° alrededor del eje Y y luego 2 unidades en X.
+const R = motor.fromAxisAngle(motor.create(), [0, 1, 0], Math.PI / 2);
+const T = motor.fromTranslation(motor.create(), [2, 0, 0]);
+const M = motor.mul(motor.create(), T, R); // primero R, luego T (como las matrices)
+
+const p = point.fromValues(1, 0, 0, 1); // [x, y, z, w]
+motor.sandwichPoint(point.create(), M, p); // → [2, 0, -1, 1]
+motor.sandwichVec3([0, 0, 0], M, [1, 0, 0]); // → [2, 0, -1]
+
+// Interpolar a lo largo del tornillo: velocidad constante y el mismo camino que el movimiento.
+const half = motor.slerp(motor.create(), motor.create(), M, 0.5); // half aplicado dos veces = M
+
+// A matriz 4×4 por columnas (WebGL, three.js, glMatrix).
+const matrix = motor.toMat4(new Float32Array(16), M);
+```
+
+### Tornillos
+
+```ts
+import { line, motor, point } from 'chasles';
+
+// Eje por (1, 0, 0) en dirección +Z: girar 90° y avanzar 3.
+const axis = line.fromPointDirection(line.create(), point.fromValues(1, 0, 0, 1), [0, 0, 1]);
+const S = motor.fromScrew(motor.create(), axis, Math.PI / 2, 3);
+motor.sandwichVec3([0, 0, 0], S, [0, 0, 0]); // → [1, -1, 3]
+
+// Y al revés: el eje, el ángulo y la distancia de cualquier motor.
+const params = [0, 0];
+motor.getScrew(line.create(), params, S); // params → [π/2, 3]
+```
+
+### Puntos, rectas y planos
+
+Unir e intersecar funciona igual para cualquier combinación, sin casos especiales.
+
+```ts
+import { line, plane, point } from 'chasles';
+
+const a = point.fromVec3(point.create(), [0, 0, 0]);
+const b = point.fromVec3(point.create(), [1, 0, 0]);
+const c = point.fromVec3(point.create(), [0, 1, 0]);
+
+const ground = plane.join(plane.create(), a, b, c); // z = 0, normal +Z
+const ray = line.join(
+  line.create(),
+  point.fromVec3(point.create(), [3, 4, 5]),
+  point.fromVec3(point.create(), [3, 4, -5]),
+);
+const hit = point.meetLinePlane(point.create(), ray, ground);
+point.toVec3([0, 0, 0], hit); // → [3, 4, 0]
+
+plane.signedDistance(ground, point.fromVec3(point.create(), [0, 0, 2])); // → 2
+```
+
+## Módulos
+
+| Import          | Qué hace                                                                                                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `motor`         | Movimientos rígidos (8 floats): componer, invertir, normalizar, `exp`/`log`, `slerp`/`nlerp`/`sqrt`, tornillos, aplicarlos a puntos, rectas y planos, y pasar de y a matrices y cuaterniones |
+| `rotor`         | Giros alrededor de ejes por el origen (4 floats). Un motor más barato                                                                                                                        |
+| `translator`    | Traslaciones (3 floats). Componer dos es una suma                                                                                                                                            |
+| `point`         | Puntos `[x, y, z, w]` (con `w = 0` es una dirección): intersecar tres planos o una recta y un plano, proyectar, medir distancias                                                             |
+| `line`          | Rectas en coordenadas de Plücker (6 floats): unir dos puntos, intersecar dos planos, distancia, ángulo                                                                                       |
+| `plane`         | Planos `[a, b, c, d]` con `ax + by + cz + d = 0`: por tres puntos o por una recta y un punto, distancia con signo                                                                            |
+| `chasles/glsl`  | `motorGLSL`: el motor en GLSL para WebGL (`chs_applyPoint`, `chs_mul`, `chs_toMat4`…)                                                                                                        |
+| `chasles/wgsl`  | `motorWGSL` y `motorWGSLf16`: lo mismo para WebGPU, en f32 y f16                                                                                                                             |
+| `chasles/three` | Adaptador para three.js: `Object3D` y `Matrix4` ⇄ motor, e _instancing_ con 8 floats por instancia en vez de 16                                                                              |
+
+La referencia completa, con las convenciones y el orden de las componentes, está en
+[docs/API.md](docs/API.md).
+
+## En la GPU
+
+```glsl
+// ShaderMaterial de three.js (position, viewMatrix y projectionMatrix los pone three.js).
+// Pega motorGLSL antes de main().
+uniform vec4 uMotorR; // los 4 primeros números del motor
+uniform vec4 uMotorD; // los 4 últimos
+void main() {
+  vec3 p = chs_applyPoint(uMotorR, uMotorD, position);
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}
+```
+
+```wgsl
+// WebGPU: motorWGSL define `struct Motor { r: vec4f, d: vec4f }`.
+let p = chs_apply_point(motors[i], position);
+```
+
+## Con three.js
+
+```ts
+import * as THREE from 'three';
+import { motor } from 'chasles';
+import { applyMotorToObject3D, createMotorInstances, patchMaterialForMotors } from 'chasles/three';
+
+// Mover un objeto: escribe su position y su quaternion (no toca la escala).
+applyMotorToObject3D(object, M);
+
+// Miles de instancias, cada una movida por su motor (32 bytes en vez de 64).
+const count = 10000;
+const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+const instances = createMotorInstances(geometry, count);
+const swarm = new THREE.InstancedMesh(
+  geometry,
+  patchMaterialForMotors(new THREE.MeshStandardMaterial()),
+  count,
+);
+swarm.frustumCulled = false; // three.js no sabe dónde ponen los motores a las instancias
+
+const m = motor.create();
+for (let i = 0; i < count; i++) {
+  motor.fromAxisAngle(m, [0, 1, 0], i * 0.01);
+  instances.motors.set(m, i * 8);
+}
+instances.update();
+```
+
+Sombras: hay que parchear también el `customDepthMaterial`. Ver las notas de
+[docs/API.md](docs/API.md) §7.5.
+
+## Rendimiento y precisión
+
+Números completos y método: [docs/BENCHMARKS.md](docs/BENCHMARKS.md). En resumen:
+
+- **CPU:** a la par que glMatrix en la mayoría de operaciones. Invertir es más barato que
+  `mat4.invert`. Aplicar un motor a un punto cuesta más que `vec3.transformMat4`, porque también
+  acepta motores sin normalizar y nunca deforma el resultado.
+- **GPU:** la mitad de memoria que una `mat4`. Hasta un 30 % más rápido cuando limita la
+  memoria, y unas 2,5 veces más rápido cuando cada hilo lee muchas transformaciones, como en el
+  skinning. En el _instancing_ clásico empatan.
+- **Precisión:** después de encadenar un millón de movimientos en Float32, el error de posición
+  es de 4 a 40 veces menor que con una `mat4`, y un motor nunca puede estirar ni torcer el
+  objeto.
+
+## Convenciones
+
+- Mano derecha: ángulo positivo según la regla de la mano derecha, como three.js y glMatrix.
+- `mul(out, a, b)` aplica primero `b` y luego `a`, como las matrices.
+- Matrices `Float32Array(16)` por columnas. Cuaterniones `[x, y, z, w]`.
+- Base de Klein / bivector.net: un punto es literalmente `[x, y, z, w]` y un plano `[a, b, c, d]`.
+- `M` y `-M` son el mismo movimiento.
+
+## Desarrollo
+
+```sh
+npm install
+npm run check      # tipos, lint, tests y build
+npm run bench      # mediciones de CPU y de precisión
+```
+
+Los tests de GPU (`tests/gpu/`) y las mediciones de GPU (`bench/gpu.html`) se ejecutan en el
+navegador: sirve la raíz del repositorio y ábrelos.
+
+## Referencias
+
+- C. Gunn y S. De Keninck, _3D PGA Cheat Sheet_, curso de SIGGRAPH 2019.
+- L. Dorst y S. De Keninck, _A Guided Tour to the Plane-Based Geometric Algebra PGA_, 2022.
+- [bivector.net](https://bivector.net), [Klein](https://www.jeremyong.com/klein/) y
+  [ganja.js](https://github.com/enkimute/ganja.js) (solo como oráculo en los tests).
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Felipe Beltrán
