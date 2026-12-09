@@ -55,6 +55,28 @@ const outVec = vec3.create();
 const outQ = quat.create();
 const outPoint = Float32Array.of(0, 0, 0, 1);
 
+// Como en una aplicación real: antes de medir se usan también las demás funciones, con salidas
+// de tipos distintos (Float32Array, arrays normales). Sin esto, una función interna compartida
+// puede parecer rápida aquí y ser varias veces más lenta en una aplicación (pasó con el sándwich).
+{
+  const line = new Float32Array(6);
+  const plane = new Float32Array(4);
+  const plain = [0, 0, 0];
+  const plainQ = [0, 0, 0, 1];
+  for (let i = 0; i < 200000; i++) {
+    const m = motors[i & mask];
+    motor.toMat4(outMat, m);
+    motor.toMat4(new Array(16), m);
+    motor.sandwichPoint(outPoint, m, homogeneous[i & mask]);
+    motor.sandwichVec3(plain, m, points[i & mask]);
+    motor.sandwichDirection(plain, m, points[i & mask]);
+    motor.sandwichLine(line, m, line);
+    motor.sandwichPlane(plane, m, plane);
+    motor.getTranslation(plain, m);
+    motor.toRotationTranslation(plainQ, plain, m);
+  }
+}
+
 /** Grupos de casos: [nombre del grupo, [[nombre, función que hace OPS operaciones]]]. */
 const groups = [
   [

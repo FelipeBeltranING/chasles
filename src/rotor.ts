@@ -192,26 +192,25 @@ export function slerp(out: Rotor, a: ReadonlyRotor, b: ReadonlyRotor, t: number)
 }
 
 /**
- * Núcleo privado: n·R(v) para v = (x, y, z), con n = |R|². Escribe en out[o..o+2] y devuelve n.
+ * Resultado de `rotateCore`: siempre el mismo Float64Array, para que el núcleo escriba en un solo
+ * tipo de array y V8 lo mantenga optimizado (como `core` en motor.ts).
+ */
+const core = new Float64Array(3);
+
+/**
+ * Núcleo privado: deja n·R(v) en `core` para v = (x, y, z) y devuelve n = |R|².
  * (s² − |r|²)·v + 2(r·v)·r + 2s·(r × v), con el cuaternión r = (−e23, −e31, −e12).
  */
-function rotateXYZ(
-  out: OutArray,
-  o: number,
-  r: ReadonlyRotor,
-  x: number,
-  y: number,
-  z: number,
-): number {
+function rotateCore(r: ReadonlyRotor, x: number, y: number, z: number): number {
   const rx = -(r[1] ?? 0);
   const ry = -(r[2] ?? 0);
   const rz = -(r[3] ?? 0);
   const rw = r[0] ?? 0;
   const k = rw * rw - rx * rx - ry * ry - rz * rz;
   const rv2 = 2 * (rx * x + ry * y + rz * z);
-  out[o] = k * x + rv2 * rx + 2 * rw * (ry * z - rz * y);
-  out[o + 1] = k * y + rv2 * ry + 2 * rw * (rz * x - rx * z);
-  out[o + 2] = k * z + rv2 * rz + 2 * rw * (rx * y - ry * x);
+  core[0] = k * x + rv2 * rx + 2 * rw * (ry * z - rz * y);
+  core[1] = k * y + rv2 * ry + 2 * rw * (rz * x - rx * z);
+  core[2] = k * z + rv2 * rz + 2 * rw * (rx * y - ry * x);
   return rw * rw + rx * rx + ry * ry + rz * rz;
 }
 
@@ -221,18 +220,20 @@ function rotateXYZ(
  */
 export function sandwichPoint(out: Point, r: ReadonlyRotor, p: ReadonlyPoint): Point {
   const w = p[3] ?? 0;
-  const n = rotateXYZ(out, 0, r, p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
+  const n = rotateCore(r, p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
+  out[0] = core[0];
+  out[1] = core[1];
+  out[2] = core[2];
   out[3] = n * w;
   return out;
 }
 
 /** Gira el vector `v` = [x, y, z]. Divide entre |R|², así que no hace falta normalizar. */
 export function sandwichVec3<T extends OutArray>(out: T, r: ReadonlyRotor, v: Vec3Like): T {
-  const n = rotateXYZ(out, 0, r, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0);
-  const inv = 1 / n;
-  out[0] = (out[0] ?? 0) * inv;
-  out[1] = (out[1] ?? 0) * inv;
-  out[2] = (out[2] ?? 0) * inv;
+  const inv = 1 / rotateCore(r, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0);
+  out[0] = core[0] * inv;
+  out[1] = core[1] * inv;
+  out[2] = core[2] * inv;
   return out;
 }
 
@@ -244,8 +245,14 @@ export function sandwichLine(out: Line, r: ReadonlyRotor, l: ReadonlyLine): Line
   const mx = l[3] ?? 0;
   const my = l[4] ?? 0;
   const mz = l[5] ?? 0;
-  rotateXYZ(out, 0, r, l[0] ?? 0, l[1] ?? 0, l[2] ?? 0);
-  rotateXYZ(out, 3, r, mx, my, mz);
+  rotateCore(r, l[0] ?? 0, l[1] ?? 0, l[2] ?? 0);
+  out[0] = core[0];
+  out[1] = core[1];
+  out[2] = core[2];
+  rotateCore(r, mx, my, mz);
+  out[3] = core[0];
+  out[4] = core[1];
+  out[5] = core[2];
   return out;
 }
 
@@ -255,7 +262,10 @@ export function sandwichLine(out: Line, r: ReadonlyRotor, l: ReadonlyLine): Line
  */
 export function sandwichPlane(out: Plane, r: ReadonlyRotor, p: ReadonlyPlane): Plane {
   const delta = p[3] ?? 0;
-  const n = rotateXYZ(out, 0, r, p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
+  const n = rotateCore(r, p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
+  out[0] = core[0];
+  out[1] = core[1];
+  out[2] = core[2];
   out[3] = n * delta;
   return out;
 }
