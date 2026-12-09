@@ -21,13 +21,13 @@ exactamente eso en 8 números. Una matriz 4×4 necesita 16.
   [ganja.js](https://github.com/enkimute/ganja.js). Los shaders y el adaptador de three.js están
   verificados en una GPU real.
 
-> **Estado:** v0.1 en desarrollo. Todavía no está publicada en npm.
+> **Estado:** 0.1, la primera versión. La API todavía puede cambiar antes de la 1.0.
 
 ## Instalación
 
 ```sh
-npm install chasles            # próximamente
-npm install three              # solo si usas chasles/three
+npm install chasles
+npm install three @types/three # solo si usas chasles/three
 ```
 
 Solo ESM. Funciona en navegadores, en Node 22 o posterior y con empaquetadores.

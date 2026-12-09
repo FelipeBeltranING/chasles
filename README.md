@@ -19,13 +19,13 @@ matrix needs 16.
   [ganja.js](https://github.com/enkimute/ganja.js). The shaders and the three.js adapter are
   verified on a real GPU.
 
-> **Status:** v0.1 in development. Not yet published on npm.
+> **Status:** 0.1, the first release. The API may still change before 1.0.
 
 ## Install
 
 ```sh
-npm install chasles            # coming soon
-npm install three              # only if you use chasles/three
+npm install chasles
+npm install three @types/three # only if you use chasles/three
 ```
 
 ESM only. Works in browsers, Node 22+ and bundlers.
