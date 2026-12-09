@@ -399,3 +399,80 @@ describe('log', () => {
     );
   });
 });
+
+const unit = fc.double({ min: 0, max: 1, noNaN: true });
+
+describe('slerp y nlerp', () => {
+  it('slerp empieza en a y termina en b', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, (a, b) => {
+        expectSameMotor(motor.slerp(motor.create(), a, b, 0), a);
+        expectSameMotor(motor.slerp(motor.create(), a, b, 1), b);
+      }),
+    );
+  });
+
+  it('slerp da motores normalizados', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        expect(motor.isNormalized(motor.slerp(motor.create(), a, b, t), 1e-4)).toBe(true);
+      }),
+    );
+  });
+
+  it('desde la identidad, slerp(t) = exp(t · log(M)): sigue la hélice a velocidad constante', () => {
+    fc.assert(
+      fc.property(rigidMotor, unit, (m, t) => {
+        const b = motor.log(new Float32Array(6) as Line, m);
+        for (let i = 0; i < 6; i++) b[i] = (b[i] ?? 0) * t;
+        expectSameMotor(
+          motor.slerp(motor.create(), motor.create(), m, t),
+          motor.exp(motor.create(), b),
+        );
+      }),
+    );
+  });
+
+  it('el punto medio aplicado dos veces da el movimiento completo', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const h = motor.slerp(motor.create(), motor.create(), m, 0.5);
+        expectSameMotor(motor.mul(motor.create(), h, h), m);
+      }),
+    );
+  });
+
+  it('slerp toma el camino corto: con b o con −b da el mismo movimiento', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        expectSameMotor(
+          motor.slerp(motor.create(), a, scaled(b, -1), t),
+          motor.slerp(motor.create(), a, b, t),
+        );
+      }),
+    );
+  });
+
+  it('slerp admite que out sea a o b', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        const expected = motor.slerp(motor.create(), a, b, t);
+        expectClose(motor.slerp(motor.clone(a), motor.clone(a), b, t), expected);
+        const bb = motor.clone(b);
+        expectClose(motor.slerp(bb, a, bb, t), expected);
+      }),
+    );
+  });
+
+  it('nlerp empieza en a, termina en b, da motores normalizados y toma el camino corto', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        expectSameMotor(motor.nlerp(motor.create(), a, b, 0), a);
+        expectSameMotor(motor.nlerp(motor.create(), a, b, 1), b);
+        const m = motor.nlerp(motor.create(), a, b, t);
+        expect(motor.isNormalized(m, 1e-4)).toBe(true);
+        expectSameMotor(motor.nlerp(motor.create(), a, scaled(b, -1), t), m);
+      }),
+    );
+  });
+});

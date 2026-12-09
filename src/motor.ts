@@ -335,6 +335,38 @@ export function log(out: Line, m: ReadonlyMotor): Line {
   return out;
 }
 
+// Memoria temporal privada, reservada una sola vez para no crear objetos en cada llamada.
+const tmpMotor = /* @__PURE__ */ create();
+const tmpLine = /* @__PURE__ */ new Float32Array(6) as Line;
+
+/**
+ * Interpolación helicoidal (ScLERP) entre dos motores normalizados: con t = 0 da `a`, con t = 1
+ * da `b`, y en medio sigue el movimiento de tornillo que lleva de `a` a `b` a velocidad constante.
+ * Toma el camino corto. Admite que `out` sea `a` o `b`.
+ *
+ * slerp(a, b, t) = a · exp(t · log(ã · b))
+ */
+export function slerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number): Motor {
+  mul(tmpMotor, reverse(tmpMotor, a), b); // el movimiento que falta para ir de a a b
+  log(tmpLine, tmpMotor); // ...como eje + cuánto
+  for (let i = 0; i < 6; i++) tmpLine[i] = (tmpLine[i] ?? 0) * t; // ...solo una fracción t
+  exp(tmpMotor, tmpLine);
+  return mul(out, a, tmpMotor);
+}
+
+/**
+ * Interpolación lineal y normalización: más barata que `slerp` (sin senos ni arcotangentes) y
+ * con el mismo inicio y fin, pero no avanza a velocidad constante. Toma el camino corto.
+ */
+export function nlerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number): Motor {
+  // Si las partes que rotan apuntan en sentidos opuestos, se usa −b (mismo movimiento, camino corto).
+  const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const ta = 1 - t;
+  const tb = dot < 0 ? -t : t;
+  for (let i = 0; i < 8; i++) out[i] = ta * (a[i] ?? 0) + tb * (b[i] ?? 0);
+  return normalize(out, out);
+}
+
 /**
  * Núcleo privado del sándwich M·P·M̃ para el punto homogéneo (x, y, z, w).
  * Escribe x', y', z' en out[o], out[o+1], out[o+2] y devuelve n = |r|² (1 si M está normalizado);
