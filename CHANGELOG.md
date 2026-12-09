@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-09)
 
 - The package homepage on npm now points to the demo,
   <https://felipebeltraning.github.io/chasles/>.
