@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>chasles · demo con three.js</title>
+    <meta
+      name="description"
+      content="Motores de PGA en la web: el teorema de Chasles y 20 000 instancias movidas por motores con three.js."
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "chasles": "https://cdn.jsdelivr.net/npm/chasles@0.1.0/dist/index.js",
+          "chasles/three": "https://cdn.jsdelivr.net/npm/chasles@0.1.0/dist/three/index.js",
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>chasles</h1>
+      <p>
+        Álgebra geométrica proyectiva (PGA) para la web. Esta página usa la librería publicada en
+        npm (<code>chasles@0.1.0</code>) con three.js.
+        <a href="https://github.com/FelipeBeltranING/chasles">Código y documentación</a>
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <div class="text">
+          <h2>1. Todo movimiento es un tornillo</h2>
+          <p>
+            El <strong>teorema de Chasles</strong> dice que cualquier forma de llevar un objeto
+            rígido de una posición a otra equivale a girarlo alrededor de un eje y deslizarlo a lo
+            largo de ese mismo eje. Un <strong>motor</strong> guarda exactamente eso, en 8
+            números.
+          </p>
+          <p>
+            <span class="swatch screw"></span><strong>Motor</strong> (<code>motor.slerp</code>):
+            la punta recorre una hélice alrededor del <span class="swatch axis"></span>eje del
+            tornillo, a velocidad constante.<br />
+            <span class="swatch naive"></span><strong>Giro y posición por separado</strong>
+            (<code>slerp</code> del cuaternión y <code>lerp</code> de la posición): otro camino,
+            que cambia si se elige otro punto del objeto como origen.
+          </p>
+          <div class="controls">
+            <label>t <input id="t" type="range" min="0" max="1" step="0.001" value="0" /></label>
+            <button id="play" type="button">Pausa</button>
+            <button id="random" type="button">Otro movimiento</button>
+          </div>
+          <p class="readout" id="screw-readout"></p>
+        </div>
+        <div class="canvas" id="screw-canvas"></div>
+      </section>
+
+      <section>
+        <div class="text">
+          <h2>2. 20 000 instancias, 8 números cada una</h2>
+          <p>
+            Cada pieza gira alrededor de su propio eje con su propio paso. En cada fotograma se
+            calculan 20 000 motores en JavaScript (<code>motor.fromScrew</code>) y se suben a la
+            GPU tal cual: <code>createMotorInstances</code> y <code>patchMaterialForMotors</code>
+            de <code>chasles/three</code>. El vertex shader aplica cada motor con
+            <code>chs_applyPoint</code>.
+          </p>
+          <p class="readout" id="swarm-readout"></p>
+        </div>
+        <div class="canvas" id="swarm-canvas"></div>
+      </section>
+    </main>
+
+    <footer>
+      MIT · <a href="https://www.npmjs.com/package/chasles">npm</a> ·
+      <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+    </footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

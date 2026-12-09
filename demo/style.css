@@ -1,0 +1,124 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --panel: #171a21;
+  --text: #e7e9ee;
+  --muted: #9aa3b2;
+  --screw: #ffb547;
+  --naive: #5cc8ff;
+  --axis: #ff5d8f;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px / 1.55 system-ui,
+    sans-serif;
+}
+header,
+footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 1rem;
+}
+header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+}
+header p,
+footer {
+  color: var(--muted);
+}
+a {
+  color: var(--naive);
+}
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: grid;
+  gap: 2rem;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(16rem, 2fr) 3fr;
+  gap: 1.5rem;
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+@media (max-width: 52rem) {
+  section {
+    grid-template-columns: 1fr;
+  }
+}
+h2 {
+  margin-top: 0;
+  font-size: 1.3rem;
+}
+.canvas {
+  min-height: 26rem;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b0d10;
+}
+.canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.controls input {
+  vertical-align: middle;
+  width: 10rem;
+}
+button {
+  background: #262b36;
+  color: var(--text);
+  border: 1px solid #353b48;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  background: #2f3542;
+}
+.readout {
+  font:
+    0.9rem / 1.5 ui-monospace,
+    monospace;
+  color: var(--muted);
+  white-space: pre-line;
+}
+code {
+  font-size: 0.9em;
+}
+.swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 2px;
+  margin-right: 0.3em;
+  vertical-align: -0.05em;
+}
+.swatch.screw {
+  background: var(--screw);
+}
+.swatch.naive {
+  background: var(--naive);
+}
+.swatch.axis {
+  background: var(--axis);
+}
