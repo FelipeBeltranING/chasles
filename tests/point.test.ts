@@ -6,38 +6,22 @@ import * as motor from '../src/motor.js';
 import * as point from '../src/point.js';
 import type { Line, Plane } from '../src/types.js';
 import { fromGanja, LAYOUT, PGA, toGanja } from './ganja.js';
-import { anyPoint, coord, euclidean, expectClose, unitAxis, vec3 } from './helpers.js';
-
-type V3 = readonly [number, number, number];
-
-const dot = (a: ArrayLike<number>, b: ArrayLike<number>): number =>
-  (a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0) + (a[2] ?? 0) * (b[2] ?? 0);
-const cross = (a: ArrayLike<number>, b: ArrayLike<number>): V3 => [
-  (a[1] ?? 0) * (b[2] ?? 0) - (a[2] ?? 0) * (b[1] ?? 0),
-  (a[2] ?? 0) * (b[0] ?? 0) - (a[0] ?? 0) * (b[2] ?? 0),
-  (a[0] ?? 0) * (b[1] ?? 0) - (a[1] ?? 0) * (b[0] ?? 0),
-];
-const sub = (a: ArrayLike<number>, b: ArrayLike<number>): V3 => [
-  (a[0] ?? 0) - (b[0] ?? 0),
-  (a[1] ?? 0) - (b[1] ?? 0),
-  (a[2] ?? 0) - (b[2] ?? 0),
-];
-
-/** Vector que no es casi nulo (normales de planos y direcciones de rectas). */
-const nonZero = vec3.filter((v) => Math.hypot(...v) > 0.5);
-/** Plano [n, δ] cualquiera, sin normalizar. */
-const anyPlane = fc.tuple(nonZero, coord).map(([n, d]) => Float32Array.of(...n, d) as Plane);
-/** Recta [d | p × d] por el punto p con dirección d (sin normalizar). */
-const anyLine = fc
-  .tuple(nonZero, vec3)
-  .map(([d, p]) => Float32Array.of(...d, ...cross(p, d)) as Line);
-/** Punto normal o con peso cualquiera, sin direcciones. */
-const finitePoint = anyPoint.filter((p) => Math.abs(p[3] ?? 0) > 0.1);
-
-/** Valor del plano en un punto normalizado: n·x + δ (0 si el punto está en el plano). */
-function planeAt(plane: ArrayLike<number>, p: ArrayLike<number>): number {
-  return dot(plane, euclidean(p)) + (plane[3] ?? 0);
-}
+import {
+  anyLine,
+  anyPlane,
+  anyPoint,
+  coord,
+  cross,
+  dot,
+  euclidean,
+  expectClose,
+  finitePoint,
+  nonZero,
+  planeAt,
+  sub,
+  unitAxis,
+  vec3,
+} from './helpers.js';
 
 /** Inverso de un plano o una recta en ganja: X / X² (X² es un escalar en los dos casos). */
 function ganjaInverse(x: ReturnType<typeof toGanja>): ReturnType<typeof toGanja> {

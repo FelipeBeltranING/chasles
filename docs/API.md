@@ -201,31 +201,53 @@ distance(a: ReadonlyPoint, b: ReadonlyPoint): number     // ‖P̂₁ ∨ P̂₂
 
 ### 4.6 `line`
 
+Además de las comunes (§4.1; `create()` es el bivector nulo, neutro de `add`, no una recta):
+
 ```ts
-join(out: Line, a: ReadonlyPoint, b: ReadonlyPoint): Line              // recta por dos puntos (a ∨ b)
-meet(out: Line, a: ReadonlyPlane, b: ReadonlyPlane): Line              // intersección de dos planos (a ∧ b)
-fromPointDirection(out: Line, p: ReadonlyPoint, dir: Vec3Like): Line
+join(out: Line, a: ReadonlyPoint, b: ReadonlyPoint): Line              // recta de a hacia b (= b ∨ a)
+meet(out: Line, a: ReadonlyPlane, b: ReadonlyPlane): Line              // a ∧ b, dirección n_a × n_b
+fromPointDirection(out: Line, p: ReadonlyPoint, dir: Vec3Like): Line   // [dir | p × dir]
 axisX(out: Line): Line                                                 // ídem axisY, axisZ
 normalize(out: Line, l: ReadonlyLine): Line                            // dirección unitaria
 getDirection(out: OutArray, l: ReadonlyLine): OutArray
 getMoment(out: OutArray, l: ReadonlyLine): OutArray
 scale(out: Line, l: ReadonlyLine, s: number): Line                     // útil para exp: exp(scale(L, −θ/2))
 add(out: Line, a: ReadonlyLine, b: ReadonlyLine): Line                 // suma de bivectores (tornillos generales)
-distanceToPoint(l: ReadonlyLine, p: ReadonlyPoint): number
-angle(a: ReadonlyLine, b: ReadonlyLine): number
+distanceToPoint(l: ReadonlyLine, p: ReadonlyPoint): number             // ‖P̂ ∨ L̂‖
+angle(a: ReadonlyLine, b: ReadonlyLine): number                        // entre direcciones, de 0 a π
 ```
+
+- **Orientación de `join`:** el signo de `∨` es una convención, y con la nuestra `a ∨ b` apunta
+  de `b` hacia `a`. Para que `join(a, b)` vaya de `a` hacia `b`, como espera cualquiera,
+  calcula `b ∨ a` (los tests lo comparan con ganja.js). Así, girar alrededor de `join(a, b)`
+  con un ángulo positivo sigue la regla de la mano derecha con el pulgar de `a` a `b`.
+- `meet`, `join` y las demás construcciones no normalizan. Dos planos paralelos dan `d = 0`
+  (una recta ideal).
+- `angle` es el de la Cheat Sheet, `cos θ = −L̂₁·L̂₂`, con el signo `−` porque una recta
+  normalizada cumple `L̂² = −1`.
 
 ### 4.7 `plane`
 
+Además de las comunes (§4.1; `create()` es el vector nulo, no un plano):
+
 ```ts
-fromNormalAndPoint(out: Plane, n: Vec3Like, p: Vec3Like): Plane
-join(out: Plane, a: ReadonlyPoint, b: ReadonlyPoint, c: ReadonlyPoint): Plane   // plano por tres puntos
-joinLinePoint(out: Plane, l: ReadonlyLine, p: ReadonlyPoint): Plane
+fromNormalAndPoint(out: Plane, n: Vec3Like, p: Vec3Like): Plane       // [n, −n·p]
+join(out: Plane, a: ReadonlyPoint, b: ReadonlyPoint, c: ReadonlyPoint): Plane   // normal por la regla de la mano derecha
+joinLinePoint(out: Plane, l: ReadonlyLine, p: ReadonlyPoint): Plane   // l ∨ P
 normalize(out: Plane, p: ReadonlyPlane): Plane                         // normal unitaria
 flip(out: Plane, p: ReadonlyPlane): Plane
 getNormal(out: OutArray, p: ReadonlyPlane): OutArray
-signedDistance(p: ReadonlyPlane, pt: ReadonlyPoint): number
+signedDistance(p: ReadonlyPlane, pt: ReadonlyPoint): number            // P̂ ∨ p̂, positiva hacia la normal
 ```
+
+- **Orientación de `join`:** si ves `a → b → c` en sentido antihorario, la normal apunta hacia
+  ti: con `w = 1`, `n = (b − a) × (c − a)`, como `Plane.setFromCoplanarPoints` de three.js. Es
+  `joinLinePoint(line.join(a, b), c)`, que en ganja.js es `−(a ∨ b ∨ c)`.
+- `signedDistance` acepta plano y punto sin normalizar.
+
+Las fórmulas de `line` y `plane` son las de la _3D PGA Cheat Sheet_ (Gunn y De Keninck,
+SIGGRAPH 2019); los tests las comparan con ganja.js componente a componente y con la geometría
+clásica.
 
 ## 5. Ejemplo (núcleo)
 
