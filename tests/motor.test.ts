@@ -19,6 +19,7 @@ import {
   coord,
   euclidean,
   expectClose,
+  rotateByQuat,
   unitAxis,
   vec3,
 } from './helpers.js';
@@ -702,5 +703,112 @@ describe('puentes con rotor y translator, y sándwich de rectas y planos', () =>
     expect(motor.exactEquals(a, motor.clone(a))).toBe(true);
     expect(motor.equals(a, motor.fromValues(1, 2, 3, 4, 5, 6, 7, 9))).toBe(false);
     expect(motor.str(a)).toBe('Motor(1, 2, 3, 4 | 5, 6, 7, 8)');
+  });
+});
+
+describe('sqrt, toRotationTranslation, toMat3x4 y fromMat4', () => {
+  /** Giro de 180° (más o menos un poco) alrededor de un eje cualquiera: la traza es ≈ −1. */
+  const nearHalfTurn = fc
+    .tuple(unitAxis, fc.double({ min: Math.PI - 0.01, max: Math.PI, noNaN: true }), vec3)
+    .map(([a, t, v]) =>
+      motor.mul(
+        motor.create(),
+        motor.fromTranslation(motor.create(), v),
+        motor.fromAxisAngle(motor.create(), a, t),
+      ),
+    );
+  const quat = fc.tuple(unitAxis, angle).map(([a, t]) => {
+    const s = Math.sin(t / 2);
+    return [a[0] * s, a[1] * s, a[2] * s, Math.cos(t / 2)];
+  });
+
+  it('sqrt(M)·sqrt(M) = M, también con giros de 180°', () => {
+    fc.assert(
+      fc.property(fc.oneof(rigidMotor, nearHalfTurn), (m) => {
+        const h = motor.sqrt(motor.create(), m);
+        expect(motor.isNormalized(h, 1e-4)).toBe(true);
+        expectSameMotor(motor.mul(motor.create(), h, h), m);
+      }),
+    );
+  });
+
+  it('sqrt es el medio camino de slerp, con la misma rama (M y −M dan lo mismo)', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const h = motor.sqrt(motor.create(), m);
+        expectClose(h, motor.slerp(motor.create(), motor.create(), m, 0.5));
+        expectClose(motor.sqrt(motor.create(), scaled(m, -1)), h);
+      }),
+    );
+  });
+
+  it('sqrt de casos conocidos: identidad, traslación y giro', () => {
+    expectClose(motor.sqrt(motor.create(), motor.create()), motor.create());
+    expectClose(
+      motor.sqrt(motor.create(), motor.fromTranslation(motor.create(), [2, -4, 6])),
+      motor.fromTranslation(motor.create(), [1, -2, 3]),
+    );
+    expectClose(
+      motor.sqrt(motor.create(), motor.fromAxisAngle(motor.create(), [0, 1, 0], 2)),
+      motor.fromAxisAngle(motor.create(), [0, 1, 0], 1),
+    );
+    const m = motor.fromAxisAngle(motor.create(), [1, 0, 0], 1);
+    expectClose(motor.sqrt(m, m), motor.fromAxisAngle(motor.create(), [1, 0, 0], 0.5));
+  });
+
+  it('toRotationTranslation es la inversa de fromRotationTranslation', () => {
+    fc.assert(
+      fc.property(quat, vec3, (q, v) => {
+        const outQ = [0, 0, 0, 0];
+        const outV = [0, 0, 0];
+        motor.toRotationTranslation(
+          outQ,
+          outV,
+          motor.fromRotationTranslation(motor.create(), q, v),
+        );
+        expectClose(outQ, q);
+        expectClose(outV, v);
+      }),
+    );
+  });
+
+  it('toMat3x4 son las tres primeras filas de toMat4, también sin normalizar', () => {
+    fc.assert(
+      fc.property(rigidMotor, fc.double({ min: 0.5, max: 3, noNaN: true }), (m, k) => {
+        const m4 = motor.toMat4(new Float32Array(16), m);
+        const rows = [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => m4[c * 4 + r] ?? 0));
+        expectClose(motor.toMat3x4(new Float32Array(12), m), rows);
+        expectClose(motor.toMat3x4(new Float32Array(12), scaled(m, k)), rows);
+      }),
+    );
+  });
+
+  it('fromMat4 recupera el motor de toMat4, también cerca de 180°', () => {
+    fc.assert(
+      fc.property(fc.oneof(rigidMotor, nearHalfTurn), (m) => {
+        expectSameMotor(motor.fromMat4(motor.create(), motor.toMat4(new Float32Array(16), m)), m);
+      }),
+    );
+  });
+
+  it('fromMat4 de una matriz hecha a mano mueve los puntos igual que la matriz', () => {
+    fc.assert(
+      fc.property(quat, vec3, vec3, (q, v, p) => {
+        // Columnas: las imágenes de los ejes (girados con el cuaternión) y la traslación.
+        const [c0, c1, c2] = [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1],
+        ].map((e) => rotateByQuat(q, e));
+        const mat = [...(c0 ?? []), 0, ...(c1 ?? []), 0, ...(c2 ?? []), 0, ...v, 1];
+        const m = motor.fromMat4(motor.create(), mat);
+        const moved = rotateByQuat(q, p);
+        expectClose(motor.sandwichVec3([0, 0, 0], m, p), [
+          (moved[0] ?? 0) + v[0],
+          (moved[1] ?? 0) + v[1],
+          (moved[2] ?? 0) + v[2],
+        ]);
+      }),
+    );
   });
 });
