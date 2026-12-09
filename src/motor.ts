@@ -19,6 +19,9 @@ import type {
   Vec3Like,
 } from './types.js';
 
+/** Tolerancia por defecto de las comprobaciones (`isNormalized`, …), pensada para float32. */
+export const EPSILON = 1e-6;
+
 /** Motor identidad (no mueve nada): `1 + 0·e23 + … + 0·e0123`. */
 export function create(): Motor {
   const out = new Float32Array(8) as Motor;
@@ -178,6 +181,48 @@ export function mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor {
  */
 export function reverse(out: Motor, a: ReadonlyMotor): Motor {
   return set(out, a[0], -a[1], -a[2], -a[3], -a[4], -a[5], -a[6], a[7]);
+}
+
+/**
+ * Normaliza el motor: deja la parte que rota con tamaño 1 (|r| = 1) y quita de la parte que
+ * traslada el residuo que no es un movimiento rígido (r·d = 0). No cambia cómo mueve los puntos.
+ * Corrige la deriva que acumulan muchos `mul` seguidos. Con un motor nulo da NaN.
+ *
+ * r' = r/|r|,  d' = (d − k·r)/|r|  con k = (r·d)/|r|²
+ */
+export function normalize(out: Motor, a: ReadonlyMotor): Motor {
+  const s = a[0];
+  const e23 = a[1];
+  const e31 = a[2];
+  const e12 = a[3];
+  const e01 = a[4];
+  const e02 = a[5];
+  const e03 = a[6];
+  const e0123 = a[7];
+  // Con r = (−e23, −e31, −e12, s) y d = (e01, e02, e03, e0123):
+  const n2 = s * s + e23 * e23 + e31 * e31 + e12 * e12; // |r|²
+  const rd = s * e0123 - e23 * e01 - e31 * e02 - e12 * e03; // r·d
+  const inv = 1 / Math.sqrt(n2);
+  const k = rd / n2;
+  return set(
+    out,
+    s * inv,
+    e23 * inv,
+    e31 * inv,
+    e12 * inv,
+    (e01 + k * e23) * inv,
+    (e02 + k * e31) * inv,
+    (e03 + k * e12) * inv,
+    (e0123 - k * s) * inv,
+  );
+}
+
+/** ¿Está normalizado? Comprueba |r|² = 1 y r·d = 0 con tolerancia `epsilon`. */
+export function isNormalized(a: ReadonlyMotor, epsilon = EPSILON): boolean {
+  const n2 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3];
+  const rd = a[0] * a[7] - a[1] * a[4] - a[2] * a[5] - a[3] * a[6];
+  // Escrito con <= para que un NaN dé false (cualquier comparación con NaN es false).
+  return Math.abs(n2 - 1) <= epsilon && Math.abs(rd) <= epsilon;
 }
 
 /**

@@ -204,3 +204,58 @@ describe('casos límite', () => {
     expect(Number.isNaN(p[3])).toBe(true);
   });
 });
+
+/** Motor cualquiera cuya parte que rota no sea casi nula (|r| > 0.5). */
+const nonDegenerate = anyMotor.filter((m) => Math.hypot(m[0], m[1], m[2], m[3]) > 0.5);
+
+/** Copia de `m` con todos sus componentes multiplicados por `k`. */
+const scaled = (m: ArrayLike<number>, k: number) => {
+  const out = motor.create();
+  for (let i = 0; i < 8; i++) out[i] = (m[i] ?? Number.NaN) * k;
+  return out;
+};
+
+describe('normalize e isNormalized', () => {
+  it('después de normalize, cualquier motor está normalizado', () => {
+    fc.assert(
+      fc.property(nonDegenerate, (m) => {
+        expect(motor.isNormalized(motor.normalize(motor.create(), m), 1e-5)).toBe(true);
+      }),
+    );
+  });
+
+  it('normalize no cambia dónde acaban los puntos', () => {
+    fc.assert(
+      fc.property(nonDegenerate, vec3, (m, v) => {
+        const n = motor.normalize(motor.create(), m);
+        expectClose(motor.sandwichVec3([0, 0, 0], n, v), motor.sandwichVec3([0, 0, 0], m, v));
+      }),
+    );
+  });
+
+  it('un motor rígido ya está normalizado y normalize lo deja igual', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        expect(motor.isNormalized(m, 1e-5)).toBe(true);
+        expectClose(motor.normalize(motor.create(), m), m);
+      }),
+    );
+  });
+
+  it('normalize(2·M) devuelve M, y 2·M no está normalizado', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const m2 = scaled(m, 2);
+        expect(motor.isNormalized(m2)).toBe(false);
+        expectClose(motor.normalize(motor.create(), m2), m);
+      }),
+    );
+  });
+
+  it('un motor nulo da NaN sin lanzar excepciones, y no cuenta como normalizado', () => {
+    const zero = motor.fromValues(0, 0, 0, 0, 0, 0, 0, 0);
+    const out = motor.normalize(motor.create(), zero);
+    expect(Number.isNaN(out[0])).toBe(true);
+    expect(motor.isNormalized(out)).toBe(false);
+  });
+});
