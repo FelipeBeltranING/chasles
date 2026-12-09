@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>chasles: three.js en GPU</title>
+    <script type="importmap">
+      { "imports": { "three": "/node_modules/three/build/three.module.js" } }
+    </script>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; }
+      pre { background: #f4f4f4; padding: 1rem; }
+      canvas { border: 1px solid #ccc; margin-right: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>chasles/three: motores frente a instanceMatrix</h1>
+    <p>
+      Dibuja las mismas 400 instancias con motores (A) y con <code>instanceMatrix</code> (B) y
+      compara las imágenes píxel a píxel. Antes: <code>npm run build</code> y servir la raíz del
+      repositorio.
+    </p>
+    <div id="canvases"></div>
+    <pre id="out">Ejecutando…</pre>
+    <script type="module" src="./three.js"></script>
+  </body>
+</html>
