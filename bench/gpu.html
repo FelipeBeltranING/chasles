@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>chasles: mediciones en GPU</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; }
+      pre { background: #f4f4f4; padding: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>chasles: motor frente a mat4 en GPU (WebGPU)</h1>
+    <p>
+      Mueve 2 millones de puntos con motores (f32 y f16) y con matrices 4×4 (f32 y f16) y mide
+      cuánto tarda cada forma. Antes: <code>npm run build</code> y servir la raíz del repositorio.
+      Tarda unos segundos.
+    </p>
+    <pre id="out">Midiendo…</pre>
+    <script type="module" src="./gpu.js"></script>
+  </body>
+</html>
