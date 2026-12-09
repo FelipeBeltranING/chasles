@@ -6,7 +6,16 @@ import * as motor from '../src/motor.js';
 import * as point from '../src/point.js';
 import type { Line } from '../src/types.js';
 import { fromGanja, LAYOUT, PGA, toGanja } from './ganja.js';
-import { angle, anyMotor, anyPoint, euclidean, expectClose, unitAxis, vec3 } from './helpers.js';
+import {
+  angle,
+  anyMotor,
+  anyPoint,
+  coord,
+  euclidean,
+  expectClose,
+  unitAxis,
+  vec3,
+} from './helpers.js';
 
 /** Resultado de ganja.js leído en el orden de componentes de un Motor. */
 const ganjaMotor = (mv: Parameters<typeof fromGanja>[1]) => fromGanja(LAYOUT.Motor, mv);
@@ -474,5 +483,109 @@ describe('slerp y nlerp', () => {
         expectSameMotor(motor.nlerp(motor.create(), a, scaled(b, -1), t), m);
       }),
     );
+  });
+});
+
+/** Recta que pasa por el punto p con dirección unitaria a: [a | p × a]. */
+function lineThrough(a: readonly number[], p: readonly number[]): Line {
+  const [ax = 0, ay = 0, az = 0] = a;
+  const [px = 0, py = 0, pz = 0] = p;
+  return Float32Array.of(
+    ax,
+    ay,
+    az,
+    py * az - pz * ay,
+    pz * ax - px * az,
+    px * ay - py * ax,
+  ) as Line;
+}
+
+describe('fromScrew y getScrew (teorema de Chasles)', () => {
+  it('sin avance y con eje por el origen, es fromAxisAngle', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, (a, theta) => {
+        expectClose(
+          motor.fromScrew(motor.create(), lineThrough(a, [0, 0, 0]), theta, 0),
+          motor.fromAxisAngle(motor.create(), a, theta),
+        );
+      }),
+    );
+  });
+
+  it('sin giro, es una traslación de `distance` a lo largo del eje', () => {
+    fc.assert(
+      fc.property(unitAxis, coord, (a, d) => {
+        expectClose(
+          motor.fromScrew(motor.create(), lineThrough(a, [0, 0, 0]), 0, d),
+          motor.fromTranslation(motor.create(), [a[0] * d, a[1] * d, a[2] * d]),
+        );
+      }),
+    );
+  });
+
+  it('con un eje que pasa por p, gira alrededor de ese eje: T(p) · R · T(−p)', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, vec3, (a, theta, p) => {
+        const R = motor.fromAxisAngle(motor.create(), a, theta);
+        const Tp = motor.fromTranslation(motor.create(), p);
+        const Tm = motor.fromTranslation(motor.create(), [-p[0], -p[1], -p[2]]);
+        const expected = motor.mul(motor.create(), Tp, motor.mul(motor.create(), R, Tm));
+        expectClose(motor.fromScrew(motor.create(), lineThrough(a, p), theta, 0), expected);
+      }),
+    );
+  });
+
+  it('un punto del eje avanza `distance` a lo largo del eje', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, coord, vec3, (a, theta, d, p) => {
+        const M = motor.fromScrew(motor.create(), lineThrough(a, p), theta, d);
+        expectClose(motor.sandwichVec3([0, 0, 0], M, p), [
+          p[0] + d * a[0],
+          p[1] + d * a[1],
+          p[2] + d * a[2],
+        ]);
+      }),
+    );
+  });
+
+  it('Chasles: todo motor rígido es un tornillo (fromScrew(getScrew(M)) = M)', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const axis = new Float32Array(6) as Line;
+        const params = [0, 0];
+        motor.getScrew(axis, params, m);
+        expectSameMotor(motor.fromScrew(motor.create(), axis, params[0] ?? 0, params[1] ?? 0), m);
+      }),
+    );
+  });
+
+  it('getScrew recupera el eje, el ángulo y la distancia de fromScrew', () => {
+    fc.assert(
+      fc.property(
+        unitAxis,
+        fc.double({ min: 0.1, max: 3, noNaN: true }),
+        coord,
+        vec3,
+        (a, theta, d, p) => {
+          const L = lineThrough(a, p);
+          const axis = new Float32Array(6) as Line;
+          const params = [0, 0];
+          motor.getScrew(axis, params, motor.fromScrew(motor.create(), L, theta, d));
+          expectClose(params, [theta, d]);
+          expectClose(axis, L);
+        },
+      ),
+    );
+  });
+
+  it('traslación pura: ángulo 0 y eje por el origen; identidad: todo 0', () => {
+    const axis = new Float32Array(6) as Line;
+    const params = [9, 9];
+    motor.getScrew(axis, params, motor.fromTranslation(motor.create(), [0, 0, 3]));
+    expectClose(params, [0, 3]);
+    expectClose(axis, [0, 0, 1, 0, 0, 0]);
+    motor.getScrew(axis, params, motor.create());
+    expectClose(params, [0, 0]);
+    expectClose(axis, [0, 0, 0, 0, 0, 0]);
   });
 });

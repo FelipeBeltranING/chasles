@@ -368,6 +368,70 @@ export function nlerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number)
 }
 
 /**
+ * Movimiento de tornillo (teorema de Chasles): gira `angle` radianes alrededor de la recta `axis`
+ * y avanza `distance` a lo largo de ella. `axis` debe estar normalizada (dirección unitaria):
+ * [dirección | momento], con momento = p × dirección para un punto p de la recta.
+ *
+ * M = exp(−θ/2 · L + d/2 · L·I), con L·I = [0, 0, 0, −L0, −L1, −L2].
+ */
+export function fromScrew(out: Motor, axis: ReadonlyLine, angle: number, distance: number): Motor {
+  const h = -0.5 * angle;
+  const e = 0.5 * distance;
+  tmpLine[0] = h * axis[0];
+  tmpLine[1] = h * axis[1];
+  tmpLine[2] = h * axis[2];
+  tmpLine[3] = h * axis[3] - e * axis[0];
+  tmpLine[4] = h * axis[4] - e * axis[1];
+  tmpLine[5] = h * axis[5] - e * axis[2];
+  return exp(out, tmpLine);
+}
+
+/**
+ * Lo contrario de `fromScrew`: descompone un motor normalizado en su tornillo. Escribe la recta
+ * del eje (normalizada) en `outAxis` y [ángulo, distancia] en `outParams`, con el ángulo entre
+ * 0 y π. Una traslación pura da ángulo 0 y un eje por el origen en la dirección del avance; la
+ * identidad da ángulo 0, distancia 0 y una recta nula.
+ */
+export function getScrew(outAxis: Line, outParams: OutArray, m: ReadonlyMotor): Line {
+  log(tmpLine, m); // B = −θ/2 · L + d/2 · L·I
+  const bx = tmpLine[0] ?? 0;
+  const by = tmpLine[1] ?? 0;
+  const bz = tmpLine[2] ?? 0;
+  const ix = tmpLine[3] ?? 0;
+  const iy = tmpLine[4] ?? 0;
+  const iz = tmpLine[5] ?? 0;
+  const half = Math.sqrt(bx * bx + by * by + bz * bz); // θ/2
+  if (half > 1e-7) {
+    // Hay giro: dirección del eje = −(parte euclidiana)/(θ/2); el avance sale de la parte ideal.
+    const lx = -bx / half;
+    const ly = -by / half;
+    const lz = -bz / half;
+    const d = -2 * (ix * lx + iy * ly + iz * lz);
+    outAxis[0] = lx;
+    outAxis[1] = ly;
+    outAxis[2] = lz;
+    outAxis[3] = -(ix + 0.5 * d * lx) / half;
+    outAxis[4] = -(iy + 0.5 * d * ly) / half;
+    outAxis[5] = -(iz + 0.5 * d * lz) / half;
+    outParams[0] = 2 * half;
+    outParams[1] = d;
+    return outAxis;
+  }
+  // Sin giro: traslación pura (o identidad). El eje pasa por el origen en la dirección del avance.
+  const halfD = Math.sqrt(ix * ix + iy * iy + iz * iz); // d/2
+  const k = halfD > 1e-7 ? -1 / halfD : 0;
+  outAxis[0] = ix * k;
+  outAxis[1] = iy * k;
+  outAxis[2] = iz * k;
+  outAxis[3] = 0;
+  outAxis[4] = 0;
+  outAxis[5] = 0;
+  outParams[0] = 0;
+  outParams[1] = 2 * halfD;
+  return outAxis;
+}
+
+/**
  * Núcleo privado del sándwich M·P·M̃ para el punto homogéneo (x, y, z, w).
  * Escribe x', y', z' en out[o], out[o+1], out[o+2] y devuelve n = |r|² (1 si M está normalizado);
  * el w' del sándwich es n·w. Si `euclidean` es true, divide x', y', z' entre n.

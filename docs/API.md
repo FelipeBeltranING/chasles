@@ -71,7 +71,7 @@ export type OutArray = { [i: number]: number };
 | `Rotor`      | 4      | `0:s  1:e23  2:e31  3:e12`                                | Con la convención propuesta, cuaternión `q = (−e23, −e31, −e12, s)`.                 |
 | `Translator` | 3      | `0:e01  1:e02  2:e03`                                     | El escalar vale 1 implícitamente. Trasladar por `t` da `[−tx/2, −ty/2, −tz/2]`.      |
 | `Point`      | 4      | `0:e032  1:e013  2:e021  3:e123`                          | `= [x, y, z, w]`. Con `w = 0` es un punto ideal (una dirección).                     |
-| `Line`       | 6      | `0:e23  1:e31  2:e12 │ 3:e01  4:e02  5:e03`               | Parte euclidiana (dirección) y parte ideal (momento): coordenadas de Plücker.        |
+| `Line`       | 6      | `0:e23  1:e31  2:e12 │ 3:e01  4:e02  5:e03`               | Parte euclidiana (dirección) y parte ideal (momento = p × dirección, con p cualquier punto de la recta): coordenadas de Plücker. |
 | `Plane`      | 4      | `0:e1  1:e2  2:e3  3:e0`                                  | `= [a, b, c, d]` con `ax + by + cz + d = 0`.                                         |
 
 ¿Por qué `Translator` tiene 3 y no 4? Un traslador siempre puede escribirse con escalar 1;
