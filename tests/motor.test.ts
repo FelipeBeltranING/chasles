@@ -259,3 +259,33 @@ describe('normalize e isNormalized', () => {
     expect(motor.isNormalized(out)).toBe(false);
   });
 });
+
+describe('invert', () => {
+  it('M · M⁻¹ y M⁻¹ · M dan la identidad, también sin normalizar', () => {
+    fc.assert(
+      fc.property(nonDegenerate, (m) => {
+        const inv = motor.invert(motor.create(), m);
+        expectClose(motor.mul(motor.create(), m, inv), motor.create());
+        expectClose(motor.mul(motor.create(), inv, m), motor.create());
+      }),
+    );
+  });
+
+  it('con un motor normalizado, invert coincide con reverse', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        expectClose(motor.invert(motor.create(), m), motor.reverse(motor.create(), m));
+      }),
+    );
+  });
+
+  it('invert deshace el movimiento de un punto', () => {
+    fc.assert(
+      fc.property(nonDegenerate, vec3, (m, v) => {
+        const moved = motor.sandwichVec3([0, 0, 0], m, v);
+        const back = motor.sandwichVec3([0, 0, 0], motor.invert(motor.create(), m), moved);
+        expectClose(back, v);
+      }),
+    );
+  });
+});

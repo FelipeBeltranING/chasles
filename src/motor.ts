@@ -10,10 +10,12 @@
 //   q = (x, y, z, w) = ( e01,  e02,  e03, e0123)   parte que traslada (mezclada con la rotación)
 // Así, el producto de motores es (p₁ + q₁I)(p₂ + q₂I) = p₁p₂ + (p₁q₂ + q₁p₂)·I.
 import type {
+  Line,
   Motor,
   OutArray,
   Point,
   QuatLike,
+  ReadonlyLine,
   ReadonlyMotor,
   ReadonlyPoint,
   Vec3Like,
@@ -223,6 +225,39 @@ export function isNormalized(a: ReadonlyMotor, epsilon = EPSILON): boolean {
   const rd = a[0] * a[7] - a[1] * a[4] - a[2] * a[5] - a[3] * a[6];
   // Escrito con <= para que un NaN dé false (cualquier comparación con NaN es false).
   return Math.abs(n2 - 1) <= epsilon && Math.abs(rd) <= epsilon;
+}
+
+/**
+ * Inverso M⁻¹: deshace el movimiento, también con motores sin normalizar.
+ * Con un motor normalizado coincide con `reverse`. Con un motor nulo da NaN.
+ *
+ * M⁻¹ = M̃ / (M·M̃), con M·M̃ = a + b·I (a = |r|², b = 2·r·d) y 1/(a + b·I) = 1/a − (b/a²)·I.
+ */
+export function invert(out: Motor, a: ReadonlyMotor): Motor {
+  const s = a[0];
+  const e23 = a[1];
+  const e31 = a[2];
+  const e12 = a[3];
+  const e01 = a[4];
+  const e02 = a[5];
+  const e03 = a[6];
+  const e0123 = a[7];
+  const n2 = s * s + e23 * e23 + e31 * e31 + e12 * e12; // a = |r|²
+  const rd = s * e0123 - e23 * e01 - e31 * e02 - e12 * e03; // r·d
+  const u = 1 / n2;
+  const v = (-2 * rd) / (n2 * n2);
+  // M̃ = conj(r) + conj(d)·I, así que M⁻¹ = conj(r)·u + (conj(d)·u + conj(r)·v)·I.
+  return set(
+    out,
+    s * u,
+    -e23 * u,
+    -e31 * u,
+    -e12 * u,
+    -e01 * u + e23 * v,
+    -e02 * u + e31 * v,
+    -e03 * u + e12 * v,
+    e0123 * u + s * v,
+  );
 }
 
 /**
