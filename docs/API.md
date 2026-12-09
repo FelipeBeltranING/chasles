@@ -373,6 +373,23 @@ fn chs_mul(a: Motor, b: Motor) -> Motor
 fn chs_to_mat4(m: Motor) -> mat4x4f
 ```
 
+Notas de los shaders (§7.3 y §7.4):
+
+- Cada función hace la misma cuenta que su equivalente en TypeScript: `chs_applyPoint` es
+  `motor.sandwichVec3`, `chs_applyDirection` es `motor.sandwichDirection`, `chs_mul` es
+  `motor.mul`, `chs_toMat4` es `motor.toMat4` y `chs_toQuat` es `rotor.toQuat` de la parte que
+  gira. Como en TypeScript, `applyPoint` y `applyDirection` dividen entre `|r|²` y funcionan
+  también con motores sin normalizar.
+- El GLSL no lleva `#version` ni `precision`, así que puede pegarse en cualquier parte del
+  shader. Para la versión f16 de WGSL, el usuario pone `enable f16;` al principio del shader
+  (y pide `shader-f16` al dispositivo). Usa los mismos nombres que la f32: no se pueden incluir
+  las dos en el mismo shader.
+- **Verificación en GPU:** `tests/gpu/index.html` ejecuta los shaders en WebGL2 y WebGPU y
+  compara 1000 casos con TypeScript. Para usarlo: `npm run build`, servir la raíz del repositorio
+  y abrir la página. En la CI solo se comprueban las cadenas, porque la CI no tiene GPU.
+  Resultado el 2026-12-09 en una NVIDIA Ampere: peor error relativo de 9·10⁻⁷ en GLSL, de
+  1,5·10⁻⁶ en WGSL f32 y de 1,6·10⁻² en WGSL f16, con coordenadas de hasta ±30.
+
 ### 7.5 `chasles/three`
 
 ```ts
