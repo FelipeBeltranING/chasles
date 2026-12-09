@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as motor from '../src/motor.js';
 import * as point from '../src/point.js';
+import type { Line } from '../src/types.js';
 import { fromGanja, LAYOUT, PGA, toGanja } from './ganja.js';
 import { angle, anyMotor, anyPoint, euclidean, expectClose, unitAxis, vec3 } from './helpers.js';
 
@@ -285,6 +286,115 @@ describe('invert', () => {
         const moved = motor.sandwichVec3([0, 0, 0], m, v);
         const back = motor.sandwichVec3([0, 0, 0], motor.invert(motor.create(), m), moved);
         expectClose(back, v);
+      }),
+    );
+  });
+});
+
+const small = fc.double({ min: -2, max: 2, noNaN: true });
+/** Cualquier bivector: 6 números al azar [e23, e31, e12, e01, e02, e03]. */
+const anyBivector = fc
+  .array(small, { minLength: 6, maxLength: 6 })
+  .map((v) => Float32Array.from(v) as Line);
+
+describe('exp', () => {
+  it('exp es la exponencial de ganja.js, para cualquier bivector', () => {
+    fc.assert(
+      fc.property(anyBivector, (b) => {
+        expectClose(motor.exp(motor.create(), b), ganjaMotor(PGA.exp(toGanja(LAYOUT.Line, b))));
+      }),
+    );
+  });
+
+  it('exp siempre da un motor normalizado', () => {
+    fc.assert(
+      fc.property(anyBivector, (b) => {
+        expect(motor.isNormalized(motor.exp(motor.create(), b), 1e-5)).toBe(true);
+      }),
+    );
+  });
+
+  it('exp(0) es la identidad y exp de una parte ideal es una traslación exacta', () => {
+    const zero = new Float32Array(6) as Line;
+    expect(Array.from(motor.exp(motor.create(), zero))).toEqual([1, 0, 0, 0, 0, 0, 0, 0]);
+    fc.assert(
+      fc.property(vec3, (t) => {
+        const b = Float32Array.of(0, 0, 0, -t[0] / 2, -t[1] / 2, -t[2] / 2) as Line;
+        expectClose(motor.exp(motor.create(), b), motor.fromTranslation(motor.create(), t));
+      }),
+    );
+  });
+
+  it('exp(−θ/2 · eje) es fromAxisAngle, incluso con ángulos minúsculos', () => {
+    fc.assert(
+      fc.property(unitAxis, fc.double({ min: -1e-4, max: 1e-4, noNaN: true }), (axis, theta) => {
+        const b = Float32Array.of(
+          (-theta / 2) * axis[0],
+          (-theta / 2) * axis[1],
+          (-theta / 2) * axis[2],
+          0,
+          0,
+          0,
+        ) as Line;
+        expectClose(motor.exp(motor.create(), b), motor.fromAxisAngle(motor.create(), axis, theta));
+      }),
+    );
+  });
+});
+
+/** Comprueba que dos motores son el mismo movimiento (M y −M lo son). */
+function expectSameMotor(actual: ArrayLike<number>, expected: ArrayLike<number>): void {
+  let dot = 0;
+  for (let i = 0; i < 8; i++) dot += (actual[i] ?? 0) * (expected[i] ?? 0);
+  expectClose(dot < 0 ? scaled(actual, -1) : actual, expected);
+}
+
+/** Bivector "principal": giro de menos de π (|parte euclidiana| < π/2) más cualquier parte ideal. */
+const principalBivector = fc
+  .tuple(unitAxis, fc.double({ min: 0, max: 1.5, noNaN: true }), vec3)
+  .map(
+    ([a, h, v]) =>
+      Float32Array.of(h * a[0], h * a[1], h * a[2], v[0] / 5, v[1] / 5, v[2] / 5) as Line,
+  );
+
+describe('log', () => {
+  it('exp(log(M)) es el mismo motor M, para cualquier motor rígido', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const b = motor.log(new Float32Array(6) as Line, m);
+        expectSameMotor(motor.exp(motor.create(), b), m);
+      }),
+    );
+  });
+
+  it('log(exp(B)) devuelve B en la rama principal', () => {
+    fc.assert(
+      fc.property(principalBivector, (b) => {
+        expectClose(motor.log(new Float32Array(6) as Line, motor.exp(motor.create(), b)), b);
+      }),
+    );
+  });
+
+  it('log(M) y log(−M) son iguales: M y −M son el mismo movimiento', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const a = motor.log(new Float32Array(6) as Line, m);
+        const b = motor.log(new Float32Array(6) as Line, scaled(m, -1));
+        expectClose(a, b);
+      }),
+    );
+  });
+
+  it('casos límite: identidad, traslación pura (ángulo 0) y giro de π', () => {
+    const line = new Float32Array(6) as Line;
+    expect(Array.from(motor.log(line, motor.create()))).toEqual([0, 0, 0, 0, 0, 0]);
+    const T = motor.fromTranslation(motor.create(), [2, -4, 6]);
+    expectClose(motor.log(line, T), [0, 0, 0, -1, 2, -3]);
+    fc.assert(
+      fc.property(unitAxis, vec3, (axis, t) => {
+        const R = motor.fromAxisAngle(motor.create(), axis, Math.PI);
+        const M = motor.mul(motor.create(), motor.fromTranslation(motor.create(), t), R);
+        expectSameMotor(motor.exp(motor.create(), motor.log(line, M)), M);
       }),
     );
   });

@@ -260,6 +260,81 @@ export function invert(out: Motor, a: ReadonlyMotor): Motor {
   );
 }
 
+/** sin(t)/t, con serie de Taylor cerca de 0 para no dividir entre 0. */
+function sinc(t: number): number {
+  return t < 1e-3 ? 1 - (t * t) / 6 : Math.sin(t) / t;
+}
+
+/** (cos(t) − sin(t)/t)/t², con serie de Taylor cerca de 0. */
+function cosc(t: number): number {
+  return t < 1e-3 ? -1 / 3 + (t * t) / 30 : (Math.cos(t) - Math.sin(t) / t) / (t * t);
+}
+
+/**
+ * Exponencial: de un bivector (una recta escalada, o una suma de recta y traslación) a un motor
+ * normalizado. `exp(−θ/2 · L)` gira θ alrededor de la recta L; `exp(−½ · (t en e01, e02, e03))`
+ * traslada por t. Es exacta también para ángulos 0 (traslaciones puras).
+ *
+ * Con B = u + v·I (u = (−B0, −B1, −B2), v = (B3, B4, B5)) y θ = |u|:
+ *   exp(B) = (u·sinθ/θ, cos θ) + ((v·sinθ/θ + u·(u·v)·(cos θ − sinθ/θ)/θ²), −(u·v)·sinθ/θ)·I
+ */
+export function exp(out: Motor, b: ReadonlyLine): Motor {
+  const ux = -b[0];
+  const uy = -b[1];
+  const uz = -b[2];
+  const vx = b[3];
+  const vy = b[4];
+  const vz = b[5];
+  const theta = Math.sqrt(ux * ux + uy * uy + uz * uz);
+  const uv = ux * vx + uy * vy + uz * vz;
+  const s = sinc(theta);
+  const c2 = cosc(theta);
+  return set(
+    out,
+    Math.cos(theta),
+    -ux * s,
+    -uy * s,
+    -uz * s,
+    vx * s + ux * uv * c2,
+    vy * s + uy * uv * c2,
+    vz * s + uz * uv * c2,
+    -uv * s,
+  );
+}
+
+/**
+ * Logaritmo: de un motor normalizado al bivector B con exp(B) = M. Es la inversa de `exp`.
+ * Devuelve la rama principal: como M y −M son el mismo movimiento, elige el giro más corto
+ * (ángulo entre 0 y π). Funciona en ángulo 0 (traslación pura) y en ángulo π.
+ */
+export function log(out: Line, m: ReadonlyMotor): Line {
+  // M y −M son el mismo movimiento: se usa el de escalar ≥ 0 (giro más corto).
+  const sign = m[0] < 0 ? -1 : 1;
+  const rx = -m[1] * sign;
+  const ry = -m[2] * sign;
+  const rz = -m[3] * sign;
+  const rw = m[0] * sign;
+  const dx = m[4] * sign;
+  const dy = m[5] * sign;
+  const dz = m[6] * sign;
+  const dw = m[7] * sign;
+  // Mismas fórmulas que exp, despejadas: r = (u·s, cos θ) y d = (v·s + u·(u·v)·c2, −(u·v)·s).
+  const theta = Math.atan2(Math.sqrt(rx * rx + ry * ry + rz * rz), rw);
+  const s = sinc(theta);
+  const c2 = cosc(theta);
+  const ux = rx / s;
+  const uy = ry / s;
+  const uz = rz / s;
+  const k = (-dw / s) * c2; // (u·v)·c2
+  out[0] = -ux;
+  out[1] = -uy;
+  out[2] = -uz;
+  out[3] = (dx - ux * k) / s;
+  out[4] = (dy - uy * k) / s;
+  out[5] = (dz - uz * k) / s;
+  return out;
+}
+
 /**
  * Núcleo privado del sándwich M·P·M̃ para el punto homogéneo (x, y, z, w).
  * Escribe x', y', z' en out[o], out[o+1], out[o+2] y devuelve n = |r|² (1 si M está normalizado);
