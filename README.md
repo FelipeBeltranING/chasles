@@ -1,5 +1,12 @@
 # chasles
 
+[![npm](https://img.shields.io/npm/v/chasles)](https://www.npmjs.com/package/chasles)
+[![CI](https://github.com/FelipeBeltranING/chasles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FelipeBeltranING/chasles/actions/workflows/ci.yml)
+[![types: TypeScript](https://img.shields.io/npm/types/chasles)](https://www.npmjs.com/package/chasles)
+[![minified size (gzip)](https://img.shields.io/bundlejs/size/chasles)](https://bundlejs.com/?q=chasles)
+[![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
+[![license: MIT](https://img.shields.io/npm/l/chasles)](LICENSE)
+
 **3D projective geometric algebra (PGA) for the web.** Motors, points, lines and planes in
 TypeScript, with GLSL/WGSL shaders and a three.js adapter. Think of it as the glMatrix of PGA.
 
@@ -194,7 +201,7 @@ npm run bench      # CPU and precision benchmarks
 ```
 
 The GPU tests (`tests/gpu/`) and the GPU benchmark (`bench/gpu.html`) run in a browser: serve the
-repository root and open them.
+repository root and open them. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Related project
 

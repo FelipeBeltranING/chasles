@@ -1,5 +1,12 @@
 # chasles
 
+[![npm](https://img.shields.io/npm/v/chasles)](https://www.npmjs.com/package/chasles)
+[![CI](https://github.com/FelipeBeltranING/chasles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FelipeBeltranING/chasles/actions/workflows/ci.yml)
+[![types: TypeScript](https://img.shields.io/npm/types/chasles)](https://www.npmjs.com/package/chasles)
+[![minified size (gzip)](https://img.shields.io/bundlejs/size/chasles)](https://bundlejs.com/?q=chasles)
+[![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
+[![license: MIT](https://img.shields.io/npm/l/chasles)](LICENSE)
+
 **Álgebra geométrica proyectiva 3D (PGA) para la web.** Motores, puntos, rectas y planos en
 TypeScript, con shaders GLSL/WGSL y un adaptador para three.js. Es como glMatrix, pero para la
 PGA.
@@ -199,7 +206,8 @@ npm run bench      # mediciones de CPU y de precisión
 ```
 
 Los tests de GPU (`tests/gpu/`) y las mediciones de GPU (`bench/gpu.html`) se ejecutan en el
-navegador: sirve la raíz del repositorio y ábrelos.
+navegador: sirve la raíz del repositorio y ábrelos. Antes de abrir un pull request, lee
+[CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
 ## Proyecto relacionado
 
