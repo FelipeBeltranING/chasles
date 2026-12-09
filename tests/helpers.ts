@@ -1,7 +1,7 @@
 // Herramientas compartidas por los tests: comparación con tolerancia y generadores de fast-check.
 import fc from 'fast-check';
 import { expect } from 'vitest';
-import type { Motor, Point } from '../src/types.js';
+import type { Line, Motor, Plane, Point } from '../src/types.js';
 
 // ganja.js y chasles guardan los resultados en Float32Array: la tolerancia es la de float32.
 export const TOL = 1e-4;
@@ -62,3 +62,35 @@ export const anyMotor = fc
 export const anyPoint = fc
   .array(coord, { minLength: 4, maxLength: 4 })
   .map((v) => Float32Array.from(v) as Point);
+
+/** Punto con peso no despreciable (sin direcciones). */
+export const finitePoint = anyPoint.filter((p) => Math.abs(p[3] ?? 0) > 0.1);
+
+type V3 = [number, number, number];
+
+export const dot = (a: ArrayLike<number>, b: ArrayLike<number>): number =>
+  (a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0) + (a[2] ?? 0) * (b[2] ?? 0);
+export const cross = (a: ArrayLike<number>, b: ArrayLike<number>): V3 => [
+  (a[1] ?? 0) * (b[2] ?? 0) - (a[2] ?? 0) * (b[1] ?? 0),
+  (a[2] ?? 0) * (b[0] ?? 0) - (a[0] ?? 0) * (b[2] ?? 0),
+  (a[0] ?? 0) * (b[1] ?? 0) - (a[1] ?? 0) * (b[0] ?? 0),
+];
+export const sub = (a: ArrayLike<number>, b: ArrayLike<number>): V3 => [
+  (a[0] ?? 0) - (b[0] ?? 0),
+  (a[1] ?? 0) - (b[1] ?? 0),
+  (a[2] ?? 0) - (b[2] ?? 0),
+];
+
+/** Vector que no es casi nulo (normales de planos y direcciones de rectas). */
+export const nonZero = vec3.filter((v) => Math.hypot(...v) > 0.5);
+/** Plano [n, δ] cualquiera, sin normalizar. */
+export const anyPlane = fc.tuple(nonZero, coord).map(([n, d]) => Float32Array.of(...n, d) as Plane);
+/** Recta [d | q × d] por el punto q con dirección d (sin normalizar). */
+export const anyLine = fc
+  .tuple(nonZero, vec3)
+  .map(([d, q]) => Float32Array.of(...d, ...cross(q, d)) as Line);
+
+/** Valor del plano en un punto, normalizado: n·(x/w) + δ (0 si el punto está en el plano). */
+export function planeAt(plane: ArrayLike<number>, p: ArrayLike<number>): number {
+  return dot(plane, euclidean(p)) + (plane[3] ?? 0);
+}
