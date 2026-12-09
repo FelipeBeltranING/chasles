@@ -196,6 +196,15 @@ npm run bench      # CPU and precision benchmarks
 The GPU tests (`tests/gpu/`) and the GPU benchmark (`bench/gpu.html`) run in a browser: serve the
 repository root and open them.
 
+## Related project
+
+chasles grew out of **[pga-3d-visualizer](https://felipebeltraning.github.io/pga-3d-visualizer/)**
+([code](https://github.com/FelipeBeltranING/pga-3d-visualizer)), an educational website by
+Martin Pineda and David Beltrán. It explains PGA with an interactive
+story, rotates and translates 3D models with motors on the GPU, benchmarks thousands of figures,
+and compares PGA with matrices in experiments. The visualizer is where to _see_ and _learn_ PGA;
+chasles is the library to _use_ it in your own projects.
+
 ## References
 
 - C. Gunn and S. De Keninck, _3D PGA Cheat Sheet_, SIGGRAPH 2019 course.
