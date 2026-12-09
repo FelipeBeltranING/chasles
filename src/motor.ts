@@ -11,6 +11,7 @@
 // Así, el producto de motores es (p₁ + q₁I)(p₂ + q₂I) = p₁p₂ + (p₁q₂ + q₁p₂)·I.
 import type {
   Line,
+  Mat4Like,
   Motor,
   OutArray,
   Plane,
@@ -643,4 +644,114 @@ export function getRotor(out: Rotor, m: ReadonlyMotor): Rotor {
 export function getTranslation<T extends OutArray>(out: T, m: ReadonlyMotor): T {
   sandwichXYZ(out, 0, m, 0, 0, 0, 1, true);
   return out;
+}
+
+/**
+ * Raíz cuadrada: el motor que, aplicado dos veces, da `m` (el "medio camino"; igual que
+ * `slerp(identidad, m, 0.5)`, pero sin senos ni arcotangentes). Rama principal, como `log`.
+ *
+ * √M = normalize(1 + M) (3D PGA Cheat Sheet, "square root"). Vale para cualquier motor
+ * normalizado, también tornillos: si M = exp(B), 1 + M = √M·(2cos a − 2b·sin a·I) es √M por un
+ * número dual, y `normalize` quita justo ese factor. Admite que `out` sea `m`.
+ */
+export function sqrt(out: Motor, m: ReadonlyMotor): Motor {
+  const sign = m[0] < 0 ? -1 : 1; // M y −M son el mismo movimiento: rama principal
+  set(
+    out,
+    1 + sign * m[0],
+    sign * m[1],
+    sign * m[2],
+    sign * m[3],
+    sign * m[4],
+    sign * m[5],
+    sign * m[6],
+    sign * m[7],
+  );
+  return normalize(out, out);
+}
+
+/**
+ * Separa el motor en cuaternión [x, y, z, w] (el giro, que se aplica primero) y vector de
+ * traslación (lo contrario de `fromRotationTranslation`). El cuaternión sale como esté el motor:
+ * unitario si el motor está normalizado. La traslación divide entre |r|².
+ */
+export function toRotationTranslation(outQ: OutArray, outV: OutArray, m: ReadonlyMotor): void {
+  sandwichXYZ(outV, 0, m, 0, 0, 0, 1, true);
+  outQ[0] = -m[1];
+  outQ[1] = -m[2];
+  outQ[2] = -m[3];
+  outQ[3] = m[0];
+}
+
+const tmpMat: number[] = new Array(16).fill(0);
+
+/**
+ * Matriz 3×4 por filas, 12 números [fila 0 | fila 1 | fila 2] con cada fila [R_i0, R_i1, R_i2, t_i]:
+ * la `mat4` rígida sin su última fila, que siempre es [0, 0, 0, 1]. Es el formato compacto para
+ * dibujar muchas instancias (cabe en 3 vec4). Divide entre |r|², así que da la matriz rígida
+ * también con un motor sin normalizar.
+ */
+export function toMat3x4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
+  toMat4(tmpMat, m);
+  const inv = 1 / (tmpMat[15] ?? 1);
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) {
+      out[row * 4 + col] = (tmpMat[col * 4 + row] ?? 0) * inv;
+    }
+  }
+  return out;
+}
+
+/**
+ * Motor a partir de una matriz 4×4 por columnas (three.js, glMatrix, WebGL). Supone una matriz
+ * rígida: giro + traslación, sin escala ni cizalla, y última fila [0, 0, 0, 1]; no lo comprueba.
+ *
+ * El cuaternión sale por el método de Shepperd, como `Quaternion.setFromRotationMatrix` de
+ * three.js y `mat4.getRotation` de glMatrix: según la diagonal, elige la fórmula que no divide
+ * entre un número pequeño (así funciona también con giros cercanos a 180°).
+ */
+export function fromMat4(out: Motor, mat: Mat4Like): Motor {
+  const m00 = mat[0] ?? 0;
+  const m10 = mat[1] ?? 0;
+  const m20 = mat[2] ?? 0;
+  const m01 = mat[4] ?? 0;
+  const m11 = mat[5] ?? 0;
+  const m21 = mat[6] ?? 0;
+  const m02 = mat[8] ?? 0;
+  const m12 = mat[9] ?? 0;
+  const m22 = mat[10] ?? 0;
+  const trace = m00 + m11 + m22;
+  let x: number;
+  let y: number;
+  let z: number;
+  let w: number;
+  if (trace > 0) {
+    const s = 0.5 / Math.sqrt(trace + 1);
+    w = 0.25 / s;
+    x = (m21 - m12) * s;
+    y = (m02 - m20) * s;
+    z = (m10 - m01) * s;
+  } else if (m00 > m11 && m00 > m22) {
+    const s = 2 * Math.sqrt(1 + m00 - m11 - m22);
+    w = (m21 - m12) / s;
+    x = 0.25 * s;
+    y = (m01 + m10) / s;
+    z = (m02 + m20) / s;
+  } else if (m11 > m22) {
+    const s = 2 * Math.sqrt(1 + m11 - m00 - m22);
+    w = (m02 - m20) / s;
+    x = (m01 + m10) / s;
+    y = 0.25 * s;
+    z = (m12 + m21) / s;
+  } else {
+    const s = 2 * Math.sqrt(1 + m22 - m00 - m11);
+    w = (m10 - m01) / s;
+    x = (m02 + m20) / s;
+    y = (m12 + m21) / s;
+    z = 0.25 * s;
+  }
+  tmpVec[0] = mat[12] ?? 0;
+  tmpVec[1] = mat[13] ?? 0;
+  tmpVec[2] = mat[14] ?? 0;
+  return fromRotationTranslation(out, [x, y, z, w], tmpVec);
 }
