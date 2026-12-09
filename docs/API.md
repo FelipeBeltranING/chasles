@@ -137,6 +137,14 @@ getRotor(out: Rotor, m: ReadonlyMotor): Rotor
 getTranslation(out: OutArray, m: ReadonlyMotor): OutArray
 ```
 
+- `sqrt` es `normalize(1 + M)` (Cheat Sheet). Vale también para tornillos: si `M = exp(B)`,
+  `1 + M` es `√M` por un número dual, y `normalize` quita justo ese factor. Da lo mismo que
+  `slerp(identidad, M, 0.5)`, con la misma rama principal.
+- `fromMat4` obtiene el cuaternión por el método de Shepperd, como three.js y glMatrix, y es
+  estable también cerca de 180°. Supone una matriz rígida (sin escala) y no lo comprueba.
+- `toMat3x4` y `getTranslation` dividen entre `|r|²`: dan la matriz rígida y la traslación
+  también con un motor sin normalizar.
+
 ### 4.3 `rotor` (rotaciones alrededor de rectas por el origen; versión barata de `motor`)
 
 ```ts
