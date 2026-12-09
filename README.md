@@ -30,9 +30,13 @@ matrix needs 16.
 
 ## Demo
 
-[`demo/`](demo/) shows Chasles' theorem (a motor interpolates along the screw, compared with
-interpolating rotation and position separately) and 20 000 instances moved by motors with
-three.js. It loads `chasles` from npm, so any static server works:
+**[Try it in your browser](https://felipebeltraning.github.io/chasles/)** (the page is in
+Spanish). It shows Chasles' theorem: a motor interpolates along the screw, compared with
+interpolating rotation and position separately. It also shows 20 000 instances moved by motors
+with three.js.
+
+The code is in [`demo/`](demo/). It loads `chasles` from npm, so any static server can run it
+locally:
 
 ```sh
 python -m http.server 5180    # then open http://localhost:5180/demo/
