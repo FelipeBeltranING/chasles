@@ -469,21 +469,21 @@ export function getScrew(outAxis: Line, outParams: OutArray, m: ReadonlyMotor): 
 }
 
 /**
- * Núcleo privado del sándwich M·P·M̃ para el punto homogéneo (x, y, z, w).
- * Escribe x', y', z' en out[o], out[o+1], out[o+2] y devuelve n = |r|² (1 si M está normalizado);
- * el w' del sándwich es n·w. Si `euclidean` es true, divide x', y', z' entre n.
- * Es el sándwich exacto también para motores sin normalizar.
+ * Resultado de `sandwichCore`. Es siempre el mismo Float64Array: así el núcleo solo escribe en
+ * un tipo de array y V8 lo mantiene optimizado. Si escribiera directamente en el `out` de cada
+ * función pública (Float32Array, arrays normales, con desplazamiento...), en cuanto una
+ * aplicación usa varias de ellas el núcleo se vuelve polimórfico y todo va varias veces más lento
+ * (medido: mover un punto pasaba de ~40 a ~100 ns).
  */
-function sandwichXYZ(
-  out: OutArray,
-  o: number,
-  m: ReadonlyMotor,
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  euclidean: boolean,
-): number {
+const core = new Float64Array(3);
+
+/**
+ * Núcleo privado del sándwich M·P·M̃ para el punto homogéneo (x, y, z, w).
+ * Deja en `core` x', y', z' sin dividir y devuelve n = |r|² (1 si M está normalizado); el w' del
+ * sándwich es n·w, así que el punto euclidiano es core / n. Es el sándwich exacto también para
+ * motores sin normalizar.
+ */
+function sandwichCore(m: ReadonlyMotor, x: number, y: number, z: number, w: number): number {
   // Mitad que rota (cuaternión r) y mitad que traslada (cuaternión d) del motor.
   const rx = -m[1];
   const ry = -m[2];
@@ -494,8 +494,6 @@ function sandwichXYZ(
   const dz = m[6];
   const dw = m[7];
 
-  const n = rw * rw + rx * rx + ry * ry + rz * rz;
-
   // Giro de v = (x, y, z): (rw² − |r|²)·v + 2(r·v)·r + 2rw·(r × v). Da n·R(v).
   const k = rw * rw - rx * rx - ry * ry - rz * rz;
   const rv2 = 2 * (rx * x + ry * y + rz * z);
@@ -503,17 +501,15 @@ function sandwichXYZ(
   const cy = rz * x - rx * z;
   const cz = rx * y - ry * x;
 
-  // Traslación multiplicada por n: t = −2·vec(d·conj(r)).
+  // Traslación multiplicada por n: t = −2·vec(d·conj(r)). Las direcciones (w = 0) solo giran.
   const tx = -2 * (dx * rw - dw * rx + dz * ry - dy * rz);
   const ty = -2 * (dy * rw - dw * ry + dx * rz - dz * rx);
   const tz = -2 * (dz * rw - dw * rz + dy * rx - dx * ry);
 
-  // Las direcciones (w = 0) solo giran: la traslación va multiplicada por w.
-  const s = euclidean ? 1 / n : 1;
-  out[o] = (k * x + rv2 * rx + 2 * rw * cx + w * tx) * s;
-  out[o + 1] = (k * y + rv2 * ry + 2 * rw * cy + w * ty) * s;
-  out[o + 2] = (k * z + rv2 * rz + 2 * rw * cz + w * tz) * s;
-  return n;
+  core[0] = k * x + rv2 * rx + 2 * rw * cx + w * tx;
+  core[1] = k * y + rv2 * ry + 2 * rw * cy + w * ty;
+  core[2] = k * z + rv2 * rz + 2 * rw * cz + w * tz;
+  return rw * rw + rx * rx + ry * ry + rz * rz;
 }
 
 /**
@@ -522,15 +518,55 @@ function sandwichXYZ(
  * Con un motor sin normalizar el resultado sale escalado por n = |r|², igual que el sándwich.
  */
 export function sandwichPoint(out: Point, m: ReadonlyMotor, p: ReadonlyPoint): Point {
+  // La misma cuenta que `sandwichCore`, escrita aquí por ser de las más usadas (como sandwichVec3).
+  const rx = -m[1];
+  const ry = -m[2];
+  const rz = -m[3];
+  const rw = m[0];
+  const dx = m[4];
+  const dy = m[5];
+  const dz = m[6];
+  const dw = m[7];
+  const x = p[0];
+  const y = p[1];
+  const z = p[2];
   const w = p[3];
-  const n = sandwichXYZ(out, 0, m, p[0], p[1], p[2], w, false);
-  out[3] = n * w;
+  const k = rw * rw - rx * rx - ry * ry - rz * rz;
+  const rv2 = 2 * (rx * x + ry * y + rz * z);
+  const cx = ry * z - rz * y;
+  const cy = rz * x - rx * z;
+  const cz = rx * y - ry * x;
+  out[0] = k * x + rv2 * rx + 2 * rw * cx - 2 * w * (dx * rw - dw * rx + dz * ry - dy * rz);
+  out[1] = k * y + rv2 * ry + 2 * rw * cy - 2 * w * (dy * rw - dw * ry + dx * rz - dz * rx);
+  out[2] = k * z + rv2 * rz + 2 * rw * cz - 2 * w * (dz * rw - dw * rz + dy * rx - dx * ry);
+  out[3] = (rw * rw + rx * rx + ry * ry + rz * rz) * w;
   return out;
 }
 
 /** Aplica el motor al punto euclidiano `v` = [x, y, z] y escribe [x', y', z'] en `out`. */
 export function sandwichVec3<T extends OutArray>(out: T, m: ReadonlyMotor, v: Vec3Like): T {
-  sandwichXYZ(out, 0, m, v[0], v[1], v[2], 1, true);
+  // La misma cuenta que `sandwichCore` con w = 1, escrita aquí porque es la operación más usada:
+  // sin el paso por `core` tarda bastante menos (ver docs/BENCHMARKS.md).
+  const rx = -m[1];
+  const ry = -m[2];
+  const rz = -m[3];
+  const rw = m[0];
+  const dx = m[4];
+  const dy = m[5];
+  const dz = m[6];
+  const dw = m[7];
+  const x = v[0];
+  const y = v[1];
+  const z = v[2];
+  const k = rw * rw - rx * rx - ry * ry - rz * rz;
+  const rv2 = 2 * (rx * x + ry * y + rz * z);
+  const cx = ry * z - rz * y;
+  const cy = rz * x - rx * z;
+  const cz = rx * y - ry * x;
+  const s = 1 / (rw * rw + rx * rx + ry * ry + rz * rz);
+  out[0] = (k * x + rv2 * rx + 2 * rw * cx - 2 * (dx * rw - dw * rx + dz * ry - dy * rz)) * s;
+  out[1] = (k * y + rv2 * ry + 2 * rw * cy - 2 * (dy * rw - dw * ry + dx * rz - dz * rx)) * s;
+  out[2] = (k * z + rv2 * rz + 2 * rw * cz - 2 * (dz * rw - dw * rz + dy * rx - dx * ry)) * s;
   return out;
 }
 
@@ -568,7 +604,10 @@ export function toMat4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
   out[10] = ww - xx - yy + zz;
   out[11] = 0;
   // Columna 3: la traslación es lo que le pasa al origen (0, 0, 0, 1).
-  out[15] = sandwichXYZ(out, 12, m, 0, 0, 0, 1, false);
+  out[15] = sandwichCore(m, 0, 0, 0, 1);
+  out[12] = core[0];
+  out[13] = core[1];
+  out[14] = core[2];
   return out;
 }
 
@@ -579,7 +618,10 @@ const tmpVec: number[] = [0, 0, 0]; // en doble precisión: es un paso intermedi
  * `sandwichPoint` con w = 0. Divide entre |r|², así que no hace falta motor normalizado.
  */
 export function sandwichDirection<T extends OutArray>(out: T, m: ReadonlyMotor, v: Vec3Like): T {
-  sandwichXYZ(out, 0, m, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, 0, true);
+  const s = 1 / sandwichCore(m, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, 0);
+  out[0] = core[0] * s;
+  out[1] = core[1] * s;
+  out[2] = core[2] * s;
   return out;
 }
 
@@ -594,18 +636,21 @@ export function sandwichLine(out: Line, m: ReadonlyMotor, l: ReadonlyLine): Line
   const mx = l[3] ?? 0;
   const my = l[4] ?? 0;
   const mz = l[5] ?? 0;
-  sandwichXYZ(tmpVec, 0, m, 0, 0, 0, 1, true); // t: a dónde va el origen
-  sandwichXYZ(out, 0, m, dx, dy, dz, 0, false);
-  sandwichXYZ(out, 3, m, mx, my, mz, 0, false);
-  const tx = tmpVec[0] ?? 0;
-  const ty = tmpVec[1] ?? 0;
-  const tz = tmpVec[2] ?? 0;
-  const ex = out[0] ?? 0;
-  const ey = out[1] ?? 0;
-  const ez = out[2] ?? 0;
-  out[3] = (out[3] ?? 0) + ty * ez - tz * ey;
-  out[4] = (out[4] ?? 0) + tz * ex - tx * ez;
-  out[5] = (out[5] ?? 0) + tx * ey - ty * ex;
+  const s = 1 / sandwichCore(m, 0, 0, 0, 1); // t: a dónde va el origen
+  const tx = core[0] * s;
+  const ty = core[1] * s;
+  const tz = core[2] * s;
+  sandwichCore(m, dx, dy, dz, 0);
+  const ex = core[0];
+  const ey = core[1];
+  const ez = core[2];
+  sandwichCore(m, mx, my, mz, 0);
+  out[0] = ex;
+  out[1] = ey;
+  out[2] = ez;
+  out[3] = core[0] + ty * ez - tz * ey;
+  out[4] = core[1] + tz * ex - tx * ez;
+  out[5] = core[2] + tx * ey - ty * ex;
   return out;
 }
 
@@ -618,13 +663,15 @@ export function sandwichPlane(out: Plane, m: ReadonlyMotor, p: ReadonlyPlane): P
   const b = p[1] ?? 0;
   const c = p[2] ?? 0;
   const delta = p[3] ?? 0;
-  sandwichXYZ(tmpVec, 0, m, 0, 0, 0, 1, true);
-  sandwichXYZ(out, 0, m, a, b, c, 0, false);
-  out[3] =
-    delta -
-    ((out[0] ?? 0) * (tmpVec[0] ?? 0) +
-      (out[1] ?? 0) * (tmpVec[1] ?? 0) +
-      (out[2] ?? 0) * (tmpVec[2] ?? 0));
+  const s = 1 / sandwichCore(m, 0, 0, 0, 1);
+  const tx = core[0] * s;
+  const ty = core[1] * s;
+  const tz = core[2] * s;
+  sandwichCore(m, a, b, c, 0);
+  out[0] = core[0];
+  out[1] = core[1];
+  out[2] = core[2];
+  out[3] = delta - (core[0] * tx + core[1] * ty + core[2] * tz);
   return out;
 }
 
@@ -642,7 +689,10 @@ export function getRotor(out: Rotor, m: ReadonlyMotor): Rotor {
  * `fromRotationTranslation`). Divide entre |r|², así que no hace falta motor normalizado.
  */
 export function getTranslation<T extends OutArray>(out: T, m: ReadonlyMotor): T {
-  sandwichXYZ(out, 0, m, 0, 0, 0, 1, true);
+  const s = 1 / sandwichCore(m, 0, 0, 0, 1);
+  out[0] = core[0] * s;
+  out[1] = core[1] * s;
+  out[2] = core[2] * s;
   return out;
 }
 
@@ -676,7 +726,10 @@ export function sqrt(out: Motor, m: ReadonlyMotor): Motor {
  * unitario si el motor está normalizado. La traslación divide entre |r|².
  */
 export function toRotationTranslation(outQ: OutArray, outV: OutArray, m: ReadonlyMotor): void {
-  sandwichXYZ(outV, 0, m, 0, 0, 0, 1, true);
+  const s = 1 / sandwichCore(m, 0, 0, 0, 1);
+  outV[0] = core[0] * s;
+  outV[1] = core[1] * s;
+  outV[2] = core[2] * s;
   outQ[0] = -m[1];
   outQ[1] = -m[2];
   outQ[2] = -m[3];
