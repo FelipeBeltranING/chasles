@@ -75,13 +75,15 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "bench": "npm run build && node bench/cpu.mjs && node bench/drift.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@types/three": "0.187.0",
     "fast-check": "^4.11.0",
     "ganja.js": "^1.0.204",
+    "gl-matrix": "3.4.4",
     "three": "0.187.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
