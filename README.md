@@ -21,6 +21,16 @@ matrix needs 16.
 
 > **Status:** 0.1, the first release. The API may still change before 1.0.
 
+## Demo
+
+[`demo/`](demo/) shows Chasles' theorem (a motor interpolates along the screw, compared with
+interpolating rotation and position separately) and 20 000 instances moved by motors with
+three.js. It loads `chasles` from npm, so any static server works:
+
+```sh
+python -m http.server 5180    # then open http://localhost:5180/demo/
+```
+
 ## Install
 
 ```sh

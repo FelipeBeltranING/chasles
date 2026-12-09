@@ -23,6 +23,16 @@ exactamente eso en 8 números. Una matriz 4×4 necesita 16.
 
 > **Estado:** 0.1, la primera versión. La API todavía puede cambiar antes de la 1.0.
 
+## Demo
+
+[`demo/`](demo/) muestra el teorema de Chasles (un motor interpola por el tornillo, comparado con
+interpolar el giro y la posición por separado) y 20 000 instancias movidas por motores con
+three.js. Carga `chasles` desde npm, así que basta con cualquier servidor estático:
+
+```sh
+python -m http.server 5180    # y abrir http://localhost:5180/demo/
+```
+
 ## Instalación
 
 ```sh
