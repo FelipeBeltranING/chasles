@@ -13,11 +13,16 @@ import type {
   Line,
   Motor,
   OutArray,
+  Plane,
   Point,
   QuatLike,
   ReadonlyLine,
   ReadonlyMotor,
+  ReadonlyPlane,
   ReadonlyPoint,
+  ReadonlyRotor,
+  ReadonlyTranslator,
+  Rotor,
   Vec3Like,
 } from './types.js';
 
@@ -79,6 +84,27 @@ export function fromValues(
   return set(new Float32Array(8) as Motor, s, e23, e31, e12, e01, e02, e03, e0123);
 }
 
+/** ¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)? */
+export function equals(a: ReadonlyMotor, b: ReadonlyMotor, epsilon = EPSILON): boolean {
+  for (let i = 0; i < 8; i++) {
+    const x = a[i] ?? 0;
+    const y = b[i] ?? 0;
+    if (!(Math.abs(x - y) <= epsilon * Math.max(1, Math.abs(x), Math.abs(y)))) return false;
+  }
+  return true;
+}
+
+/** ¿Son exactamente iguales los ocho números? */
+export function exactEquals(a: ReadonlyMotor, b: ReadonlyMotor): boolean {
+  for (let i = 0; i < 8; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/** Texto legible: "Motor(s, e23, e31, e12 | e01, e02, e03, e0123)". */
+export function str(a: ReadonlyMotor): string {
+  return `Motor(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]} | ${a[4]}, ${a[5]}, ${a[6]}, ${a[7]})`;
+}
+
 /** Pone `out` a la identidad. */
 export function identity(out: Motor): Motor {
   return set(out, 1, 0, 0, 0, 0, 0, 0, 0);
@@ -131,6 +157,16 @@ export function fromRotationTranslation(out: Motor, q: QuatLike, v: Vec3Like): M
     tx * qy - ty * qx + tz * qw, // z de t·q
     -(tx * qx + ty * qy + tz * qz), // w de t·q
   );
+}
+
+/** Motor que solo gira: [r | 0, 0, 0, 0]. */
+export function fromRotor(out: Motor, r: ReadonlyRotor): Motor {
+  return set(out, r[0] ?? 0, r[1] ?? 0, r[2] ?? 0, r[3] ?? 0, 0, 0, 0, 0);
+}
+
+/** Motor que solo traslada: [1, 0, 0, 0 | t, 0]. */
+export function fromTranslator(out: Motor, t: ReadonlyTranslator): Motor {
+  return set(out, 1, 0, 0, 0, t[0] ?? 0, t[1] ?? 0, t[2] ?? 0, 0);
 }
 
 /**
@@ -532,5 +568,79 @@ export function toMat4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
   out[11] = 0;
   // Columna 3: la traslación es lo que le pasa al origen (0, 0, 0, 1).
   out[15] = sandwichXYZ(out, 12, m, 0, 0, 0, 1, false);
+  return out;
+}
+
+const tmpVec: number[] = [0, 0, 0]; // en doble precisión: es un paso intermedio
+
+/**
+ * Gira la dirección `v` = [x, y, z] sin trasladarla (para direcciones y normales), como
+ * `sandwichPoint` con w = 0. Divide entre |r|², así que no hace falta motor normalizado.
+ */
+export function sandwichDirection<T extends OutArray>(out: T, m: ReadonlyMotor, v: Vec3Like): T {
+  sandwichXYZ(out, 0, m, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, 0, true);
+  return out;
+}
+
+/**
+ * Producto sándwich M·L·M̃: aplica el motor (normalizado) a la recta `l` = [d | m]. Si el motor
+ * es x ↦ R·x + t, da d' = R·d y m' = R·m + t × d'. Admite que `out` sea `l`.
+ */
+export function sandwichLine(out: Line, m: ReadonlyMotor, l: ReadonlyLine): Line {
+  const dx = l[0] ?? 0;
+  const dy = l[1] ?? 0;
+  const dz = l[2] ?? 0;
+  const mx = l[3] ?? 0;
+  const my = l[4] ?? 0;
+  const mz = l[5] ?? 0;
+  sandwichXYZ(tmpVec, 0, m, 0, 0, 0, 1, true); // t: a dónde va el origen
+  sandwichXYZ(out, 0, m, dx, dy, dz, 0, false);
+  sandwichXYZ(out, 3, m, mx, my, mz, 0, false);
+  const tx = tmpVec[0] ?? 0;
+  const ty = tmpVec[1] ?? 0;
+  const tz = tmpVec[2] ?? 0;
+  const ex = out[0] ?? 0;
+  const ey = out[1] ?? 0;
+  const ez = out[2] ?? 0;
+  out[3] = (out[3] ?? 0) + ty * ez - tz * ey;
+  out[4] = (out[4] ?? 0) + tz * ex - tx * ez;
+  out[5] = (out[5] ?? 0) + tx * ey - ty * ex;
+  return out;
+}
+
+/**
+ * Producto sándwich M·p·M̃: aplica el motor (normalizado) al plano `p` = [n, δ]. Si el motor es
+ * x ↦ R·x + t, da n' = R·n y δ' = δ − n'·t. Admite que `out` sea `p`.
+ */
+export function sandwichPlane(out: Plane, m: ReadonlyMotor, p: ReadonlyPlane): Plane {
+  const a = p[0] ?? 0;
+  const b = p[1] ?? 0;
+  const c = p[2] ?? 0;
+  const delta = p[3] ?? 0;
+  sandwichXYZ(tmpVec, 0, m, 0, 0, 0, 1, true);
+  sandwichXYZ(out, 0, m, a, b, c, 0, false);
+  out[3] =
+    delta -
+    ((out[0] ?? 0) * (tmpVec[0] ?? 0) +
+      (out[1] ?? 0) * (tmpVec[1] ?? 0) +
+      (out[2] ?? 0) * (tmpVec[2] ?? 0));
+  return out;
+}
+
+/** Parte que gira del motor: sus 4 primeros números. Si M = T·R, es R. */
+export function getRotor(out: Rotor, m: ReadonlyMotor): Rotor {
+  out[0] = m[0];
+  out[1] = m[1];
+  out[2] = m[2];
+  out[3] = m[3];
+  return out;
+}
+
+/**
+ * Traslación del motor: a dónde lleva el origen. Si M = T(v)·R, es v (la de
+ * `fromRotationTranslation`). Divide entre |r|², así que no hace falta motor normalizado.
+ */
+export function getTranslation<T extends OutArray>(out: T, m: ReadonlyMotor): T {
+  sandwichXYZ(out, 0, m, 0, 0, 0, 1, true);
   return out;
 }
