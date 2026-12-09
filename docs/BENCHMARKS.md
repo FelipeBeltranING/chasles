@@ -20,10 +20,9 @@ python -m http.server 5180        # GPU: servir la raíz y abrir http://localhos
 ## Resumen
 
 - **CPU:** chasles va a la par que glMatrix en casi todo. Construir, invertir, normalizar y
-  pasar a matriz cuestan lo mismo o menos. Componer cuesta como `mat4.multiply`, aunque un 30 %
-  más que `quat2.multiply`. La excepción es **mover un punto**: `motor.sandwichVec3` es unas 2,5
-  veces más lento que `vec3.transformMat4`. Es la operación más frecuente, así que es la primera
-  candidata a optimizar.
+  pasar a matriz cuestan lo mismo o menos. Componer cuesta como `mat4.multiply`, aunque entre un 30 y un 40 %
+  más que `quat2.multiply`. **Mover un punto** (`motor.sandwichVec3`) cuesta unos 25 ns, frente
+  a 16 de `vec3.transformMat4`. Antes de optimizarlo costaba 37 ns.
 - **GPU:** el motor ocupa la mitad de memoria que una mat4: 32 bytes frente a 64 en f32, y 16
   en f16. Cuando lo que limita es la memoria, eso se nota: un **30 % menos de tiempo** con un
   punto por transformación, y **2,5 veces menos** al leer muchas transformaciones por hilo, como
@@ -35,48 +34,56 @@ python -m http.server 5180        # GPU: servir la raíz y abrir http://localhos
 ## CPU: chasles frente a glMatrix 3.4.4
 
 `bench/cpu.mjs`. Cada caso repite la operación sobre 1024 entradas distintas. Calienta 300 ms y
-toma 15 muestras de unos 100 ms, alternando los casos de un mismo grupo en cada ronda. La tabla
+toma 15 muestras de unos 100 ms, alternando los casos de un mismo grupo en cada ronda. Antes de
+medir usa todas las funciones de sándwich con salidas de tipos distintos, como haría una
+aplicación: así se ve si alguna función interna compartida pierde la optimización de V8. La tabla
 da la mediana de 3 ejecuciones completas, en **nanosegundos por operación** (menos es mejor).
 Entre ejecuciones, el mismo caso varía hasta un 30 %: diferencias menores que eso no
 significan nada.
 
-| Operación                               | Función                                               | ns (mediana de 3) | Rango de las 3 | Relativo al primero |
-| --------------------------------------- | ----------------------------------------------------- | ----------------- | -------------- | ------------------- |
-| Componer dos movimientos                | `chasles motor.mul`                                   | 36.0              | 35.5 – 42.3    | ×1.00               |
-|                                         | `glMatrix quat2.multiply`                             | 27.8              | 27.1 – 31.8    | ×0.77               |
-|                                         | `glMatrix mat4.multiply`                              | 39.7              | 35.7 – 49.1    | ×1.10               |
-| Mover un punto                          | `chasles motor.sandwichVec3`                          | 37.9              | 35.9 – 49.9    | ×1.00               |
-|                                         | `chasles motor.sandwichPoint`                         | 42.5              | 37.4 – 52.6    | ×1.12               |
-|                                         | `glMatrix vec3.transformMat4`                         | 15.5              | 12.6 – 19.6    | ×0.41               |
-|                                         | `glMatrix vec3.transformQuat + vec3.add`              | 16.8              | 14.0 – 19.8    | ×0.44               |
-| Construir desde cuaternión + traslación | `chasles motor.fromRotationTranslation`               | 10.9              | 10.3 – 12.5    | ×1.00               |
-|                                         | `glMatrix quat2.fromRotationTranslation`              | 10.0              | 9.1 – 10.9     | ×0.92               |
-|                                         | `glMatrix mat4.fromRotationTranslation`               | 10.5              | 9.8 – 12.3     | ×0.96               |
-| Deshacer el movimiento                  | `chasles motor.reverse (normalizado)`                 | 6.9               | 6.9 – 7.2      | ×1.00               |
-|                                         | `chasles motor.invert (cualquiera)`                   | 16.5              | 15.3 – 18.1    | ×2.39               |
-|                                         | `glMatrix quat2.conjugate (normalizado)`              | 7.0               | 6.7 – 7.4      | ×1.01               |
-|                                         | `glMatrix mat4.invert (cualquiera)`                   | 40.7              | 40.5 – 41.2    | ×5.90               |
-| Normalizar                              | `chasles motor.normalize`                             | 15.8              | 15.6 – 16.9    | ×1.00               |
-|                                         | `glMatrix quat2.normalize`                            | 23.8              | 21.8 – 27.3    | ×1.51               |
-| Interpolar (t = 0.37)                   | `chasles motor.slerp (tornillo, velocidad constante)` | 242.4             | 224.7 – 252.0  | ×1.00               |
-|                                         | `chasles motor.nlerp`                                 | 33.4              | 32.6 – 39.2    | ×0.14               |
-|                                         | `chasles motor.sqrt (solo t = 0.5)`                   | 25.1              | 24.7 – 26.1    | ×0.10               |
-|                                         | `glMatrix quat2.lerp + quat2.normalize`               | 34.1              | 32.9 – 39.6    | ×0.14               |
-|                                         | `glMatrix quat.slerp + vec3.lerp`                     | 72.9              | 68.4 – 78.6    | ×0.30               |
-| Pasar a matriz                          | `chasles motor.toMat4`                                | 36.6              | 36.4 – 37.6    | ×1.00               |
-|                                         | `glMatrix mat4.fromQuat2`                             | 52.7              | 50.3 – 56.4    | ×1.44               |
+| Operación                               | Función                                               | ns (mediana de 3) | Rango de las 3 | Relativo al primero | Antes de este cambio |
+| --------------------------------------- | ----------------------------------------------------- | ----------------- | -------------- | ------------------- | -------------------- |
+| Componer dos movimientos                | `chasles motor.mul`                                   | 35.9              | 34.6 – 36.9    | ×1.00               | 37.5                 |
+|                                         | `glMatrix quat2.multiply`                             | 25.8              | 25.1 – 26.7    | ×0.72               | 27.9                 |
+|                                         | `glMatrix mat4.multiply`                              | 35.2              | 35.2 – 37.4    | ×0.98               | 38.7                 |
+| Mover un punto                          | `chasles motor.sandwichVec3`                          | 25.0              | 23.9 – 26.1    | ×1.00               | 36.9                 |
+|                                         | `chasles motor.sandwichPoint`                         | 25.5              | 24.9 – 28.3    | ×1.02               | 40.4                 |
+|                                         | `glMatrix vec3.transformMat4`                         | 16.4              | 15.5 – 16.6    | ×0.66               | 16.6                 |
+|                                         | `glMatrix vec3.transformQuat + vec3.add`              | 16.0              | 15.3 – 17.1    | ×0.64               | 15.5                 |
+| Construir desde cuaternión + traslación | `chasles motor.fromRotationTranslation`               | 12.7              | 10.9 – 13.9    | ×1.00               | 11.3                 |
+|                                         | `glMatrix quat2.fromRotationTranslation`              | 10.1              | 9.6 – 11.9     | ×0.80               | 10.0                 |
+|                                         | `glMatrix mat4.fromRotationTranslation`               | 11.9              | 10.2 – 15.2    | ×0.94               | 11.4                 |
+| Deshacer el movimiento                  | `chasles motor.reverse (normalizado)`                 | 7.6               | 7.0 – 9.7      | ×1.00               | 6.8                  |
+|                                         | `chasles motor.invert (cualquiera)`                   | 17.0              | 16.6 – 20.3    | ×2.24               | 14.6                 |
+|                                         | `glMatrix quat2.conjugate (normalizado)`              | 7.3               | 7.0 – 7.7      | ×0.96               | 6.8                  |
+|                                         | `glMatrix mat4.invert (cualquiera)`                   | 44.2              | 41.9 – 51.6    | ×5.82               | 45.4                 |
+| Normalizar                              | `chasles motor.normalize`                             | 17.3              | 15.8 – 17.7    | ×1.00               | 17.2                 |
+|                                         | `glMatrix quat2.normalize`                            | 23.1              | 20.9 – 29.4    | ×1.34               | 29.5                 |
+| Interpolar (t = 0.37)                   | `chasles motor.slerp (tornillo, velocidad constante)` | 228.4             | 226.2 – 243.2  | ×1.00               | 232.5                |
+|                                         | `chasles motor.nlerp`                                 | 38.7              | 32.3 – 40.9    | ×0.17               | 37.1                 |
+|                                         | `chasles motor.sqrt (solo t = 0.5)`                   | 26.3              | 24.6 – 26.3    | ×0.12               | 23.4                 |
+|                                         | `glMatrix quat2.lerp + quat2.normalize`               | 34.1              | 31.9 – 35.4    | ×0.15               | 37.9                 |
+|                                         | `glMatrix quat.slerp + vec3.lerp`                     | 72.7              | 71.2 – 85.4    | ×0.32               | 79.0                 |
+| Pasar a matriz                          | `chasles motor.toMat4`                                | 36.1              | 32.6 – 52.7    | ×1.00               | 38.7                 |
+|                                         | `glMatrix mat4.fromQuat2`                             | 52.2              | 46.0 – 105.9   | ×1.45               | 60.3                 |
+
+La última columna es la mediana de 3 ejecuciones del código anterior a la optimización de
+`sandwichVec3` y `sandwichPoint` (ver la nota de mover un punto), medido de la misma forma.
 
 Notas:
 
 - **Componer:** `motor.mul` y `quat2.multiply` hacen la misma cuenta, la de un cuaternión dual.
   La diferencia no viene de escribir con `set()`: probé a escribir directamente y no cambió nada.
   Queda por investigar.
-- **Mover un punto:** `sandwichVec3` admite motores sin normalizar: divide entre |r|² y nunca da
-  un resultado deformado. `vec3.transformQuat` supone un cuaternión unitario. En pruebas aparte, el mismo
-  cálculo escrito dentro de la propia función bajó a unos 20 ns, y una versión solo para motores
-  normalizados, a unos 15 ns; las dos dan el mismo resultado (diferencia relativa ≤ 6e-7). Pero
-  otra prueba, con una copia exacta del código actual, dio lo mismo que la librería: hay que
-  medirlo dentro de la librería antes de cambiar nada. Queda como trabajo pendiente.
+- **Mover un punto:** había una función interna compartida por todos los sándwiches del motor
+  (y otra del rotor) que escribía directamente en el `out` de cada función pública: unas veces
+  `Float32Array`, otras arrays normales, a veces con desplazamiento. Cuando una aplicación usa
+  varias de esas funciones, V8 deja de optimizarla: en una prueba aparte, `sandwichVec3` llegó a
+  101 ns. Ahora el núcleo escribe siempre en el mismo `Float64Array`, y `sandwichVec3` y
+  `sandwichPoint`, las más usadas, llevan la cuenta escrita dentro. Resultado: de 37 a 25 ns,
+  sin que empeore al usar otras funciones. La diferencia que queda frente a glMatrix es la
+  cuenta: `sandwichVec3` admite motores sin normalizar, divide entre |r|² y nunca da un
+  resultado deformado, mientras que `vec3.transformQuat` supone un cuaternión unitario.
 - **Deshacer:** con un motor normalizado basta con `reverse`, que es tan barato como
   `quat2.conjugate`. `motor.invert` sirve para cualquier motor y cuesta menos de la mitad que
   `mat4.invert`.
