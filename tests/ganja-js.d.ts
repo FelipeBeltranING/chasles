@@ -15,6 +15,8 @@ declare module 'ganja.js' {
     Sub(a: Operand, b: Operand): Multivector;
     /** Producto geométrico. */
     Mul(a: Operand, b: Operand): Multivector;
+    /** Contracción izquierda (a ⌋ b). */
+    LDot(a: Operand, b: Operand): Multivector;
     /** Producto exterior (meet). */
     Wedge(a: Operand, b: Operand): Multivector;
     /** Producto regresivo (join). */

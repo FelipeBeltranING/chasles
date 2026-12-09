@@ -173,18 +173,31 @@ sandwichPlane(out: Plane, t: ReadonlyTranslator, p: ReadonlyPlane): Plane
 
 ### 4.5 `point`
 
+Además de las comunes (§4.1; `create()` es el origen `[0, 0, 0, 1]`):
+
 ```ts
 fromVec3(out: Point, v: Vec3Like): Point                 // w = 1
 direction(out: Point, x: number, y: number, z: number): Point   // punto ideal, w = 0
 toVec3(out: OutArray, p: ReadonlyPoint): OutArray        // divide por w; w = 0 → ±Infinity/NaN, sin lanzar
-normalize(out: Point, p: ReadonlyPoint): Point           // escala para que w = 1
-isIdeal(p: ReadonlyPoint, epsilon?: number): boolean
-meet(out: Point, a: ReadonlyPlane, b: ReadonlyPlane, c: ReadonlyPlane): Point   // intersección de tres planos
-meetLinePlane(out: Point, l: ReadonlyLine, p: ReadonlyPlane): Point
-projectOntoPlane(out: Point, p: ReadonlyPoint, plane: ReadonlyPlane): Point
-projectOntoLine(out: Point, p: ReadonlyPoint, l: ReadonlyLine): Point
-distance(a: ReadonlyPoint, b: ReadonlyPoint): number
+normalize(out: Point, p: ReadonlyPoint): Point           // divide por w para que w = 1 (como Klein)
+isIdeal(p: ReadonlyPoint, epsilon?: number): boolean     // |w| <= epsilon · max(|x|, |y|, |z|)
+meet(out: Point, a: ReadonlyPlane, b: ReadonlyPlane, c: ReadonlyPlane): Point   // a ∧ b ∧ c
+meetLinePlane(out: Point, l: ReadonlyLine, p: ReadonlyPlane): Point             // l ∧ p
+projectOntoPlane(out: Point, p: ReadonlyPoint, plane: ReadonlyPlane): Point     // p⁻¹ (p ⌋ P)
+projectOntoLine(out: Point, p: ReadonlyPoint, l: ReadonlyLine): Point           // L⁻¹ (L ⌋ P)
+distance(a: ReadonlyPoint, b: ReadonlyPoint): number     // ‖P̂₁ ∨ P̂₂‖
 ```
+
+- Las fórmulas son las de la _3D PGA Cheat Sheet_ (Gunn y De Keninck, SIGGRAPH 2019) y de
+  _A Guided Tour to the Plane-Based Geometric Algebra PGA_ (Dorst y De Keninck, 2022, §5.4). Los
+  tests las comparan con ganja.js componente a componente, no solo salvo escala.
+- `meet` y `meetLinePlane` devuelven el punto **sin normalizar** (el producto exterior tal cual):
+  `w` puede ser negativo, y vale 0 si no hay corte finito (planos o recta paralelos).
+- Las proyecciones no piden planos ni rectas normalizados y **conservan el peso `w`** del punto:
+  proyectar un punto con `w = 1` da otro con `w = 1`.
+- `distance` acepta puntos sin normalizar; con un punto ideal da `Infinity`.
+- `equals` compara números, no puntos: `[2, 4, 6, 2]` y `[1, 2, 3, 1]` son el mismo punto pero
+  no son `equals`.
 
 ### 4.6 `line`
 
