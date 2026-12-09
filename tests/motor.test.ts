@@ -2,13 +2,19 @@
 // puntos aleatorios generados por fast-check, incluidos motores sin normalizar.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import * as line from '../src/line.js';
 import * as motor from '../src/motor.js';
+import * as plane from '../src/plane.js';
 import * as point from '../src/point.js';
+import * as rotor from '../src/rotor.js';
+import * as translator from '../src/translator.js';
 import type { Line } from '../src/types.js';
 import { fromGanja, LAYOUT, PGA, toGanja } from './ganja.js';
 import {
   angle,
+  anyLine,
   anyMotor,
+  anyPlane,
   anyPoint,
   coord,
   euclidean,
@@ -587,5 +593,114 @@ describe('fromScrew y getScrew (teorema de Chasles)', () => {
     motor.getScrew(axis, params, motor.create());
     expectClose(params, [0, 0]);
     expectClose(axis, [0, 0, 0, 0, 0, 0]);
+  });
+});
+
+describe('puentes con rotor y translator, y sándwich de rectas y planos', () => {
+  const lineG = (l: ArrayLike<number>) => toGanja(LAYOUT.Line, l);
+  const planeG = (p: ArrayLike<number>) => toGanja(LAYOUT.Plane, p);
+
+  it('fromTranslator(T) · fromRotor(R) es fromRotationTranslation', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, vec3, (axis, theta, v) => {
+        const R = motor.getRotor(rotor.create(), motor.fromAxisAngle(motor.create(), axis, theta));
+        const T = translator.fromTranslation(translator.create(), v);
+        const q = rotor.toQuat([0, 0, 0, 0], R);
+        expectClose(
+          motor.mul(
+            motor.create(),
+            motor.fromTranslator(motor.create(), T),
+            motor.fromRotor(motor.create(), R),
+          ),
+          motor.fromRotationTranslation(motor.create(), q, v),
+        );
+      }),
+    );
+  });
+
+  it('getRotor y getTranslation recuperan R y v de T(v)·R, también sin normalizar', () => {
+    fc.assert(
+      fc.property(
+        unitAxis,
+        angle,
+        vec3,
+        fc.double({ min: 0.5, max: 3, noNaN: true }),
+        (axis, theta, v, k) => {
+          const R = rotor.fromAxisAngle(rotor.create(), axis, theta);
+          const M = motor.fromRotationTranslation(motor.create(), rotor.toQuat([0, 0, 0, 0], R), v);
+          expectClose(motor.getRotor(rotor.create(), M), R);
+          expectClose(motor.getTranslation([0, 0, 0], M), v);
+          expectClose(motor.getTranslation([0, 0, 0], scaled(M, k)), v);
+        },
+      ),
+    );
+  });
+
+  it('sandwichLine es M·L·M̃ de ganja.js', () => {
+    fc.assert(
+      fc.property(rigidMotor, anyLine, (m, l) => {
+        const expected = fromGanja(LAYOUT.Line, PGA.sw(g(m), lineG(l)));
+        expectClose(motor.sandwichLine(line.create(), m, l), expected);
+      }),
+    );
+  });
+
+  it('sandwichPlane es M·p·M̃ de ganja.js', () => {
+    fc.assert(
+      fc.property(rigidMotor, anyPlane, (m, p) => {
+        const expected = fromGanja(LAYOUT.Plane, PGA.sw(g(m), planeG(p)));
+        expectClose(motor.sandwichPlane(plane.create(), m, p), expected);
+      }),
+    );
+  });
+
+  it('mover la recta o el plano es lo mismo que mover sus puntos y unirlos', () => {
+    fc.assert(
+      fc.property(rigidMotor, vec3, vec3, vec3, (m, a, b, c) => {
+        const [pa, pb, pc] = [a, b, c].map((v) => point.fromVec3(point.create(), v));
+        const move = (p: ReturnType<typeof point.create>) =>
+          motor.sandwichPoint(point.create(), m, p);
+        expectClose(
+          motor.sandwichLine(line.create(), m, line.join(line.create(), pa, pb)),
+          line.join(line.create(), move(pa), move(pb)),
+        );
+        expectClose(
+          motor.sandwichPlane(plane.create(), m, plane.join(plane.create(), pa, pb, pc)),
+          plane.join(plane.create(), move(pa), move(pb), move(pc)),
+        );
+      }),
+    );
+  });
+
+  it('sandwichLine y sandwichPlane admiten out = entrada', () => {
+    fc.assert(
+      fc.property(rigidMotor, anyLine, anyPlane, (m, l, p) => {
+        const l2 = line.clone(l);
+        expectClose(motor.sandwichLine(l2, m, l2), motor.sandwichLine(line.create(), m, l));
+        const p2 = plane.clone(p);
+        expectClose(motor.sandwichPlane(p2, m, p2), motor.sandwichPlane(plane.create(), m, p));
+      }),
+    );
+  });
+
+  it('sandwichDirection solo gira, también sin normalizar', () => {
+    fc.assert(
+      fc.property(rigidMotor, vec3, fc.double({ min: 0.5, max: 3, noNaN: true }), (m, v, k) => {
+        const t = motor.getTranslation([0, 0, 0], m);
+        const moved = motor.sandwichVec3([0, 0, 0], m, v);
+        const expected = [moved[0] - t[0], moved[1] - t[1], moved[2] - t[2]];
+        expectClose(motor.sandwichDirection([0, 0, 0], m, v), expected);
+        expectClose(motor.sandwichDirection([0, 0, 0], scaled(m, k), v), expected);
+      }),
+    );
+  });
+
+  it('equals, exactEquals y str', () => {
+    const a = motor.fromValues(1, 2, 3, 4, 5, 6, 7, 8);
+    expect(motor.equals(a, motor.fromValues(1, 2, 3, 4, 5, 6, 7, 8.000001))).toBe(true);
+    expect(motor.exactEquals(a, motor.fromValues(1, 2, 3, 4, 5, 6, 7, 8.001))).toBe(false);
+    expect(motor.exactEquals(a, motor.clone(a))).toBe(true);
+    expect(motor.equals(a, motor.fromValues(1, 2, 3, 4, 5, 6, 7, 9))).toBe(false);
+    expect(motor.str(a)).toBe('Motor(1, 2, 3, 4 | 5, 6, 7, 8)');
   });
 });

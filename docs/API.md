@@ -124,8 +124,8 @@ getScrew(outAxis: Line, outParams: OutArray, a: ReadonlyMotor): Line     // outP
 
 // Producto sándwich M X M̃ (requiere M normalizado)
 sandwichPoint(out: Point, m: ReadonlyMotor, p: ReadonlyPoint): Point
-sandwichLine(out: Line, m: ReadonlyMotor, l: ReadonlyLine): Line
-sandwichPlane(out: Plane, m: ReadonlyMotor, p: ReadonlyPlane): Plane
+sandwichLine(out: Line, m: ReadonlyMotor, l: ReadonlyLine): Line       // x ↦ R·x + t: d' = R·d, m' = R·m + t × d'
+sandwichPlane(out: Plane, m: ReadonlyMotor, p: ReadonlyPlane): Plane   // n' = R·n, δ' = δ − n'·t
 sandwichVec3(out: OutArray, m: ReadonlyMotor, v: Vec3Like): OutArray     // atajo: punto euclidiano sin pasar por Point
 sandwichDirection(out: OutArray, m: ReadonlyMotor, v: Vec3Like): OutArray // solo rota (direcciones y normales)
 
@@ -157,6 +157,12 @@ sandwichVec3(out: OutArray, r: ReadonlyRotor, v: Vec3Like): OutArray
 toMat4(out: OutArray, r: ReadonlyRotor): OutArray
 ```
 
+- `create()` es la identidad `[1, 0, 0, 0]`. `mul(a, b)` gira primero con `b`, como `motor.mul`.
+- Los sándwich del rotor son exactos también **sin normalizar**: `R X R̃ = |R|²·(X girado)`, el
+  mismo punto, recta o plano. `sandwichVec3` divide entre `|R|²`.
+- `slerp` es el de cuaterniones de siempre (como `quat.slerp` de glMatrix), con camino corto; da
+  lo mismo que `motor.slerp` sobre `motor.fromRotor`.
+
 ### 4.4 `translator`
 
 ```ts
@@ -170,6 +176,11 @@ sandwichPoint(out: Point, t: ReadonlyTranslator, p: ReadonlyPoint): Point
 sandwichLine(out: Line, t: ReadonlyTranslator, l: ReadonlyLine): Line
 sandwichPlane(out: Plane, t: ReadonlyTranslator, p: ReadonlyPlane): Plane
 ```
+
+- `create()` es la identidad `[0, 0, 0]`. `fromValues` toma los números guardados (`−v/2`),
+  no el vector: para trasladar por `v`, usa `fromTranslation`.
+- Todo es exacto porque `e0i·e0j = 0`: `mul` es una suma, `invert` cambia el signo y `lerp` ya es
+  la interpolación de `motor.slerp` para traslaciones.
 
 ### 4.5 `point`
 
