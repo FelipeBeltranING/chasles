@@ -89,6 +89,19 @@ Explain why it is faster, or say plainly that the cause is unknown.
 4. Start each commit message with a short prefix such as `feat`, `fix`, `perf`, `docs`, `test`,
    `bench` or `build`, for example `fix(line): sign of the meet with an ideal plane`.
 
+## Releasing (maintainers)
+
+Releases are published by [`.github/workflows/release.yml`](.github/workflows/release.yml), with
+no npm token. npm trusts that workflow and adds provenance to the package.
+
+1. In a PR, bump `version` in `package.json` and turn `## Unreleased` in the CHANGELOG into the
+   new version and date. Merge it.
+2. Create a GitHub release whose tag is `v` plus that version, such as `v0.2.0`. Publishing the
+   release starts the workflow. It stops if the tag and `package.json` disagree.
+
+To try the whole process without publishing, run the workflow by hand (Actions → Release → Run
+workflow). It checks and packs everything with `npm pack --dry-run`, and publishes nothing.
+
 ## Reporting a bug
 
 Open an issue with the smallest code that shows the problem, the numbers you got and the numbers

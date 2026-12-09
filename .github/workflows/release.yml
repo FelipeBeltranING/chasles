@@ -1,0 +1,77 @@
+# Publica chasles en npm cuando se publica una release en GitHub, sin tokens: npm confía en este
+# workflow (trusted publishing, https://docs.npmjs.com/trusted-publishers) y genera la
+# procedencia (provenance) del paquete automáticamente.
+#
+# Requisitos, una sola vez:
+#   - En npmjs.com → chasles → Settings → Trusted Publisher → GitHub Actions:
+#     usuario FelipeBeltranING, repositorio chasles, workflow release.yml, entorno npm.
+#   - En GitHub, el entorno "npm" (Settings → Environments), que solo admite main y etiquetas v*.
+#
+# Lanzado a mano (Actions → Release → Run workflow) hace un ensayo: comprueba y empaqueta todo
+# con `npm pack --dry-run`, pero no publica nada. (No usa `npm publish --dry-run` porque ese
+# comando falla si la versión de package.json ya está publicada.)
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # para que npm verifique que la publicación sale de este workflow
+    steps:
+      # Actions fijadas por hash de commit (no por etiqueta) para que no puedan cambiar por debajo.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          # Sin caché de dependencias al publicar: todo se instala desde cero.
+          package-manager-cache: false
+
+      - name: npm admite trusted publishing (11.5.1 o posterior)
+        run: |
+          npm --version
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number);
+            if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) {
+              console.error("Hace falta npm 11.5.1 o posterior para publicar sin token.");
+              process.exit(1);
+            }' "$(npm --version)"
+
+      - name: La etiqueta de la release coincide con la versión de package.json
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="v$(node -p 'require("./package.json").version')"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "La etiqueta $TAG no coincide con package.json ($VERSION)."
+            exit 1
+          fi
+
+      - run: npm ci
+      # Tipos, lint, tests y build. npm publish vuelve a ejecutar prepublishOnly y prepack.
+      - run: npm run check
+
+      - name: Ensayo (sin publicar)
+        if: github.event_name != 'release'
+        run: npm pack --dry-run
+
+      - name: Publicar en npm
+        if: github.event_name == 'release'
+        run: npm publish

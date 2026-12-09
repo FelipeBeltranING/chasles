@@ -92,6 +92,20 @@ mayor. Explica por qué es más rápido, o di claramente que no se sabe.
 4. Empieza cada mensaje de commit con un prefijo corto como `feat`, `fix`, `perf`, `docs`, `test`,
    `bench` o `build`, por ejemplo `fix(line): signo del corte con un plano ideal`.
 
+## Publicar una versión (mantenedores)
+
+Las versiones las publica [`.github/workflows/release.yml`](.github/workflows/release.yml), sin
+ningún token de npm. npm confía en ese workflow y añade la procedencia (provenance) al paquete.
+
+1. En un PR, sube `version` en `package.json` y convierte `## Unreleased` del CHANGELOG en la
+   versión nueva con su fecha. Fusiónalo.
+2. Crea una release en GitHub cuya etiqueta sea `v` más esa versión, por ejemplo `v0.2.0`. Al
+   publicar la release arranca el workflow. Se detiene si la etiqueta y `package.json` no
+   coinciden.
+
+Para probar todo el proceso sin publicar, lanza el workflow a mano (Actions → Release → Run
+workflow). Comprueba y empaqueta todo con `npm pack --dry-run`, y no publica nada.
+
 ## Avisar de un error
 
 Abre un issue con el código más corto que muestre el problema, los números que obtuviste y los que

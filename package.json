@@ -20,7 +20,7 @@
     "type": "git",
     "url": "git+https://github.com/FelipeBeltranING/chasles.git"
   },
-  "homepage": "https://github.com/FelipeBeltranING/chasles#readme",
+  "homepage": "https://felipebeltraning.github.io/chasles/",
   "bugs": "https://github.com/FelipeBeltranING/chasles/issues",
   "type": "module",
   "sideEffects": false,
