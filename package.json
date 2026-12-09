@@ -1,8 +1,9 @@
 {
   "name": "chasles",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "3D projective geometric algebra (PGA) for the web: motors, points, lines and planes in TypeScript, with GLSL/WGSL shaders and a three.js adapter.",
   "license": "MIT",
+  "author": "Felipe Beltrán",
   "keywords": [
     "pga",
     "geometric-algebra",
@@ -23,6 +24,9 @@
   "bugs": "https://github.com/FelipeBeltranING/chasles/issues",
   "type": "module",
   "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -66,7 +70,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -76,7 +81,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "bench": "npm run build && node bench/cpu.mjs && node bench/drift.mjs"
+    "bench": "npm run build && node bench/cpu.mjs && node bench/drift.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "prepack": "npm run clean && npm run build",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
@@ -95,5 +103,8 @@
     "three": {
       "optional": true
     }
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
