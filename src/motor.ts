@@ -10,14 +10,19 @@
 //   q = (x, y, z, w) = ( e01,  e02,  e03, e0123)   parte que traslada (mezclada con la rotación)
 // Así, el producto de motores es (p₁ + q₁I)(p₂ + q₂I) = p₁p₂ + (p₁q₂ + q₁p₂)·I.
 import type {
+  Line,
   Motor,
   OutArray,
   Point,
   QuatLike,
+  ReadonlyLine,
   ReadonlyMotor,
   ReadonlyPoint,
   Vec3Like,
 } from './types.js';
+
+/** Tolerancia por defecto de las comprobaciones (`isNormalized`, …), pensada para float32. */
+export const EPSILON = 1e-6;
 
 /** Motor identidad (no mueve nada): `1 + 0·e23 + … + 0·e0123`. */
 export function create(): Motor {
@@ -178,6 +183,252 @@ export function mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor {
  */
 export function reverse(out: Motor, a: ReadonlyMotor): Motor {
   return set(out, a[0], -a[1], -a[2], -a[3], -a[4], -a[5], -a[6], a[7]);
+}
+
+/**
+ * Normaliza el motor: deja la parte que rota con tamaño 1 (|r| = 1) y quita de la parte que
+ * traslada el residuo que no es un movimiento rígido (r·d = 0). No cambia cómo mueve los puntos.
+ * Corrige la deriva que acumulan muchos `mul` seguidos. Con un motor nulo da NaN.
+ *
+ * r' = r/|r|,  d' = (d − k·r)/|r|  con k = (r·d)/|r|²
+ */
+export function normalize(out: Motor, a: ReadonlyMotor): Motor {
+  const s = a[0];
+  const e23 = a[1];
+  const e31 = a[2];
+  const e12 = a[3];
+  const e01 = a[4];
+  const e02 = a[5];
+  const e03 = a[6];
+  const e0123 = a[7];
+  // Con r = (−e23, −e31, −e12, s) y d = (e01, e02, e03, e0123):
+  const n2 = s * s + e23 * e23 + e31 * e31 + e12 * e12; // |r|²
+  const rd = s * e0123 - e23 * e01 - e31 * e02 - e12 * e03; // r·d
+  const inv = 1 / Math.sqrt(n2);
+  const k = rd / n2;
+  return set(
+    out,
+    s * inv,
+    e23 * inv,
+    e31 * inv,
+    e12 * inv,
+    (e01 + k * e23) * inv,
+    (e02 + k * e31) * inv,
+    (e03 + k * e12) * inv,
+    (e0123 - k * s) * inv,
+  );
+}
+
+/** ¿Está normalizado? Comprueba |r|² = 1 y r·d = 0 con tolerancia `epsilon`. */
+export function isNormalized(a: ReadonlyMotor, epsilon = EPSILON): boolean {
+  const n2 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3];
+  const rd = a[0] * a[7] - a[1] * a[4] - a[2] * a[5] - a[3] * a[6];
+  // Escrito con <= para que un NaN dé false (cualquier comparación con NaN es false).
+  return Math.abs(n2 - 1) <= epsilon && Math.abs(rd) <= epsilon;
+}
+
+/**
+ * Inverso M⁻¹: deshace el movimiento, también con motores sin normalizar.
+ * Con un motor normalizado coincide con `reverse`. Con un motor nulo da NaN.
+ *
+ * M⁻¹ = M̃ / (M·M̃), con M·M̃ = a + b·I (a = |r|², b = 2·r·d) y 1/(a + b·I) = 1/a − (b/a²)·I.
+ */
+export function invert(out: Motor, a: ReadonlyMotor): Motor {
+  const s = a[0];
+  const e23 = a[1];
+  const e31 = a[2];
+  const e12 = a[3];
+  const e01 = a[4];
+  const e02 = a[5];
+  const e03 = a[6];
+  const e0123 = a[7];
+  const n2 = s * s + e23 * e23 + e31 * e31 + e12 * e12; // a = |r|²
+  const rd = s * e0123 - e23 * e01 - e31 * e02 - e12 * e03; // r·d
+  const u = 1 / n2;
+  const v = (-2 * rd) / (n2 * n2);
+  // M̃ = conj(r) + conj(d)·I, así que M⁻¹ = conj(r)·u + (conj(d)·u + conj(r)·v)·I.
+  return set(
+    out,
+    s * u,
+    -e23 * u,
+    -e31 * u,
+    -e12 * u,
+    -e01 * u + e23 * v,
+    -e02 * u + e31 * v,
+    -e03 * u + e12 * v,
+    e0123 * u + s * v,
+  );
+}
+
+/** sin(t)/t, con serie de Taylor cerca de 0 para no dividir entre 0. */
+function sinc(t: number): number {
+  return t < 1e-3 ? 1 - (t * t) / 6 : Math.sin(t) / t;
+}
+
+/** (cos(t) − sin(t)/t)/t², con serie de Taylor cerca de 0. */
+function cosc(t: number): number {
+  return t < 1e-3 ? -1 / 3 + (t * t) / 30 : (Math.cos(t) - Math.sin(t) / t) / (t * t);
+}
+
+/**
+ * Exponencial: de un bivector (una recta escalada, o una suma de recta y traslación) a un motor
+ * normalizado. `exp(−θ/2 · L)` gira θ alrededor de la recta L; `exp(−½ · (t en e01, e02, e03))`
+ * traslada por t. Es exacta también para ángulos 0 (traslaciones puras).
+ *
+ * Con B = u + v·I (u = (−B0, −B1, −B2), v = (B3, B4, B5)) y θ = |u|:
+ *   exp(B) = (u·sinθ/θ, cos θ) + ((v·sinθ/θ + u·(u·v)·(cos θ − sinθ/θ)/θ²), −(u·v)·sinθ/θ)·I
+ */
+export function exp(out: Motor, b: ReadonlyLine): Motor {
+  const ux = -b[0];
+  const uy = -b[1];
+  const uz = -b[2];
+  const vx = b[3];
+  const vy = b[4];
+  const vz = b[5];
+  const theta = Math.sqrt(ux * ux + uy * uy + uz * uz);
+  const uv = ux * vx + uy * vy + uz * vz;
+  const s = sinc(theta);
+  const c2 = cosc(theta);
+  return set(
+    out,
+    Math.cos(theta),
+    -ux * s,
+    -uy * s,
+    -uz * s,
+    vx * s + ux * uv * c2,
+    vy * s + uy * uv * c2,
+    vz * s + uz * uv * c2,
+    -uv * s,
+  );
+}
+
+/**
+ * Logaritmo: de un motor normalizado al bivector B con exp(B) = M. Es la inversa de `exp`.
+ * Devuelve la rama principal: como M y −M son el mismo movimiento, elige el giro más corto
+ * (ángulo entre 0 y π). Funciona en ángulo 0 (traslación pura) y en ángulo π.
+ */
+export function log(out: Line, m: ReadonlyMotor): Line {
+  // M y −M son el mismo movimiento: se usa el de escalar ≥ 0 (giro más corto).
+  const sign = m[0] < 0 ? -1 : 1;
+  const rx = -m[1] * sign;
+  const ry = -m[2] * sign;
+  const rz = -m[3] * sign;
+  const rw = m[0] * sign;
+  const dx = m[4] * sign;
+  const dy = m[5] * sign;
+  const dz = m[6] * sign;
+  const dw = m[7] * sign;
+  // Mismas fórmulas que exp, despejadas: r = (u·s, cos θ) y d = (v·s + u·(u·v)·c2, −(u·v)·s).
+  const theta = Math.atan2(Math.sqrt(rx * rx + ry * ry + rz * rz), rw);
+  const s = sinc(theta);
+  const c2 = cosc(theta);
+  const ux = rx / s;
+  const uy = ry / s;
+  const uz = rz / s;
+  const k = (-dw / s) * c2; // (u·v)·c2
+  out[0] = -ux;
+  out[1] = -uy;
+  out[2] = -uz;
+  out[3] = (dx - ux * k) / s;
+  out[4] = (dy - uy * k) / s;
+  out[5] = (dz - uz * k) / s;
+  return out;
+}
+
+// Memoria temporal privada, reservada una sola vez para no crear objetos en cada llamada.
+const tmpMotor = /* @__PURE__ */ create();
+const tmpLine = /* @__PURE__ */ new Float32Array(6) as Line;
+
+/**
+ * Interpolación helicoidal (ScLERP) entre dos motores normalizados: con t = 0 da `a`, con t = 1
+ * da `b`, y en medio sigue el movimiento de tornillo que lleva de `a` a `b` a velocidad constante.
+ * Toma el camino corto. Admite que `out` sea `a` o `b`.
+ *
+ * slerp(a, b, t) = a · exp(t · log(ã · b))
+ */
+export function slerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number): Motor {
+  mul(tmpMotor, reverse(tmpMotor, a), b); // el movimiento que falta para ir de a a b
+  log(tmpLine, tmpMotor); // ...como eje + cuánto
+  for (let i = 0; i < 6; i++) tmpLine[i] = (tmpLine[i] ?? 0) * t; // ...solo una fracción t
+  exp(tmpMotor, tmpLine);
+  return mul(out, a, tmpMotor);
+}
+
+/**
+ * Interpolación lineal y normalización: más barata que `slerp` (sin senos ni arcotangentes) y
+ * con el mismo inicio y fin, pero no avanza a velocidad constante. Toma el camino corto.
+ */
+export function nlerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number): Motor {
+  // Si las partes que rotan apuntan en sentidos opuestos, se usa −b (mismo movimiento, camino corto).
+  const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const ta = 1 - t;
+  const tb = dot < 0 ? -t : t;
+  for (let i = 0; i < 8; i++) out[i] = ta * (a[i] ?? 0) + tb * (b[i] ?? 0);
+  return normalize(out, out);
+}
+
+/**
+ * Movimiento de tornillo (teorema de Chasles): gira `angle` radianes alrededor de la recta `axis`
+ * y avanza `distance` a lo largo de ella. `axis` debe estar normalizada (dirección unitaria):
+ * [dirección | momento], con momento = p × dirección para un punto p de la recta.
+ *
+ * M = exp(−θ/2 · L + d/2 · L·I), con L·I = [0, 0, 0, −L0, −L1, −L2].
+ */
+export function fromScrew(out: Motor, axis: ReadonlyLine, angle: number, distance: number): Motor {
+  const h = -0.5 * angle;
+  const e = 0.5 * distance;
+  tmpLine[0] = h * axis[0];
+  tmpLine[1] = h * axis[1];
+  tmpLine[2] = h * axis[2];
+  tmpLine[3] = h * axis[3] - e * axis[0];
+  tmpLine[4] = h * axis[4] - e * axis[1];
+  tmpLine[5] = h * axis[5] - e * axis[2];
+  return exp(out, tmpLine);
+}
+
+/**
+ * Lo contrario de `fromScrew`: descompone un motor normalizado en su tornillo. Escribe la recta
+ * del eje (normalizada) en `outAxis` y [ángulo, distancia] en `outParams`, con el ángulo entre
+ * 0 y π. Una traslación pura da ángulo 0 y un eje por el origen en la dirección del avance; la
+ * identidad da ángulo 0, distancia 0 y una recta nula.
+ */
+export function getScrew(outAxis: Line, outParams: OutArray, m: ReadonlyMotor): Line {
+  log(tmpLine, m); // B = −θ/2 · L + d/2 · L·I
+  const bx = tmpLine[0] ?? 0;
+  const by = tmpLine[1] ?? 0;
+  const bz = tmpLine[2] ?? 0;
+  const ix = tmpLine[3] ?? 0;
+  const iy = tmpLine[4] ?? 0;
+  const iz = tmpLine[5] ?? 0;
+  const half = Math.sqrt(bx * bx + by * by + bz * bz); // θ/2
+  if (half > 1e-7) {
+    // Hay giro: dirección del eje = −(parte euclidiana)/(θ/2); el avance sale de la parte ideal.
+    const lx = -bx / half;
+    const ly = -by / half;
+    const lz = -bz / half;
+    const d = -2 * (ix * lx + iy * ly + iz * lz);
+    outAxis[0] = lx;
+    outAxis[1] = ly;
+    outAxis[2] = lz;
+    outAxis[3] = -(ix + 0.5 * d * lx) / half;
+    outAxis[4] = -(iy + 0.5 * d * ly) / half;
+    outAxis[5] = -(iz + 0.5 * d * lz) / half;
+    outParams[0] = 2 * half;
+    outParams[1] = d;
+    return outAxis;
+  }
+  // Sin giro: traslación pura (o identidad). El eje pasa por el origen en la dirección del avance.
+  const halfD = Math.sqrt(ix * ix + iy * iy + iz * iz); // d/2
+  const k = halfD > 1e-7 ? -1 / halfD : 0;
+  outAxis[0] = ix * k;
+  outAxis[1] = iy * k;
+  outAxis[2] = iz * k;
+  outAxis[3] = 0;
+  outAxis[4] = 0;
+  outAxis[5] = 0;
+  outParams[0] = 0;
+  outParams[1] = 2 * halfD;
+  return outAxis;
 }
 
 /**

@@ -4,8 +4,18 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as motor from '../src/motor.js';
 import * as point from '../src/point.js';
+import type { Line } from '../src/types.js';
 import { fromGanja, LAYOUT, PGA, toGanja } from './ganja.js';
-import { angle, anyMotor, anyPoint, euclidean, expectClose, unitAxis, vec3 } from './helpers.js';
+import {
+  angle,
+  anyMotor,
+  anyPoint,
+  coord,
+  euclidean,
+  expectClose,
+  unitAxis,
+  vec3,
+} from './helpers.js';
 
 /** Resultado de ganja.js leído en el orden de componentes de un Motor. */
 const ganjaMotor = (mv: Parameters<typeof fromGanja>[1]) => fromGanja(LAYOUT.Motor, mv);
@@ -202,5 +212,380 @@ describe('casos límite', () => {
     expect(Number.isNaN(out[0])).toBe(true);
     const p = motor.sandwichPoint(point.create(), a, point.fromValues(1, 2, 3, 1));
     expect(Number.isNaN(p[3])).toBe(true);
+  });
+});
+
+/** Motor cualquiera cuya parte que rota no sea casi nula (|r| > 0.5). */
+const nonDegenerate = anyMotor.filter((m) => Math.hypot(m[0], m[1], m[2], m[3]) > 0.5);
+
+/** Copia de `m` con todos sus componentes multiplicados por `k`. */
+const scaled = (m: ArrayLike<number>, k: number) => {
+  const out = motor.create();
+  for (let i = 0; i < 8; i++) out[i] = (m[i] ?? Number.NaN) * k;
+  return out;
+};
+
+describe('normalize e isNormalized', () => {
+  it('después de normalize, cualquier motor está normalizado', () => {
+    fc.assert(
+      fc.property(nonDegenerate, (m) => {
+        expect(motor.isNormalized(motor.normalize(motor.create(), m), 1e-5)).toBe(true);
+      }),
+    );
+  });
+
+  it('normalize no cambia dónde acaban los puntos', () => {
+    fc.assert(
+      fc.property(nonDegenerate, vec3, (m, v) => {
+        const n = motor.normalize(motor.create(), m);
+        expectClose(motor.sandwichVec3([0, 0, 0], n, v), motor.sandwichVec3([0, 0, 0], m, v));
+      }),
+    );
+  });
+
+  it('un motor rígido ya está normalizado y normalize lo deja igual', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        expect(motor.isNormalized(m, 1e-5)).toBe(true);
+        expectClose(motor.normalize(motor.create(), m), m);
+      }),
+    );
+  });
+
+  it('normalize(2·M) devuelve M, y 2·M no está normalizado', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const m2 = scaled(m, 2);
+        expect(motor.isNormalized(m2)).toBe(false);
+        expectClose(motor.normalize(motor.create(), m2), m);
+      }),
+    );
+  });
+
+  it('un motor nulo da NaN sin lanzar excepciones, y no cuenta como normalizado', () => {
+    const zero = motor.fromValues(0, 0, 0, 0, 0, 0, 0, 0);
+    const out = motor.normalize(motor.create(), zero);
+    expect(Number.isNaN(out[0])).toBe(true);
+    expect(motor.isNormalized(out)).toBe(false);
+  });
+});
+
+describe('invert', () => {
+  it('M · M⁻¹ y M⁻¹ · M dan la identidad, también sin normalizar', () => {
+    fc.assert(
+      fc.property(nonDegenerate, (m) => {
+        const inv = motor.invert(motor.create(), m);
+        expectClose(motor.mul(motor.create(), m, inv), motor.create());
+        expectClose(motor.mul(motor.create(), inv, m), motor.create());
+      }),
+    );
+  });
+
+  it('con un motor normalizado, invert coincide con reverse', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        expectClose(motor.invert(motor.create(), m), motor.reverse(motor.create(), m));
+      }),
+    );
+  });
+
+  it('invert deshace el movimiento de un punto', () => {
+    fc.assert(
+      fc.property(nonDegenerate, vec3, (m, v) => {
+        const moved = motor.sandwichVec3([0, 0, 0], m, v);
+        const back = motor.sandwichVec3([0, 0, 0], motor.invert(motor.create(), m), moved);
+        expectClose(back, v);
+      }),
+    );
+  });
+});
+
+const small = fc.double({ min: -2, max: 2, noNaN: true });
+/** Cualquier bivector: 6 números al azar [e23, e31, e12, e01, e02, e03]. */
+const anyBivector = fc
+  .array(small, { minLength: 6, maxLength: 6 })
+  .map((v) => Float32Array.from(v) as Line);
+
+describe('exp', () => {
+  it('exp es la exponencial de ganja.js, para cualquier bivector', () => {
+    fc.assert(
+      fc.property(anyBivector, (b) => {
+        expectClose(motor.exp(motor.create(), b), ganjaMotor(PGA.exp(toGanja(LAYOUT.Line, b))));
+      }),
+    );
+  });
+
+  it('exp siempre da un motor normalizado', () => {
+    fc.assert(
+      fc.property(anyBivector, (b) => {
+        expect(motor.isNormalized(motor.exp(motor.create(), b), 1e-5)).toBe(true);
+      }),
+    );
+  });
+
+  it('exp(0) es la identidad y exp de una parte ideal es una traslación exacta', () => {
+    const zero = new Float32Array(6) as Line;
+    expect(Array.from(motor.exp(motor.create(), zero))).toEqual([1, 0, 0, 0, 0, 0, 0, 0]);
+    fc.assert(
+      fc.property(vec3, (t) => {
+        const b = Float32Array.of(0, 0, 0, -t[0] / 2, -t[1] / 2, -t[2] / 2) as Line;
+        expectClose(motor.exp(motor.create(), b), motor.fromTranslation(motor.create(), t));
+      }),
+    );
+  });
+
+  it('exp(−θ/2 · eje) es fromAxisAngle, incluso con ángulos minúsculos', () => {
+    fc.assert(
+      fc.property(unitAxis, fc.double({ min: -1e-4, max: 1e-4, noNaN: true }), (axis, theta) => {
+        const b = Float32Array.of(
+          (-theta / 2) * axis[0],
+          (-theta / 2) * axis[1],
+          (-theta / 2) * axis[2],
+          0,
+          0,
+          0,
+        ) as Line;
+        expectClose(motor.exp(motor.create(), b), motor.fromAxisAngle(motor.create(), axis, theta));
+      }),
+    );
+  });
+});
+
+/** Comprueba que dos motores son el mismo movimiento (M y −M lo son). */
+function expectSameMotor(actual: ArrayLike<number>, expected: ArrayLike<number>): void {
+  let dot = 0;
+  for (let i = 0; i < 8; i++) dot += (actual[i] ?? 0) * (expected[i] ?? 0);
+  expectClose(dot < 0 ? scaled(actual, -1) : actual, expected);
+}
+
+/** Bivector "principal": giro de menos de π (|parte euclidiana| < π/2) más cualquier parte ideal. */
+const principalBivector = fc
+  .tuple(unitAxis, fc.double({ min: 0, max: 1.5, noNaN: true }), vec3)
+  .map(
+    ([a, h, v]) =>
+      Float32Array.of(h * a[0], h * a[1], h * a[2], v[0] / 5, v[1] / 5, v[2] / 5) as Line,
+  );
+
+describe('log', () => {
+  it('exp(log(M)) es el mismo motor M, para cualquier motor rígido', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const b = motor.log(new Float32Array(6) as Line, m);
+        expectSameMotor(motor.exp(motor.create(), b), m);
+      }),
+    );
+  });
+
+  it('log(exp(B)) devuelve B en la rama principal', () => {
+    fc.assert(
+      fc.property(principalBivector, (b) => {
+        expectClose(motor.log(new Float32Array(6) as Line, motor.exp(motor.create(), b)), b);
+      }),
+    );
+  });
+
+  it('log(M) y log(−M) son iguales: M y −M son el mismo movimiento', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const a = motor.log(new Float32Array(6) as Line, m);
+        const b = motor.log(new Float32Array(6) as Line, scaled(m, -1));
+        expectClose(a, b);
+      }),
+    );
+  });
+
+  it('casos límite: identidad, traslación pura (ángulo 0) y giro de π', () => {
+    const line = new Float32Array(6) as Line;
+    expect(Array.from(motor.log(line, motor.create()))).toEqual([0, 0, 0, 0, 0, 0]);
+    const T = motor.fromTranslation(motor.create(), [2, -4, 6]);
+    expectClose(motor.log(line, T), [0, 0, 0, -1, 2, -3]);
+    fc.assert(
+      fc.property(unitAxis, vec3, (axis, t) => {
+        const R = motor.fromAxisAngle(motor.create(), axis, Math.PI);
+        const M = motor.mul(motor.create(), motor.fromTranslation(motor.create(), t), R);
+        expectSameMotor(motor.exp(motor.create(), motor.log(line, M)), M);
+      }),
+    );
+  });
+});
+
+const unit = fc.double({ min: 0, max: 1, noNaN: true });
+
+describe('slerp y nlerp', () => {
+  it('slerp empieza en a y termina en b', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, (a, b) => {
+        expectSameMotor(motor.slerp(motor.create(), a, b, 0), a);
+        expectSameMotor(motor.slerp(motor.create(), a, b, 1), b);
+      }),
+    );
+  });
+
+  it('slerp da motores normalizados', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        expect(motor.isNormalized(motor.slerp(motor.create(), a, b, t), 1e-4)).toBe(true);
+      }),
+    );
+  });
+
+  it('desde la identidad, slerp(t) = exp(t · log(M)): sigue la hélice a velocidad constante', () => {
+    fc.assert(
+      fc.property(rigidMotor, unit, (m, t) => {
+        const b = motor.log(new Float32Array(6) as Line, m);
+        for (let i = 0; i < 6; i++) b[i] = (b[i] ?? 0) * t;
+        expectSameMotor(
+          motor.slerp(motor.create(), motor.create(), m, t),
+          motor.exp(motor.create(), b),
+        );
+      }),
+    );
+  });
+
+  it('el punto medio aplicado dos veces da el movimiento completo', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const h = motor.slerp(motor.create(), motor.create(), m, 0.5);
+        expectSameMotor(motor.mul(motor.create(), h, h), m);
+      }),
+    );
+  });
+
+  it('slerp toma el camino corto: con b o con −b da el mismo movimiento', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        expectSameMotor(
+          motor.slerp(motor.create(), a, scaled(b, -1), t),
+          motor.slerp(motor.create(), a, b, t),
+        );
+      }),
+    );
+  });
+
+  it('slerp admite que out sea a o b', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        const expected = motor.slerp(motor.create(), a, b, t);
+        expectClose(motor.slerp(motor.clone(a), motor.clone(a), b, t), expected);
+        const bb = motor.clone(b);
+        expectClose(motor.slerp(bb, a, bb, t), expected);
+      }),
+    );
+  });
+
+  it('nlerp empieza en a, termina en b, da motores normalizados y toma el camino corto', () => {
+    fc.assert(
+      fc.property(rigidMotor, rigidMotor, unit, (a, b, t) => {
+        expectSameMotor(motor.nlerp(motor.create(), a, b, 0), a);
+        expectSameMotor(motor.nlerp(motor.create(), a, b, 1), b);
+        const m = motor.nlerp(motor.create(), a, b, t);
+        expect(motor.isNormalized(m, 1e-4)).toBe(true);
+        expectSameMotor(motor.nlerp(motor.create(), a, scaled(b, -1), t), m);
+      }),
+    );
+  });
+});
+
+/** Recta que pasa por el punto p con dirección unitaria a: [a | p × a]. */
+function lineThrough(a: readonly number[], p: readonly number[]): Line {
+  const [ax = 0, ay = 0, az = 0] = a;
+  const [px = 0, py = 0, pz = 0] = p;
+  return Float32Array.of(
+    ax,
+    ay,
+    az,
+    py * az - pz * ay,
+    pz * ax - px * az,
+    px * ay - py * ax,
+  ) as Line;
+}
+
+describe('fromScrew y getScrew (teorema de Chasles)', () => {
+  it('sin avance y con eje por el origen, es fromAxisAngle', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, (a, theta) => {
+        expectClose(
+          motor.fromScrew(motor.create(), lineThrough(a, [0, 0, 0]), theta, 0),
+          motor.fromAxisAngle(motor.create(), a, theta),
+        );
+      }),
+    );
+  });
+
+  it('sin giro, es una traslación de `distance` a lo largo del eje', () => {
+    fc.assert(
+      fc.property(unitAxis, coord, (a, d) => {
+        expectClose(
+          motor.fromScrew(motor.create(), lineThrough(a, [0, 0, 0]), 0, d),
+          motor.fromTranslation(motor.create(), [a[0] * d, a[1] * d, a[2] * d]),
+        );
+      }),
+    );
+  });
+
+  it('con un eje que pasa por p, gira alrededor de ese eje: T(p) · R · T(−p)', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, vec3, (a, theta, p) => {
+        const R = motor.fromAxisAngle(motor.create(), a, theta);
+        const Tp = motor.fromTranslation(motor.create(), p);
+        const Tm = motor.fromTranslation(motor.create(), [-p[0], -p[1], -p[2]]);
+        const expected = motor.mul(motor.create(), Tp, motor.mul(motor.create(), R, Tm));
+        expectClose(motor.fromScrew(motor.create(), lineThrough(a, p), theta, 0), expected);
+      }),
+    );
+  });
+
+  it('un punto del eje avanza `distance` a lo largo del eje', () => {
+    fc.assert(
+      fc.property(unitAxis, angle, coord, vec3, (a, theta, d, p) => {
+        const M = motor.fromScrew(motor.create(), lineThrough(a, p), theta, d);
+        expectClose(motor.sandwichVec3([0, 0, 0], M, p), [
+          p[0] + d * a[0],
+          p[1] + d * a[1],
+          p[2] + d * a[2],
+        ]);
+      }),
+    );
+  });
+
+  it('Chasles: todo motor rígido es un tornillo (fromScrew(getScrew(M)) = M)', () => {
+    fc.assert(
+      fc.property(rigidMotor, (m) => {
+        const axis = new Float32Array(6) as Line;
+        const params = [0, 0];
+        motor.getScrew(axis, params, m);
+        expectSameMotor(motor.fromScrew(motor.create(), axis, params[0] ?? 0, params[1] ?? 0), m);
+      }),
+    );
+  });
+
+  it('getScrew recupera el eje, el ángulo y la distancia de fromScrew', () => {
+    fc.assert(
+      fc.property(
+        unitAxis,
+        fc.double({ min: 0.1, max: 3, noNaN: true }),
+        coord,
+        vec3,
+        (a, theta, d, p) => {
+          const L = lineThrough(a, p);
+          const axis = new Float32Array(6) as Line;
+          const params = [0, 0];
+          motor.getScrew(axis, params, motor.fromScrew(motor.create(), L, theta, d));
+          expectClose(params, [theta, d]);
+          expectClose(axis, L);
+        },
+      ),
+    );
+  });
+
+  it('traslación pura: ángulo 0 y eje por el origen; identidad: todo 0', () => {
+    const axis = new Float32Array(6) as Line;
+    const params = [9, 9];
+    motor.getScrew(axis, params, motor.fromTranslation(motor.create(), [0, 0, 3]));
+    expectClose(params, [0, 3]);
+    expectClose(axis, [0, 0, 1, 0, 0, 0]);
+    motor.getScrew(axis, params, motor.create());
+    expectClose(params, [0, 0]);
+    expectClose(axis, [0, 0, 0, 0, 0, 0]);
   });
 });
