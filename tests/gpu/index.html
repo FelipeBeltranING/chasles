@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>chasles: tests en GPU</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; }
+      pre { background: #f4f4f4; padding: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>chasles: shaders frente a TypeScript</h1>
+    <p>
+      Ejecuta los shaders de <code>chasles/glsl</code> y <code>chasles/wgsl</code> en esta GPU y
+      compara cada resultado con la librería en TypeScript. Antes: <code>npm run build</code> y
+      servir la raíz del repositorio (por ejemplo <code>python -m http.server</code>).
+    </p>
+    <pre id="out">Ejecutando…</pre>
+    <script type="module" src="./harness.js"></script>
+  </body>
+</html>
