@@ -195,7 +195,7 @@ navegador: sirve la raíz del repositorio y ábrelos.
 
 chasles nació del **[pga-3d-visualizer](https://felipebeltraning.github.io/pga-3d-visualizer/)**
 ([código](https://github.com/FelipeBeltranING/pga-3d-visualizer)), un sitio web educativo de
-Martin Pineda y David Beltrán (Universidad de los Llanos). Explica la PGA con una historia
+Martin Pineda y David Beltrán. Explica la PGA con una historia
 interactiva, gira y traslada modelos 3D con motores en la GPU, mide el rendimiento con miles de
 figuras y compara la PGA con las matrices en varios experimentos. El visualizador sirve para _ver_
 y _aprender_ la PGA; chasles, para _usarla_ en tus propios proyectos.
