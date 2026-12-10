@@ -32,7 +32,7 @@ exactamente eso en 8 números. Una matriz 4×4 necesita 16.
 
 ## Sitio web y demo
 
-El sitio web está en **[felipebeltraning.github.io/chasles](https://felipebeltraning.github.io/chasles/)**.
+El sitio web está en **[felipebeltraning.github.io/chasles/es](https://felipebeltraning.github.io/chasles/es/)**.
 
 **[Prueba la demo en el navegador](https://felipebeltraning.github.io/chasles/demo/).** Muestra el teorema
 de Chasles: un motor interpola por el tornillo, comparado con interpolar el giro y la posición por

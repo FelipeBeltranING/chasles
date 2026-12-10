@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>chasles · álgebra geométrica proyectiva 3D para la web</title>
+    <meta
+      name="description"
+      content="chasles es una librería de TypeScript para álgebra geométrica proyectiva 3D (PGA). Los motores mueven puntos, rectas y planos con 8 números, en la CPU y en shaders GLSL y WGSL, con un adaptador para three.js."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/" />
+    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/" />
+    <script type="importmap">
+      {
+        "imports": {
+          "chasles": "https://cdn.jsdelivr.net/npm/chasles@0.1.1/dist/index.js",
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+
+    <header class="hero">
+      <div class="hero-card">
+        <div class="thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+        <div class="hero-body">
+          <p class="wordmark">chasles</p>
+          <h1>Todo movimiento rígido es&nbsp;un&nbsp;tornillo</h1>
+          <p class="hero-lead">
+            Una librería de TypeScript para álgebra geométrica proyectiva 3D. Los motores mueven
+            puntos, rectas y planos con 8 números, en la CPU y en tus shaders.
+          </p>
+          <a class="button" href="#start">Instalar chasles</a>
+        </div>
+        <nav class="hero-links" aria-label="Principal">
+          <a href="../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles/blob/main/docs/API.md">API</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+
+      <figure class="hero-stage" data-ui>
+        <canvas id="screw-canvas" aria-label="Una pieza va de una posición a otra a lo largo de su tornillo; su punta dibuja una hélice alrededor del eje"></canvas>
+        <figcaption class="stage-bar">
+          <p id="screw-readout" aria-live="polite">Gira 0° alrededor del eje y avanza 0,00 a lo largo de él.</p>
+          <button type="button" id="new-motion" class="stage-button">Otro movimiento</button>
+        </figcaption>
+        <noscript><p class="stage-fallback">El tornillo en vivo necesita JavaScript.</p></noscript>
+      </figure>
+    </header>
+
+    <main id="main">
+      <section class="statement" aria-labelledby="statement-title">
+        <h2 id="statement-title" class="visually-hidden">El teorema de Chasles</h2>
+        <p data-reveal>
+          En 1830 Michel Chasles
+          <img class="inline-pic" src="../assets/thumb-chasles.jpg" width="360" height="360" alt="Retrato de Michel Chasles, 1880" />
+          demostró que todo movimiento rígido es un giro alrededor de un eje
+          <img class="inline-pic" src="../assets/thumb-staircase.jpg" width="360" height="360" alt="Una escalera helicoidal vista desde abajo" />
+          y un avance a lo largo de él
+          <img class="inline-pic" src="../assets/thumb-thread.jpg" width="300" height="160" alt="Grabado de una rosca de tornillo" />:
+          un tornillo.
+        </p>
+        <p class="note" data-reveal>Giulio Mozzi lo había descrito antes, en 1763.</p>
+      </section>
+
+      <section class="showcase" aria-labelledby="showcase-title">
+        <div class="showcase-list" data-reveal>
+          <h2 id="showcase-title">Qué mueve</h2>
+          <ul>
+            <li><button type="button" data-item="motor" aria-pressed="true">Motores</button></li>
+            <li><button type="button" data-item="screw" aria-pressed="false">Tornillos</button></li>
+            <li><button type="button" data-item="geometry" aria-pressed="false">Rectas y planos</button></li>
+            <li><button type="button" data-item="shaders" aria-pressed="false">Shaders</button></li>
+            <li><button type="button" data-item="three" aria-pressed="false">three.js</button></li>
+          </ul>
+        </div>
+        <div class="showcase-stage">
+          <div class="disc" aria-hidden="true"></div>
+          <div class="code-card" data-ui>
+            <pre data-panel="motor"><code>import { motor } from 'chasles';
+
+// 90° alrededor de Y, luego 2 unidades a lo largo de X.
+const R = motor.fromAxisAngle(motor.create(), [0, 1, 0], Math.PI / 2);
+const T = motor.fromTranslation(motor.create(), [2, 0, 0]);
+const M = motor.mul(motor.create(), T, R); // primero R, luego T
+
+motor.sandwichVec3([0, 0, 0], M, [1, 0, 0]); // → [2, 0, -1]</code></pre>
+            <pre data-panel="screw" hidden><code>import { line, motor, point } from 'chasles';
+
+// Eje por (1, 0, 0) en dirección +Z: girar 90° y avanzar 3.
+const axis = line.fromPointDirection(
+  line.create(), point.fromValues(1, 0, 0, 1), [0, 0, 1]);
+const S = motor.fromScrew(motor.create(), axis, Math.PI / 2, 3);
+motor.sandwichVec3([0, 0, 0], S, [0, 0, 0]); // → [1, -1, 3]
+
+// Y al revés, desde cualquier motor:
+const params = [0, 0];
+motor.getScrew(line.create(), params, S); // → [π/2, 3]</code></pre>
+            <pre data-panel="geometry" hidden><code>import { line, plane, point } from 'chasles';
+
+const at = (x, y, z) => point.fromVec3(point.create(), [x, y, z]);
+
+const ground = plane.join(plane.create(), at(0, 0, 0), at(1, 0, 0), at(0, 1, 0));
+const ray = line.join(line.create(), at(3, 4, 5), at(3, 4, -5));
+
+const hit = point.meetLinePlane(point.create(), ray, ground);
+point.toVec3([0, 0, 0], hit); // → [3, 4, 0]</code></pre>
+            <pre data-panel="shaders" hidden><code>// GLSL: pega motorGLSL de 'chasles/glsl' antes de main().
+uniform vec4 uMotorR; // los 4 primeros números del motor
+uniform vec4 uMotorD; // los 4 últimos
+
+void main() {
+  vec3 p = chs_applyPoint(uMotorR, uMotorD, position);
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}
+
+// WGSL, de 'chasles/wgsl' (f32 o f16):
+// let p = chs_apply_point(motors[i], position);</code></pre>
+            <pre data-panel="three" hidden><code>import { createMotorInstances, patchMaterialForMotors } from 'chasles/three';
+
+const instances = createMotorInstances(geometry, 10000);
+const mesh = new THREE.InstancedMesh(
+  geometry, patchMaterialForMotors(new THREE.MeshStandardMaterial()), 10000);
+mesh.frustumCulled = false;
+
+instances.motors.set(m, i * 8); // 8 floats por instancia
+instances.update();</code></pre>
+          </div>
+          <p class="showcase-fact" aria-live="polite" data-fact>
+            Compone, invierte e interpola con 8 números. Una matriz 4×4 necesita 16.
+          </p>
+        </div>
+      </section>
+
+      <section class="plates" aria-labelledby="plates-title">
+        <h2 id="plates-title" class="visually-hidden">Tornillos en el taller</h2>
+        <figure class="plate-stage">
+          <img class="plate is-on" src="../assets/band-lathe.jpg" width="1920" height="560" alt="Grabado de un torno de roscar, con el husillo a lo largo de toda la bancada" />
+          <img class="plate" src="../assets/band-thread.jpg" width="1180" height="520" alt="Grabado en sección de machos para tallar roscas" loading="lazy" />
+        </figure>
+        <p class="plate-caption">
+          Láminas de taller del siglo XIX: un torno de roscar y machos para tallar roscas. Cada
+          vuelta del tornillo es el mismo movimiento, repetido.
+        </p>
+      </section>
+
+      <section class="memory" aria-labelledby="memory-title">
+        <div class="memory-top">
+          <h2 id="memory-title">¿Cuántos objetos se mueven?</h2>
+          <div class="slider" data-ui>
+            <label for="count">Objetos en movimiento <output id="count-out" for="count">20&nbsp;000</output></label>
+            <input id="count" type="range" min="0" max="1000" step="1" value="434" />
+          </div>
+        </div>
+        <div class="memory-bottom">
+          <p class="figure"><span id="figure-value">640</span><span class="unit" id="figure-unit">KB</span></p>
+          <p class="figure-note" id="figure-note">
+            de motores que subir en cada fotograma: 20&nbsp;000 × 8 float32 × 4 bytes. Las mismas
+            transformaciones como matrices 4×4 ocupan 1,28 MB.
+          </p>
+        </div>
+      </section>
+
+      <section class="compare" aria-labelledby="compare-title">
+        <h2 id="compare-title" data-reveal>¿Motor o matriz?</h2>
+        <table class="table" data-reveal>
+          <caption class="visually-hidden">Los motores de chasles comparados con matrices 4×4 y con un cuaternión más un vector</caption>
+          <thead>
+            <tr class="row head">
+              <th scope="col">Para un movimiento rígido</th>
+              <th scope="col" class="featured">Motor de chasles</th>
+              <th scope="col">Matriz 4×4</th>
+              <th scope="col">Cuaternión + vector</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row">
+              <th scope="row">Números</th>
+              <td data-col="Motor de chasles" class="featured">8</td>
+              <td data-col="Matriz 4×4">16, o 12 sin la última fila</td>
+              <td data-col="Cuaternión + vector">7</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">Componer dos movimientos</th>
+              <td data-col="Motor de chasles" class="featured">Un producto, mul(out, a, b)</td>
+              <td data-col="Matriz 4×4">Un producto</td>
+              <td data-col="Cuaternión + vector">Multiplicar, girar el vector y sumar</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">Invertir</th>
+              <td data-col="Motor de chasles" class="featured">Cambiar seis signos, una vez normalizado</td>
+              <td data-col="Matriz 4×4">Trasponer el giro y girar la traslación</td>
+              <td data-col="Cuaternión + vector">Conjugar y girar el vector</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">Interpolar</th>
+              <td data-col="Motor de chasles" class="featured">Por el tornillo, a velocidad constante</td>
+              <td data-col="Matriz 4×4">No directamente; antes hay que descomponer</td>
+              <td data-col="Cuaternión + vector">En dos partes; el camino depende del origen</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">Sigue rígido en float32</th>
+              <td data-col="Motor de chasles" class="featured">Siempre; el sándwich divide por |r|²</td>
+              <td data-col="Matriz 4×4">Hasta un 0,14 % de escala o cizalla tras 10⁶ pasos</td>
+              <td data-col="Cuaternión + vector">Sí, una vez normalizado el cuaternión</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">Error de posición tras 10⁶ pasos</th>
+              <td data-col="Motor de chasles" class="featured">0,003 a 0,026</td>
+              <td data-col="Matriz 4×4">0,078 a 0,23</td>
+              <td data-col="Cuaternión + vector">No medido</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">Mueve rectas y planos</th>
+              <td data-col="Motor de chasles" class="featured">Sí, con el mismo sándwich</td>
+              <td data-col="Matriz 4×4">Los planos necesitan la inversa traspuesta</td>
+              <td data-col="Cuaternión + vector">No directamente</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">Eje y paso del tornillo</th>
+              <td data-col="Motor de chasles" class="featured">getScrew y fromScrew</td>
+              <td data-col="Matriz 4×4">No directamente</td>
+              <td data-col="Cuaternión + vector">No directamente</td>
+            </tr>
+            <tr class="row">
+              <th scope="row">GPU, 64 transformaciones por hilo</th>
+              <td data-col="Motor de chasles" class="featured">88 ps, o 53 en f16</td>
+              <td data-col="Matriz 4×4">226 ps, o 122 en f16</td>
+              <td data-col="Cuaternión + vector">No medido</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="compare-note" data-reveal>
+          Errores: un millón de movimientos pequeños encadenados en float32, frente a la misma
+          cadena en float64, con cinco semillas, a unas 600 unidades del origen. GPU: picosegundos
+          por transformación en WebGPU, en una GPU NVIDIA Ampere. El método y todas las cifras
+          están en el
+          <a href="https://github.com/FelipeBeltranING/chasles/blob/main/docs/BENCHMARKS.md">informe de mediciones</a>.
+        </p>
+      </section>
+
+      <section class="pipeline" aria-labelledby="pipeline-title">
+        <h2 id="pipeline-title" data-reveal>De la CPU al vértice</h2>
+        <ol class="tiles">
+          <li class="stage" data-reveal>
+            <div class="tile tile-1">
+              <pre class="tile-code" data-ui><code>motor.fromScrew(m, axis,
+  Math.PI / 2, 3);</code></pre>
+            </div>
+            <h3>Compuesto</h3>
+            <p>En la CPU: un giro de 90° alrededor de un eje que pasa por (1, 0, 0), avanzando 3.</p>
+          </li>
+          <li class="stage" data-reveal>
+            <div class="tile tile-2">
+              <table class="numbers" data-ui>
+                <caption>Float32Array(8)</caption>
+                <tbody>
+                  <tr><th scope="row">s</th><td>0.7071</td><th scope="row">e01</th><td>0</td></tr>
+                  <tr><th scope="row">e23</th><td>0</td><th scope="row">e02</th><td>0.7071</td></tr>
+                  <tr><th scope="row">e31</th><td>0</td><th scope="row">e03</th><td>−1.0607</td></tr>
+                  <tr><th scope="row">e12</th><td>−0.7071</td><th scope="row">e0123</th><td>1.0607</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Empaquetado</h3>
+            <p>Ocho números, 32 bytes, van a la GPU como dos vec4: el giro y el avance.</p>
+          </li>
+          <li class="stage" data-reveal>
+            <div class="tile tile-3">
+              <img src="../assets/swarm.jpg" width="600" height="600" alt="Veinte mil conos pequeños, cada uno movido por su propio motor en el vertex shader" loading="lazy" />
+            </div>
+            <h3>Dibujado</h3>
+            <p>chs_applyPoint mueve cada vértice. Aquí, 20&nbsp;000 instancias, cada una con su propio motor.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="start" id="start" aria-labelledby="start-title">
+        <div class="start-copy" data-reveal>
+          <h2 id="start-title">Empieza aquí</h2>
+          <p>
+            Sin dependencias, 5,8 kB con gzip. Añade three.js solo para el adaptador. Copia el
+            comando y sigue los
+            <a href="https://github.com/FelipeBeltranING/chasles/blob/main/README.es.md#primeros-pasos">primeros pasos</a>.
+          </p>
+        </div>
+        <form class="dialog" id="install" aria-labelledby="dialog-title" data-ui data-reveal>
+          <p class="dialog-title" id="dialog-title">Instalar chasles</p>
+          <fieldset class="segmented">
+            <legend class="visually-hidden">Qué instalar</legend>
+            <label><input type="radio" name="package" value="npm install chasles" checked /><span>Librería</span></label>
+            <label><input type="radio" name="package" value="npm install chasles three" /><span>Con three.js</span></label>
+          </fieldset>
+          <label class="field-label" for="command">Comando</label>
+          <input id="command" class="field" type="text" value="npm install chasles" spellcheck="false" autocomplete="off" />
+          <button type="submit" class="button button-wide">Copiar comando</button>
+          <p class="dialog-status" id="copy-status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-links">
+        <nav aria-label="Librería">
+          <h2>Librería</h2>
+          <a href="https://github.com/FelipeBeltranING/chasles/blob/main/README.es.md#primeros-pasos">Primeros pasos</a>
+          <a href="https://github.com/FelipeBeltranING/chasles/blob/main/docs/API.md">API</a>
+          <a href="https://github.com/FelipeBeltranING/chasles/blob/main/docs/BENCHMARKS.md">Mediciones</a>
+          <a href="https://github.com/FelipeBeltranING/chasles/blob/main/CHANGELOG.md" hreflang="en">Cambios (en inglés)</a>
+        </nav>
+        <nav aria-label="Proyecto">
+          <h2>Proyecto</h2>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="https://www.npmjs.com/package/chasles">npm</a>
+          <a href="https://github.com/FelipeBeltranING/chasles/blob/main/CONTRIBUTING.es.md">Contribuir</a>
+          <a href="../demo/">Demo</a>
+        </nav>
+        <nav aria-label="Relacionados">
+          <h2>Relacionados</h2>
+          <a href="https://felipebeltraning.github.io/pga-3d-visualizer/">pga-3d-visualizer</a>
+          <a href="https://bivector.net/" hreflang="en">bivector.net</a>
+          <a href="https://en.wikipedia.org/wiki/Chasles%27_theorem_(kinematics)" hreflang="en">Teorema de Chasles (en inglés)</a>
+        </nav>
+        <div class="credits">
+          <h2>Imágenes</h2>
+          <p>
+            Michel Chasles, fotografía de Charles Reutlinger, 1880, dominio público, vía
+            <a href="https://commons.wikimedia.org/wiki/File:Michel_Chasles_-_Ch._Reutlinger_-_btv1b8452906n_(1_of_2).jpg">Wikimedia Commons</a>.
+            Escalera helicoidal del Museo Salvador Dalí, de Jennaraehn, CC0, vía
+            <a href="https://commons.wikimedia.org/w/index.php?curid=147262790">Wikimedia Commons</a>.
+            Machos y terrajas, grabado de J. Clayton según C. Varley, y torno de roscar, lámina de
+            The Practical Draughtsman: Wellcome Collection,
+            <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, vía Wikimedia Commons
+            (<a href="https://commons.wikimedia.org/w/index.php?curid=36564112">1</a>,
+            <a href="https://commons.wikimedia.org/w/index.php?curid=36570845">2</a>).
+          </p>
+        </div>
+      </div>
+      <p class="blocks" aria-hidden="true">
+        <span>c</span><span>h</span><span>a</span><span>s</span><span>l</span><span>e</span><span>s</span>
+      </p>
+      <div class="footer-last">
+        <p>Licencia MIT · Felipe Beltrán</p>
+        <a class="button button-small" href="#main">Volver arriba</a>
+      </div>
+    </footer>
+
+    <script type="module" src="../main.js"></script>
+  </body>
+</html>

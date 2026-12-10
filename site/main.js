@@ -5,6 +5,66 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ─── Language ───────────────────────────────────────────────────────────────────────────────
+// The same script serves / (English) and /es/ (Spanish); <html lang> picks the strings.
+
+const LANG = document.documentElement.lang.startsWith('es') ? 'es' : 'en';
+
+/** A number with `digits` decimals: 1.28 in English, 1,28 in Spanish. */
+const dec = (x, digits) => {
+  const s = x.toFixed(digits);
+  return LANG === 'es' ? s.replace('.', ',') : s;
+};
+
+/** A whole number with thousands grouped: 20,000 in English, 20 000 in Spanish. */
+const whole = (x) => {
+  const s = Math.round(x).toLocaleString('en');
+  return LANG === 'es' ? s.replaceAll(',', '\u00a0') : s;
+};
+
+/** Up to three significant figures, with the decimal mark of the page's language. */
+const sig = (x) => {
+  const s = String(Number(x.toPrecision(3)));
+  return LANG === 'es' ? s.replace('.', ',') : s;
+};
+
+const TEXT = {
+  en: {
+    readout: (deg, adv) => `Turns ${deg}° about the axis and advances ${adv} along it.`,
+    noWebGL: 'The live screw needs WebGL.',
+    facts: {
+      motor: 'Composes, inverts and interpolates in 8 numbers. A 4×4 matrix needs 16.',
+      screw: 'Any motor gives back its screw: the axis, the angle and the advance.',
+      geometry:
+        'Joins and meets points, lines and planes in any combination, with no special cases.',
+      shaders: 'GLSL and WGSL, in f32 and f16, tested on a real GPU.',
+      three: 'Each instance takes 32 bytes instead of the 64 of a matrix.',
+    },
+    memory: (count, size) =>
+      `of motors to upload each frame: ${count} × 8 float32 × 4 bytes. ` +
+      `The same transforms as 4×4 matrices take ${size}.`,
+    copied: 'Copied. Paste it in your terminal.',
+    selected: 'Selected. Press Ctrl+C or ⌘C to copy.',
+  },
+  es: {
+    readout: (deg, adv) => `Gira ${deg}° alrededor del eje y avanza ${adv} a lo largo de él.`,
+    noWebGL: 'El tornillo en vivo necesita WebGL.',
+    facts: {
+      motor: 'Compone, invierte e interpola con 8 números. Una matriz 4×4 necesita 16.',
+      screw: 'Cualquier motor devuelve su tornillo: el eje, el ángulo y el avance.',
+      geometry:
+        'Une y corta puntos, rectas y planos en cualquier combinación, sin casos especiales.',
+      shaders: 'GLSL y WGSL, en f32 y f16, probados en una GPU real.',
+      three: 'Cada instancia ocupa 32 bytes en vez de los 64 de una matriz.',
+    },
+    memory: (count, size) =>
+      `de motores que subir en cada fotograma: ${count} × 8 float32 × 4 bytes. ` +
+      `Las mismas transformaciones como matrices 4×4 ocupan ${size}.`,
+    copied: 'Copiado. Pégalo en tu terminal.',
+    selected: 'Seleccionado. Pulsa Ctrl+C o ⌘C para copiar.',
+  },
+}[LANG];
+
 // ─── The live screw ─────────────────────────────────────────────────────────────────────────
 // A part goes from pose A to pose B along the screw that joins them (motor.slerp). Its tip
 // traces a helix around the screw axis; faint copies show it at equal steps of the motion.
@@ -173,8 +233,10 @@ function startScrew() {
     at.needsUpdate = true;
     axisLine.computeLineDistances();
 
-    const degrees = ((params[0] * 180) / Math.PI).toFixed(1);
-    readout.textContent = `Turns ${degrees}° about the axis and advances ${Math.abs(params[1]).toFixed(2)} along it.`;
+    readout.textContent = TEXT.readout(
+      dec((params[0] * 180) / Math.PI, 1),
+      dec(Math.abs(params[1]), 2),
+    );
   }
 
   let start = performance.now();
@@ -208,20 +270,13 @@ function startScrew() {
 try {
   startScrew();
 } catch (error) {
-  document.getElementById('screw-readout').textContent = 'The live screw needs WebGL.';
+  document.getElementById('screw-readout').textContent = TEXT.noWebGL;
   console.error(error);
 }
 
 // ─── What it moves ──────────────────────────────────────────────────────────────────────────
 
 {
-  const FACTS = {
-    motor: 'Composes, inverts and interpolates in 8 numbers. A 4×4 matrix needs 16.',
-    screw: 'Any motor gives back its screw: the axis, the angle and the advance.',
-    geometry: 'Joins and meets points, lines and planes in any combination, with no special cases.',
-    shaders: 'GLSL and WGSL, in f32 and f16, tested on a real GPU.',
-    three: 'Each instance takes 32 bytes instead of the 64 of a matrix.',
-  };
   const DISCS = {
     motor: '#a1ffcb',
     screw: '#e8e8e8',
@@ -241,7 +296,7 @@ try {
       p.hidden = !on;
       p.classList.toggle('is-entering', on && !reduceMotion);
     }
-    fact.textContent = FACTS[item];
+    fact.textContent = TEXT.facts[item];
     disc.style.backgroundColor = DISCS[item];
   }
   for (const b of buttons) b.addEventListener('click', () => select(b.dataset.item));
@@ -270,26 +325,22 @@ try {
   const value = document.getElementById('figure-value');
   const unit = document.getElementById('figure-unit');
   const note = document.getElementById('figure-note');
-  const fmt = new Intl.NumberFormat('en');
 
-  /** Bytes as decimal KB or MB, with up to three significant figures. */
+  /** Bytes as decimal KB or MB, with up to three significant figures: "640 KB". */
   function size(bytes) {
     const [n, u] = bytes >= 1e6 ? [bytes / 1e6, 'MB'] : [bytes / 1e3, 'KB'];
-    return [String(Number(n.toPrecision(3))), u];
+    return `${sig(n)} ${u}`;
   }
 
   function update() {
     // 1,000 to 1,000,000 on a logarithmic scale, rounded to two significant figures.
     const raw = 10 ** (3 + (3 * Number(input.value)) / 1000);
     const count = Number(raw.toPrecision(2));
-    const [n, u] = size(count * 32);
-    const [mn, mu] = size(count * 64);
-    countOut.textContent = fmt.format(count);
+    const [n, u] = size(count * 32).split(' ');
+    countOut.textContent = whole(count);
     value.textContent = n;
     unit.textContent = u;
-    note.textContent =
-      `of motors to upload each frame: ${fmt.format(count)} × 8 float32 × 4 bytes. ` +
-      `The same transforms as 4×4 matrices take ${mn} ${mu}.`;
+    note.textContent = TEXT.memory(whole(count), size(count * 64));
   }
   input.addEventListener('input', update);
   update();
@@ -310,10 +361,10 @@ try {
     event.preventDefault();
     try {
       await navigator.clipboard.writeText(field.value);
-      status.textContent = 'Copied. Paste it in your terminal.';
+      status.textContent = TEXT.copied;
     } catch {
       field.select();
-      status.textContent = 'Selected. Press Ctrl+C or ⌘C to copy.';
+      status.textContent = TEXT.selected;
     }
   });
 }
