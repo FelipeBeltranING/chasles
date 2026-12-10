@@ -6,7 +6,7 @@
     <title>Demo · chasles</title>
     <meta
       name="description"
-      content="chasles con three.js: el teorema de Chasles en vivo y 20 000 instancias movidas por motores."
+      content="chasles con three.js: el teorema de Chasles en vivo, un brazo robótico como producto de motores y 20 000 instancias movidas por motores."
     />
     <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/demo/" />
     <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/demo/" />
@@ -57,8 +57,8 @@
       <div class="demo-intro">
         <h1>Motores en vivo</h1>
         <p>
-          Dos escenas hechas con chasles 0.1.1 desde npm y three.js. Arrastra
-          cualquiera de las dos para mirar alrededor.
+          Tres escenas hechas con chasles 0.1.1 desde npm y three.js. Arrastra cualquiera
+          de ellas para mirar alrededor.
         </p>
       </div>
 
@@ -104,6 +104,39 @@
             <span class="stage-buttons">
               <button id="play" type="button" class="stage-button">Pausa</button>
               <button id="random" type="button" class="stage-button">Otro movimiento</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">La escena necesita JavaScript.</p></noscript>
+        </figure>
+      </section>
+
+      <section class="demo-scene" aria-labelledby="arm-title">
+        <div class="demo-scene-text">
+          <h2 id="arm-title">Un brazo robótico es un producto de motores</h2>
+          <p>
+            Cada articulación gira alrededor de una recta. Con el brazo en reposo, la articulación
+            <em>i</em> es el motor <code>fromScrew(Lᵢ, θᵢ, 0)</code>, y cada eslabón se mueve con
+            el producto de las articulaciones anteriores: <code>M₁·M₂·…·Mᵢ</code>. Es la fórmula
+            de producto de exponenciales de la robótica, sin parámetros de Denavit–Hartenberg.
+          </p>
+          <p>
+            Las líneas discontinuas son los ejes de las articulaciones allí donde el brazo los ha
+            llevado, movidos con <code>motor.sandwichLine</code>. La línea blanca es el camino de
+            la punta de la herramienta.
+          </p>
+          <fieldset class="joints" id="arm-joints"><legend class="visually-hidden">Ángulos de las articulaciones</legend></fieldset>
+          <p class="readout" id="arm-readout" aria-live="off"></p>
+        </div>
+        <figure class="demo-stage" data-ui>
+          <canvas
+            id="arm-canvas"
+            aria-label="Un brazo robótico de seis articulaciones, con sus ejes dibujados como líneas discontinuas y el camino de la punta de su herramienta"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <span></span>
+            <span class="stage-buttons">
+              <button id="arm-play" type="button" class="stage-button">Pausa</button>
+              <button id="arm-home" type="button" class="stage-button">Postura de reposo</button>
             </span>
           </figcaption>
           <noscript><p class="demo-stage-note">La escena necesita JavaScript.</p></noscript>
