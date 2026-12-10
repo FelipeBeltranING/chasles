@@ -137,7 +137,8 @@
   gap: 12px;
 }
 
-.scrub input {
+.scrub input,
+.joint input {
   appearance: none;
   flex: 1;
   height: 44px;
@@ -146,17 +147,20 @@
   cursor: pointer;
 }
 
-.scrub input::-webkit-slider-runnable-track {
+.scrub input::-webkit-slider-runnable-track,
+.joint input::-webkit-slider-runnable-track {
   height: 6px;
   background: var(--ink);
 }
 
-.scrub input::-moz-range-track {
+.scrub input::-moz-range-track,
+.joint input::-moz-range-track {
   height: 6px;
   background: var(--ink);
 }
 
-.scrub input::-webkit-slider-thumb {
+.scrub input::-webkit-slider-thumb,
+.joint input::-webkit-slider-thumb {
   appearance: none;
   width: 24px;
   height: 24px;
@@ -166,12 +170,39 @@
   border: 3px solid var(--ink);
 }
 
-.scrub input::-moz-range-thumb {
+.scrub input::-moz-range-thumb,
+.joint input::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
   background: var(--paper);
   border: 3px solid var(--ink);
+}
+
+.joints {
+  display: grid;
+  gap: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.joint {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) 4.5ch;
+  gap: 16px;
+  align-items: center;
+  font-size: var(--step-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.joint input {
+  height: 36px;
+}
+
+.joint output {
+  text-align: right;
 }
 
 .stage-buttons {

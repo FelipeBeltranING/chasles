@@ -9,6 +9,8 @@
   `motorGLSL` and `motorWGSL` are in English.
 - The demo is in English at <https://felipebeltraning.github.io/chasles/demo/> and in Spanish at
   `/es/demo/`, with the design of the rest of the website.
+- New demo scene: a six-joint robot arm whose forward kinematics is a product of motors, with its
+  joint axes moved by `motor.sandwichLine`.
 
 ## 0.1.1 (2026-12-09)
 

@@ -34,8 +34,8 @@ The website is at **[felipebeltraning.github.io/chasles](https://felipebeltranin
 
 **[Try the demo in your browser](https://felipebeltraning.github.io/chasles/demo/)**. It shows
 Chasles' theorem: a motor interpolates along the screw, compared with
-interpolating rotation and position separately. It also shows 20 000 instances moved by motors
-with three.js.
+interpolating rotation and position separately. It also shows a six-joint robot arm whose forward
+kinematics is a product of motors, and 20 000 instances moved by motors with three.js.
 
 The code is in [`site/`](site/), with the demo in [`site/demo/`](site/demo/) (its Spanish page is
 [`site/es/demo/`](site/es/demo/)). Both load `chasles`

@@ -1,42 +1,12 @@
-// Demo de chasles con three.js: el teorema de Chasles (interpolar por el tornillo) y 20 000
-// instancias movidas por motores. Usa la librería publicada en npm (ver el importmap). La misma
-// página sirve en inglés (/demo/) y en español (/es/demo/): los textos salen de TEXT según el
-// atributo lang del documento.
+// Demo de chasles con three.js: el teorema de Chasles (interpolar por el tornillo), un brazo
+// robótico (arm.js) y 20 000 instancias movidas por motores. Usa la librería publicada en npm (ver
+// el importmap). La misma página sirve en inglés (/demo/) y en español (/es/demo/): los textos
+// salen de TEXT según el atributo lang del documento.
 import { line, motor } from 'chasles';
 import { applyMotorToObject3D, createMotorInstances, patchMaterialForMotors } from 'chasles/three';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-const LANG = document.documentElement.lang.startsWith('es') ? 'es' : 'en';
-const dec = (x, digits) => {
-  const s = x.toFixed(digits).replace('-', '\u2212');
-  return LANG === 'es' ? s.replace('.', ',') : s;
-};
-const whole = (x) => {
-  const s = Math.round(x).toLocaleString('en');
-  return LANG === 'es' ? s.replaceAll(',', ' ') : s;
-};
-const SUPERSCRIPT = {
-  '-': '⁻',
-  0: '⁰',
-  1: '¹',
-  2: '²',
-  3: '³',
-  4: '⁴',
-  5: '⁵',
-  6: '⁶',
-  7: '⁷',
-  8: '⁸',
-  9: '⁹',
-};
-/** 2.3 × 10⁻⁷ */
-const sci = (x) => {
-  if (x === 0) return '0';
-  const e = Math.floor(Math.log10(x));
-  const exponent = [...String(e)].map((c) => SUPERSCRIPT[c]).join('');
-  return `${dec(x / 10 ** e, 1)} × 10${exponent}`;
-};
-const size = (bytes) => (bytes < 1e6 ? `${whole(bytes / 1000)} KB` : `${dec(bytes / 1e6, 2)} MB`);
+import { dec, INK, LANG, mount, PAPER, reducedMotion, sci, size, stage, whole } from './common.js';
+import './arm.js';
 
 const TEXT = {
   en: {
@@ -48,7 +18,6 @@ const TEXT = {
     swarm: (count, ms, motors, matrices) =>
       `${count} motors per frame in JavaScript: ${ms} ms.\n` +
       `On the GPU: ${motors} of motors (${matrices} as mat4).`,
-    noWebGL: 'This scene needs WebGL, which this browser does not offer.',
   },
   es: {
     pause: 'Pausa',
@@ -59,62 +28,8 @@ const TEXT = {
     swarm: (count, ms, motors, matrices) =>
       `${count} motores por fotograma en JavaScript: ${ms} ms.\n` +
       `En la GPU: ${motors} de motores (${matrices} con mat4).`,
-    noWebGL: 'Esta escena necesita WebGL, y este navegador no lo ofrece.',
   },
 }[LANG];
-
-const INK = 0x232323;
-const PAPER = 0xffffff;
-
-/** Renderer, cámara y controles sobre el `canvas`, ajustados al tamaño de su escenario. */
-function stage(canvas, cameraPosition, light) {
-  const container = canvas.parentElement;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-  camera.position.set(...cameraPosition);
-  const distance = camera.position.length();
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
-  // La rueda del ratón baja por la página en vez de hacer zoom (hay dos escenas apiladas).
-  controls.enableZoom = false;
-  controls.enablePan = false;
-  const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(PAPER, light, 2.2));
-  const sun = new THREE.DirectionalLight(PAPER, 1.6);
-  sun.position.set(4, 9, 6);
-  scene.add(sun);
-  const resize = () => {
-    const { clientWidth: w, clientHeight: h } = container;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    // En un escenario alto y estrecho, alejarse para que quepa todo.
-    camera.position.setLength(w / h < 0.9 ? distance * 1.3 : distance);
-    camera.updateProjectionMatrix();
-  };
-  new ResizeObserver(resize).observe(container);
-  resize();
-  // Solo se dibuja mientras la escena está en pantalla.
-  let visible = true;
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-  }).observe(container);
-  return { renderer, camera, controls, scene, isVisible: () => visible };
-}
-
-/** Monta una escena; si no hay WebGL, lo dice dentro del escenario en vez de romper la página. */
-function mount(canvasId, build) {
-  const canvas = document.getElementById(canvasId);
-  try {
-    build(canvas);
-  } catch (error) {
-    console.error(error);
-    const note = document.createElement('p');
-    note.className = 'demo-stage-note';
-    note.textContent = TEXT.noWebGL;
-    canvas.replaceWith(note);
-  }
-}
 
 // Generador con semilla, para que "Otro movimiento" sea repetible al recargar.
 function rng(seed) {
@@ -279,7 +194,7 @@ mount('screw-canvas', (canvas) => {
 
   const slider = document.getElementById('t');
   const playButton = document.getElementById('play');
-  let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !reducedMotion;
   let t = playing ? 0 : 0.5;
   let clockStart = performance.now();
   const showPlaying = () => {
@@ -317,7 +232,7 @@ mount('screw-canvas', (canvas) => {
 mount('swarm-canvas', (canvas) => {
   const COUNT = 20000;
   const { renderer, camera, controls, scene, isVisible } = stage(canvas, [0, 6, 22], INK);
-  controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  controls.autoRotate = !reducedMotion;
   controls.autoRotateSpeed = 0.6;
 
   const geometry = new THREE.ConeGeometry(0.07, 0.24, 5);
