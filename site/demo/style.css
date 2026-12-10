@@ -1,5 +1,5 @@
 /* chasles: the demo. It uses the site's tokens (../style.css) and the docs header (../docs/docs.css).
-   The first scene sits on the accent, like the landing page's screw; the second on ink. */
+   The scenes alternate between the accent, like the landing page's screw, and ink. */
 
 .demo-main {
   width: var(--frame-wide);
@@ -79,6 +79,12 @@
 
 .key-naive {
   background: var(--paper);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.key-accent {
+  background: var(--accent);
   outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
@@ -207,7 +213,37 @@
 
 .stage-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.scrub output {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On ink, the controls turn over: paper buttons and a paper track. */
+.demo-stage-ink .stage-button {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.demo-stage-ink .scrub input::-webkit-slider-runnable-track {
+  background: var(--paper);
+}
+
+.demo-stage-ink .scrub input::-moz-range-track {
+  background: var(--paper);
+}
+
+.demo-stage-ink .scrub input::-webkit-slider-thumb {
+  background: var(--ink);
+  border-color: var(--paper);
+}
+
+.demo-stage-ink .scrub input::-moz-range-thumb {
+  background: var(--ink);
+  border-color: var(--paper);
 }
 
 .demo-stage-note {
