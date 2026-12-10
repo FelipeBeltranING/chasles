@@ -7,7 +7,7 @@
     <title>Demo · chasles</title>
     <meta
       name="description"
-      content="chasles con three.js: el teorema de Chasles en vivo, un brazo robótico como producto de motores y 20 000 instancias movidas por motores."
+      content="chasles con three.js: el teorema de Chasles en vivo, la deriva de una matriz y de un motor en Float32, un brazo robótico como producto de motores y 20 000 instancias movidas por motores."
     />
     <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/demo/" />
     <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/demo/" />
@@ -72,7 +72,7 @@
       <div class="demo-intro">
         <h1>Motores en vivo</h1>
         <p>
-          Tres escenas hechas con chasles 0.1.1 desde npm y three.js. Arrastra cualquiera
+          Cuatro escenas hechas con chasles 0.1.1 desde npm y three.js. Arrastra cualquiera
           de ellas para mirar alrededor.
         </p>
       </div>
@@ -119,6 +119,63 @@
             <span class="stage-buttons">
               <button id="play" type="button" class="stage-button">Pausa</button>
               <button id="random" type="button" class="stage-button">Otro movimiento</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">La escena necesita JavaScript.</p></noscript>
+        </figure>
+      </section>
+
+      <section class="demo-scene" aria-labelledby="drift-title">
+        <div class="demo-scene-text">
+          <h2 id="drift-title">Las matrices se deforman. Los motores no.</h2>
+          <p>
+            Aquí se repite un mismo giro pequeño millones de veces, como cuando un objeto gira un
+            poco en cada fotograma. Los dos lados parten del mismo paso, redondeado una vez a
+            Float32, y guardan el producto acumulado en un <code>Float32Array</code>. En los dos
+            se acumula el redondeo.
+          </p>
+          <ul class="legend">
+            <li>
+              <span class="key key-naive" aria-hidden="true"></span>
+              <span>
+                <strong>Matriz 4×4</strong> (16 números): empieza a escalar y a cizallar la caja.
+                Según el paso, la caja encoge o crece.
+              </span>
+            </li>
+            <li>
+              <span class="key key-accent" aria-hidden="true"></span>
+              <span>
+                <strong>Motor</strong> (<code>motor.mul</code>, 8 números): sus números también se
+                desvían y |r|² deja de valer 1, pero el sándwich divide entre |r|², así que la caja
+                solo se mueve de forma rígida. <code>motor.normalize</code> devuelve |r|² a 1 sin
+                cambiar el movimiento.
+              </span>
+            </li>
+          </ul>
+          <p>
+            Las dos cajas se dibujan tras deshacer el giro exacto de todos los pasos, con un giro
+            lento igual para las dos, así que lo que se ve es el error. A 60 fotogramas por
+            segundo, 20 millones de pasos tardarían casi cuatro días; la escena llega en
+            segundos. Una matriz deformada se puede volver rígida, pero eso cambia cómo mueve
+            los puntos, porque la deformación ya forma parte de su movimiento.
+          </p>
+          <p class="readout" id="drift-readout" aria-live="off"></p>
+        </div>
+        <figure class="demo-stage demo-stage-ink" data-ui>
+          <canvas
+            id="drift-canvas"
+            aria-label="Dos cajas giradas millones de veces por el mismo paso pequeño: una blanca con una matriz 4×4, que cambia de forma, y una verde con un motor, que no"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <label class="scrub">
+              Paso
+              <input id="drift-step" type="range" min="0.1" max="3" step="0.1" value="1" />
+              <output id="drift-step-value" for="drift-step">1,0°</output>
+            </label>
+            <span class="stage-buttons">
+              <button id="drift-play" type="button" class="stage-button">Pausa</button>
+              <button id="drift-normalize" type="button" class="stage-button">Normalizar el motor</button>
+              <button id="drift-restart" type="button" class="stage-button">Empezar de nuevo</button>
             </span>
           </figcaption>
           <noscript><p class="demo-stage-note">La escena necesita JavaScript.</p></noscript>

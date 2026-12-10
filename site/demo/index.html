@@ -7,7 +7,7 @@
     <title>Demo · chasles</title>
     <meta
       name="description"
-      content="chasles with three.js: Chasles' theorem live, a robot arm as a product of motors, and 20,000 instances moved by motors."
+      content="chasles with three.js: Chasles' theorem live, a matrix and a motor drifting in Float32, a robot arm as a product of motors, and 20,000 instances moved by motors."
     />
     <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/demo/" />
     <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/demo/" />
@@ -72,7 +72,7 @@
       <div class="demo-intro">
         <h1>Motors, live</h1>
         <p>
-          Three scenes built with chasles 0.1.1 from npm and three.js. Drag any of them to
+          Four scenes built with chasles 0.1.1 from npm and three.js. Drag any of them to
           look around.
         </p>
       </div>
@@ -118,6 +118,62 @@
             <span class="stage-buttons">
               <button id="play" type="button" class="stage-button">Pause</button>
               <button id="random" type="button" class="stage-button">New motion</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">The scene needs JavaScript.</p></noscript>
+        </figure>
+      </section>
+
+      <section class="demo-scene" aria-labelledby="drift-title">
+        <div class="demo-scene-text">
+          <h2 id="drift-title">Matrices drift out of shape. Motors do not.</h2>
+          <p>
+            Here one small turn is repeated millions of times, as when an object turns a little
+            every frame. Both sides start from the same step, rounded once to Float32, and keep
+            their running product in a <code>Float32Array</code>. Rounding builds up in both.
+          </p>
+          <ul class="legend">
+            <li>
+              <span class="key key-naive" aria-hidden="true"></span>
+              <span>
+                <strong>4×4 matrix</strong> (16 numbers): it starts to scale and shear the box.
+                Depending on the step, the box shrinks or grows.
+              </span>
+            </li>
+            <li>
+              <span class="key key-accent" aria-hidden="true"></span>
+              <span>
+                <strong>Motor</strong> (<code>motor.mul</code>, 8 numbers): its numbers drift too
+                and |r|² leaves 1, but the sandwich divides by |r|², so the box only ever moves
+                rigidly. <code>motor.normalize</code> sets |r|² back to 1 without changing the
+                motion.
+              </span>
+            </li>
+          </ul>
+          <p>
+            Both boxes are drawn after undoing the exact turn of all the steps, with a slow spin
+            that is the same for both, so what you see is the error. At 60 frames per second, 20
+            million steps would take almost four days; the scene gets there in seconds. A drifted
+            matrix can be made rigid again, but that changes how it moves points, because the
+            deformation is already part of its motion.
+          </p>
+          <p class="readout" id="drift-readout" aria-live="off"></p>
+        </div>
+        <figure class="demo-stage demo-stage-ink" data-ui>
+          <canvas
+            id="drift-canvas"
+            aria-label="Two boxes turned by the same small step millions of times: a white one with a 4×4 matrix, which changes shape, and a green one with a motor, which does not"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <label class="scrub">
+              Step
+              <input id="drift-step" type="range" min="0.1" max="3" step="0.1" value="1" />
+              <output id="drift-step-value" for="drift-step">1.0°</output>
+            </label>
+            <span class="stage-buttons">
+              <button id="drift-play" type="button" class="stage-button">Pause</button>
+              <button id="drift-normalize" type="button" class="stage-button">Normalize motor</button>
+              <button id="drift-restart" type="button" class="stage-button">Start again</button>
             </span>
           </figcaption>
           <noscript><p class="demo-stage-note">The scene needs JavaScript.</p></noscript>

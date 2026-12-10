@@ -6,6 +6,7 @@ import { line, motor } from 'chasles';
 import { applyMotorToObject3D, createMotorInstances, patchMaterialForMotors } from 'chasles/three';
 import * as THREE from 'three';
 import { dec, INK, LANG, mount, PAPER, reducedMotion, sci, size, stage, whole } from './common.js';
+import './drift.js';
 import './arm.js';
 
 const TEXT = {
