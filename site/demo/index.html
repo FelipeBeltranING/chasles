@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>chasles · demo con three.js</title>
+    <title>Demo · chasles</title>
     <meta
       name="description"
-      content="Motores de PGA en la web: el teorema de Chasles y 20 000 instancias movidas por motores con three.js."
+      content="chasles with three.js: Chasles' theorem live, and 20,000 instances moved by motors."
     />
+    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/demo/" />
+    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/demo/" />
     <script type="importmap">
       {
         "imports": {
@@ -18,66 +20,118 @@
         }
       }
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../docs/docs.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
-  <body>
-    <header>
-      <h1>chasles</h1>
-      <p>
-        Álgebra geométrica proyectiva (PGA) para la web. Esta página usa la librería publicada en
-        npm (<code>chasles@0.1.1</code>) con three.js.
-        <a href="https://github.com/FelipeBeltranING/chasles">Código y documentación</a>
-      </p>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true">
+        <div class="thread-bars">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Site">
+          <a href="../docs/">Guide</a>
+          <a href="../docs/api/">API</a>
+          <a href="./" aria-current="page">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../es/demo/" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
     </header>
 
-    <main>
-      <section>
-        <div class="text">
-          <h2>1. Todo movimiento es un tornillo</h2>
+    <main id="main" class="demo-main">
+      <div class="demo-intro">
+        <h1>Motors, live</h1>
+        <p>
+          Two scenes built with chasles 0.1.1 from npm and three.js. Drag either one
+          to look around.
+        </p>
+      </div>
+
+      <section class="demo-scene" aria-labelledby="screw-title">
+        <div class="demo-scene-text">
+          <h2 id="screw-title">Every motion is a screw</h2>
           <p>
-            El <strong>teorema de Chasles</strong> dice que cualquier forma de llevar un objeto
-            rígido de una posición a otra equivale a girarlo alrededor de un eje y deslizarlo a lo
-            largo de ese mismo eje. Un <strong>motor</strong> guarda exactamente eso, en 8
-            números.
+            Chasles' theorem says that any way of taking a rigid object from one pose to another
+            is a turn about some axis and a slide along that same axis. A motor stores exactly
+            that, in 8 numbers, so interpolating it follows the screw.
           </p>
-          <p>
-            <span class="swatch screw"></span><strong>Motor</strong> (<code>motor.slerp</code>):
-            la punta recorre una hélice alrededor del <span class="swatch axis"></span>eje del
-            tornillo, a velocidad constante.<br />
-            <span class="swatch naive"></span><strong>Giro y posición por separado</strong>
-            (<code>slerp</code> del cuaternión y <code>lerp</code> de la posición): otro camino,
-            que cambia si se elige otro punto del objeto como origen.
-          </p>
-          <div class="controls">
-            <label>t <input id="t" type="range" min="0" max="1" step="0.001" value="0" /></label>
-            <button id="play" type="button">Pausa</button>
-            <button id="random" type="button">Otro movimiento</button>
-          </div>
-          <p class="readout" id="screw-readout"></p>
+          <ul class="legend">
+            <li>
+              <span class="key" aria-hidden="true"></span>
+              <span>
+                <strong>Motor</strong> (<code>motor.slerp</code>): the tip traces a helix about
+                the screw axis, at constant speed.
+              </span>
+            </li>
+            <li>
+              <span class="key key-naive" aria-hidden="true"></span>
+              <span>
+                <strong>Rotation and position apart</strong> (quaternion <code>slerp</code> and
+                position <code>lerp</code>): another path, and a different one again if you pick
+                another point of the object as its origin.
+              </span>
+            </li>
+            <li>
+              <span class="key key-axis" aria-hidden="true"></span>
+              <span>The screw axis, from <code>motor.getScrew</code>.</span>
+            </li>
+          </ul>
+          <p class="readout" id="screw-readout" aria-live="polite"></p>
         </div>
-        <div class="canvas" id="screw-canvas"></div>
+        <figure class="demo-stage" data-ui>
+          <canvas
+            id="screw-canvas"
+            aria-label="A part moving between two poses along its screw, beside the path of interpolating rotation and position apart"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <label class="scrub">t <input id="t" type="range" min="0" max="1" step="0.001" value="0" /></label>
+            <span class="stage-buttons">
+              <button id="play" type="button" class="stage-button">Pause</button>
+              <button id="random" type="button" class="stage-button">New motion</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">The scene needs JavaScript.</p></noscript>
+        </figure>
       </section>
 
-      <section>
-        <div class="text">
-          <h2>2. 20 000 instancias, 8 números cada una</h2>
+      <section class="demo-scene" aria-labelledby="swarm-title">
+        <div class="demo-scene-text">
+          <h2 id="swarm-title">20,000 instances, 8 numbers each</h2>
           <p>
-            Cada pieza gira alrededor de su propio eje con su propio paso. En cada fotograma se
-            calculan 20 000 motores en JavaScript (<code>motor.fromScrew</code>) y se suben a la
-            GPU tal cual: <code>createMotorInstances</code> y <code>patchMaterialForMotors</code>
-            de <code>chasles/three</code>. El vertex shader aplica cada motor con
+            Each cone turns about its own axis with its own pitch. Every frame, JavaScript
+            computes 20,000 motors with <code>motor.fromScrew</code> and uploads them as they are,
+            through <code>createMotorInstances</code> and <code>patchMaterialForMotors</code> from
+            <code>chasles/three</code>. The vertex shader applies each one with
             <code>chs_applyPoint</code>.
           </p>
-          <p class="readout" id="swarm-readout"></p>
+          <p class="readout" id="swarm-readout" aria-live="off"></p>
         </div>
-        <div class="canvas" id="swarm-canvas"></div>
+        <figure class="demo-stage demo-stage-ink" data-ui>
+          <canvas
+            id="swarm-canvas"
+            aria-label="Twenty thousand small cones, each moving along its own screw"
+          ></canvas>
+          <noscript><p class="demo-stage-note">The scene needs JavaScript.</p></noscript>
+        </figure>
       </section>
     </main>
 
-    <footer>
-      MIT · <a href="https://www.npmjs.com/package/chasles">npm</a> ·
-      <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
-    </footer>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

@@ -1,32 +1,95 @@
 // Demo de chasles con three.js: el teorema de Chasles (interpolar por el tornillo) y 20 000
-// instancias movidas por motores. Usa la librería publicada en npm (ver el importmap).
+// instancias movidas por motores. Usa la librería publicada en npm (ver el importmap). La misma
+// página sirve en inglés (/demo/) y en español (/es/demo/): los textos salen de TEXT según el
+// atributo lang del documento.
 import { line, motor } from 'chasles';
 import { applyMotorToObject3D, createMotorInstances, patchMaterialForMotors } from 'chasles/three';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const COLORS = { screw: 0xffb547, naive: 0x5cc8ff, axis: 0xff5d8f };
+const LANG = document.documentElement.lang.startsWith('es') ? 'es' : 'en';
+const dec = (x, digits) => {
+  const s = x.toFixed(digits).replace('-', '\u2212');
+  return LANG === 'es' ? s.replace('.', ',') : s;
+};
+const whole = (x) => {
+  const s = Math.round(x).toLocaleString('en');
+  return LANG === 'es' ? s.replaceAll(',', ' ') : s;
+};
+const SUPERSCRIPT = {
+  '-': '⁻',
+  0: '⁰',
+  1: '¹',
+  2: '²',
+  3: '³',
+  4: '⁴',
+  5: '⁵',
+  6: '⁶',
+  7: '⁷',
+  8: '⁸',
+  9: '⁹',
+};
+/** 2.3 × 10⁻⁷ */
+const sci = (x) => {
+  if (x === 0) return '0';
+  const e = Math.floor(Math.log10(x));
+  const exponent = [...String(e)].map((c) => SUPERSCRIPT[c]).join('');
+  return `${dec(x / 10 ** e, 1)} × 10${exponent}`;
+};
+const size = (bytes) => (bytes < 1e6 ? `${whole(bytes / 1000)} KB` : `${dec(bytes / 1e6, 2)} MB`);
 
-/** Renderer, cámara y controles dentro de `container`, ajustados a su tamaño. */
-function stage(container, cameraPosition) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+const TEXT = {
+  en: {
+    pause: 'Pause',
+    play: 'Play',
+    screw: (angle, advance, gap) =>
+      `Turns ${dec(angle, 1)}° about the axis and advances ${dec(advance, 2)} along it.\n` +
+      `Distance between where the two paths end: ${gap}.`,
+    swarm: (count, ms, motors, matrices) =>
+      `${count} motors per frame in JavaScript: ${ms} ms.\n` +
+      `On the GPU: ${motors} of motors (${matrices} as mat4).`,
+    noWebGL: 'This scene needs WebGL, which this browser does not offer.',
+  },
+  es: {
+    pause: 'Pausa',
+    play: 'Reproducir',
+    screw: (angle, advance, gap) =>
+      `Gira ${dec(angle, 1)}° alrededor del eje y avanza ${dec(advance, 2)} a lo largo de él.\n` +
+      `Distancia entre los finales de los dos caminos: ${gap}.`,
+    swarm: (count, ms, motors, matrices) =>
+      `${count} motores por fotograma en JavaScript: ${ms} ms.\n` +
+      `En la GPU: ${motors} de motores (${matrices} con mat4).`,
+    noWebGL: 'Esta escena necesita WebGL, y este navegador no lo ofrece.',
+  },
+}[LANG];
+
+const INK = 0x232323;
+const PAPER = 0xffffff;
+
+/** Renderer, cámara y controles sobre el `canvas`, ajustados al tamaño de su escenario. */
+function stage(canvas, cameraPosition, light) {
+  const container = canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  container.append(renderer.domElement);
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
   camera.position.set(...cameraPosition);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const distance = camera.position.length();
+  const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   // La rueda del ratón baja por la página en vez de hacer zoom (hay dos escenas apiladas).
   controls.enableZoom = false;
+  controls.enablePan = false;
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xdde6ff, 0x20242c, 1.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 2);
-  sun.position.set(5, 8, 6);
+  scene.add(new THREE.HemisphereLight(PAPER, light, 2.2));
+  const sun = new THREE.DirectionalLight(PAPER, 1.6);
+  sun.position.set(4, 9, 6);
   scene.add(sun);
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // En un escenario alto y estrecho, alejarse para que quepa todo.
+    camera.position.setLength(w / h < 0.9 ? distance * 1.3 : distance);
     camera.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(container);
@@ -37,6 +100,20 @@ function stage(container, cameraPosition) {
     visible = entry.isIntersecting;
   }).observe(container);
   return { renderer, camera, controls, scene, isVisible: () => visible };
+}
+
+/** Monta una escena; si no hay WebGL, lo dice dentro del escenario en vez de romper la página. */
+function mount(canvasId, build) {
+  const canvas = document.getElementById(canvasId);
+  try {
+    build(canvas);
+  } catch (error) {
+    console.error(error);
+    const note = document.createElement('p');
+    note.className = 'demo-stage-note';
+    note.textContent = TEXT.noWebGL;
+    canvas.replaceWith(note);
+  }
 }
 
 // Generador con semilla, para que "Otro movimiento" sea repetible al recargar.
@@ -58,19 +135,16 @@ function randomAxis() {
 }
 
 // ─── 1. El tornillo ─────────────────────────────────────────────────────────────────────────
-{
-  const { renderer, camera, controls, scene, isVisible } = stage(
-    document.getElementById('screw-canvas'),
-    [7, 6, 11],
-  );
-  scene.add(new THREE.GridHelper(16, 16, 0x2a2f3a, 0x1d2129));
+mount('screw-canvas', (canvas) => {
+  const { renderer, camera, controls, scene, isVisible } = stage(canvas, [8, 5.5, 12], 0x6fbf93);
+  controls.target.set(0, 1.5, 0);
 
   // Un objeto con "morro" para que se vea hacia dónde mira. Su punta está en TIP (local).
   const TIP = [1.35, 0, 0];
-  function makeShip(material) {
+  function makePart(material) {
     const group = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 0.7), material);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.55, 16), material);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.36, 0.7), material);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.55, 20), material);
     nose.rotation.z = -Math.PI / 2;
     nose.position.x = 1.075;
     const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.5, 0.08), material);
@@ -78,30 +152,49 @@ function randomAxis() {
     group.add(body, nose, fin);
     return group;
   }
-  const ship = makeShip(new THREE.MeshStandardMaterial({ color: 0xe9edf5, roughness: 0.5 }));
+  const part = makePart(new THREE.MeshStandardMaterial({ color: INK, roughness: 0.55 }));
   const ghostMaterial = new THREE.MeshStandardMaterial({
-    color: 0x9aa3b2,
+    color: PAPER,
+    roughness: 0.8,
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.55,
     depthWrite: false,
   });
-  const ghostA = makeShip(ghostMaterial);
-  const ghostB = makeShip(ghostMaterial);
-  scene.add(ship, ghostA, ghostB);
+  const ghostA = makePart(ghostMaterial);
+  const ghostB = makePart(ghostMaterial);
+  scene.add(part, ghostA, ghostB);
+
+  // Los dos caminos de la punta, como tubos: el del motor en tinta, el ingenuo en blanco.
+  const screwMaterial = new THREE.MeshBasicMaterial({ color: INK });
+  const naiveMaterial = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.6 });
+  let screwTube = null;
+  let naiveTube = null;
+  const tube = (old, points, radius, material) => {
+    if (old) {
+      old.geometry.dispose();
+      scene.remove(old);
+    }
+    const curve = new THREE.CatmullRomCurve3(points);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, radius, 8, false), material);
+    scene.add(mesh);
+    return mesh;
+  };
+  const axisLine = new THREE.Line(
+    new THREE.BufferGeometry().setAttribute(
+      'position',
+      new THREE.BufferAttribute(new Float32Array(6), 3),
+    ),
+    new THREE.LineDashedMaterial({ color: INK, dashSize: 0.35, gapSize: 0.25 }),
+  );
+  axisLine.frustumCulled = false;
+  scene.add(axisLine);
+  const naiveMarker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 20, 10),
+    new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.6 }),
+  );
+  scene.add(naiveMarker);
 
   const SAMPLES = 200;
-  const makeLine = (color, count) => {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-    const l = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color }));
-    l.frustumCulled = false;
-    scene.add(l);
-    return l;
-  };
-  const screwPath = makeLine(COLORS.screw, SAMPLES + 1);
-  const naivePath = makeLine(COLORS.naive, SAMPLES + 1);
-  const axisLine = makeLine(COLORS.axis, 2);
-
   const A = motor.create();
   const B = motor.create();
   const M = motor.create();
@@ -115,8 +208,8 @@ function randomAxis() {
   const pb = new THREE.Vector3();
   const q = new THREE.Quaternion();
   const p = new THREE.Vector3();
-  const tip = new THREE.Vector3();
   const out = [0, 0, 0];
+  const readout = document.getElementById('screw-readout');
 
   /** Pose: girar `angle` alrededor de `axis` (por el origen) y luego trasladar `v`. */
   function pose(outMotor, axisDir, angle, v) {
@@ -137,11 +230,11 @@ function randomAxis() {
 
   function newMotion() {
     pose(A, randomAxis(), between(-0.6, 0.6), [
-      between(-2.5, -1.5),
-      between(1, 2),
+      between(-3, -2),
+      between(0, 1.5),
       between(-1.5, 1.5),
     ]);
-    pose(B, randomAxis(), between(2, 3), [between(1.5, 2.5), between(1, 3), between(-1.5, 1.5)]);
+    pose(B, randomAxis(), between(2.2, 3), [between(2, 3), between(1.5, 3.5), between(-1.5, 1.5)]);
     applyMotorToObject3D(ghostA, A);
     applyMotorToObject3D(ghostB, B);
 
@@ -154,18 +247,16 @@ function randomAxis() {
     qb.fromArray(qArr);
     pb.fromArray(vArr);
 
-    // Los dos caminos que recorre la punta.
-    const screwPos = screwPath.geometry.attributes.position;
-    const naivePos = naivePath.geometry.attributes.position;
+    const screwPoints = [];
+    const naivePoints = [];
     for (let i = 0; i <= SAMPLES; i++) {
       const t = i / SAMPLES;
       motor.sandwichVec3(out, motor.slerp(M, A, B, t), TIP);
-      screwPos.setXYZ(i, out[0], out[1], out[2]);
-      naiveTip(t, tip);
-      naivePos.setXYZ(i, tip.x, tip.y, tip.z);
+      screwPoints.push(new THREE.Vector3(...out));
+      naivePoints.push(naiveTip(t, new THREE.Vector3()));
     }
-    screwPos.needsUpdate = true;
-    naivePos.needsUpdate = true;
+    screwTube = tube(screwTube, screwPoints, 0.045, screwMaterial);
+    naiveTube = tube(naiveTube, naivePoints, 0.035, naiveMaterial);
 
     // El tornillo que lleva A a B: Δ = B·Ã (A está normalizado, así que Ã es su inverso).
     motor.mul(delta, B, motor.reverse(tmp, A));
@@ -178,38 +269,34 @@ function randomAxis() {
     axisPos.setXYZ(0, ...c.clone().addScaledVector(d, -14).toArray());
     axisPos.setXYZ(1, ...c.clone().addScaledVector(d, 14).toArray());
     axisPos.needsUpdate = true;
+    axisLine.computeLineDistances();
 
     // Comprobación: los dos caminos empiezan y terminan en el mismo sitio.
     motor.sandwichVec3(out, B, TIP);
-    const endGap = naiveTip(1, tip).distanceTo(new THREE.Vector3(...out));
-    document.getElementById('screw-readout').textContent =
-      `Giro alrededor del eje: ${((params[0] * 180) / Math.PI).toFixed(1)}°\n` +
-      `Avance a lo largo del eje: ${params[1].toFixed(2)}\n` +
-      `Distancia entre los dos finales: ${endGap.toExponential(1)}`;
+    const endGap = naivePoints[SAMPLES].distanceTo(new THREE.Vector3(...out));
+    readout.textContent = TEXT.screw((params[0] * 180) / Math.PI, params[1], sci(endGap));
   }
 
   const slider = document.getElementById('t');
   const playButton = document.getElementById('play');
-  let playing = true;
-  let t = 0;
+  let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = playing ? 0 : 0.5;
   let clockStart = performance.now();
+  const showPlaying = () => {
+    playButton.textContent = playing ? TEXT.pause : TEXT.play;
+  };
+  showPlaying();
   playButton.addEventListener('click', () => {
     playing = !playing;
-    playButton.textContent = playing ? 'Pausa' : 'Reproducir';
+    showPlaying();
     clockStart = performance.now() - Math.acos(1 - 2 * t) * (2000 / Math.PI);
   });
   slider.addEventListener('input', () => {
     playing = false;
-    playButton.textContent = 'Reproducir';
+    showPlaying();
     t = Number(slider.value);
   });
   document.getElementById('random').addEventListener('click', newMotion);
-
-  const naiveMarker = new THREE.Mesh(
-    new THREE.SphereGeometry(0.08, 16, 8),
-    new THREE.MeshBasicMaterial({ color: COLORS.naive }),
-  );
-  scene.add(naiveMarker);
 
   newMotion();
   renderer.setAnimationLoop((now) => {
@@ -219,21 +306,18 @@ function randomAxis() {
       t = (1 - Math.cos(((now - clockStart) / 2000) * Math.PI)) / 2;
       slider.value = String(t);
     }
-    applyMotorToObject3D(ship, motor.slerp(M, A, B, t));
+    applyMotorToObject3D(part, motor.slerp(M, A, B, t));
     naiveTip(t, naiveMarker.position);
     controls.update();
     renderer.render(scene, camera);
   });
-}
+});
 
 // ─── 2. 20 000 instancias ───────────────────────────────────────────────────────────────────
-{
+mount('swarm-canvas', (canvas) => {
   const COUNT = 20000;
-  const { renderer, camera, controls, scene, isVisible } = stage(
-    document.getElementById('swarm-canvas'),
-    [0, 6, 22],
-  );
-  controls.autoRotate = true;
+  const { renderer, camera, controls, scene, isVisible } = stage(canvas, [0, 6, 22], INK);
+  controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   controls.autoRotateSpeed = 0.6;
 
   const geometry = new THREE.ConeGeometry(0.07, 0.24, 5);
@@ -268,7 +352,9 @@ function randomAxis() {
     phases[i] = between(0, 2 * Math.PI);
     amplitudes[i] = between(0, 1.2);
     views.push(instances.motors.subarray(i * 8, i * 8 + 8));
-    mesh.setColorAt(i, color.setHSL(0.55 + 0.45 * (r / 6), 0.7, 0.62));
+    // Del blanco en el centro al verde del sitio hacia fuera.
+    const k = r / 6;
+    mesh.setColorAt(i, color.setHSL(0.41, 0.35 + 0.6 * k, 0.92 - 0.2 * k));
   }
   mesh.instanceColor.needsUpdate = true;
 
@@ -276,7 +362,6 @@ function randomAxis() {
   let cpuAverage = 0;
   let frames = 0;
   const readout = document.getElementById('swarm-readout');
-  const kb = (bytes) => `${(bytes / 1024).toFixed(0)} KB`;
 
   renderer.setAnimationLoop((now) => {
     if (!isVisible()) return;
@@ -291,11 +376,14 @@ function randomAxis() {
     const elapsed = performance.now() - start;
     cpuAverage = frames === 0 ? elapsed : cpuAverage * 0.95 + elapsed * 0.05;
     if (frames++ % 15 === 0) {
-      readout.textContent =
-        `${String(COUNT).replace(/\B(?=(\d{3})+$)/g, ' ')} motores por fotograma en JavaScript: ${cpuAverage.toFixed(2)} ms\n` +
-        `Memoria en la GPU: ${kb(COUNT * 32)} (con mat4 serían ${kb(COUNT * 64)})`;
+      readout.textContent = TEXT.swarm(
+        whole(COUNT),
+        dec(cpuAverage, 2),
+        size(COUNT * 32),
+        size(COUNT * 64),
+      );
     }
     controls.update();
     renderer.render(scene, camera);
   });
-}
+});
