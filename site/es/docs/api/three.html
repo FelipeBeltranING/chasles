@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>three · Referencia de la API · chasles</title>
+    <meta name="description" content="El adaptador de three.js: objetos, matrices e instancing con 8 floats." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="Inicio de chasles">chasles</a>
+        <nav class="doc-nav" aria-label="Documentación">
+          <a href="../../docs/">Guía</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../../docs/api/three.html" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="En esta página">
+        <p class="doc-side-title">Módulos</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html" aria-current="page">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">En esta página</p>
+        <ul class="doc-side-entries">
+          <li><a href="#applyMotorToObject3D"><code>applyMotorToObject3D</code></a></li>
+          <li><a href="#motorFromObject3D"><code>motorFromObject3D</code></a></li>
+          <li><a href="#motorToMatrix4"><code>motorToMatrix4</code></a></li>
+          <li><a href="#motorFromMatrix4"><code>motorFromMatrix4</code></a></li>
+          <li><a href="#MOTOR_ATTRIBUTES"><code>MOTOR_ATTRIBUTES</code></a></li>
+          <li><a href="#MotorInstances"><code>MotorInstances</code></a></li>
+          <li><a href="#createMotorInstances"><code>createMotorInstances</code></a></li>
+          <li><a href="#patchMaterialForMotors"><code>patchMaterialForMotors</code></a></li>
+          <li><a href="#patchVertexShader"><code>patchVertexShader</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>three</code></h1>
+        <div class="doc-prose"><p>El adaptador de three.js: objetos, matrices e instancing con 8 floats.</p></div>
+        <pre class="doc-code"><code>import { applyMotorToObject3D, motorFromObject3D, motorToMatrix4, motorFromMatrix4, MOTOR_ATTRIBUTES, MotorInstances, createMotorInstances, patchMaterialForMotors, patchVertexShader } from 'chasles/three';</code></pre>
+        <section class="doc-entry" id="applyMotorToObject3D">
+          <h2><code>applyMotorToObject3D</code></h2>
+          <pre class="doc-signature"><code>function applyMotorToObject3D&lt;T extends Object3D&gt;(obj: T, m: ReadonlyMotor): T</code></pre>
+          <div class="doc-prose"><p>Pone en <code>obj.position</code> y <code>obj.quaternion</code> el movimiento del motor (normalizado). No toca la escala. Después, three.js recalcula <code>obj.matrix</code> como siempre.</p></div>
+
+        </section>
+        <section class="doc-entry" id="motorFromObject3D">
+          <h2><code>motorFromObject3D</code></h2>
+          <pre class="doc-signature"><code>function motorFromObject3D(out: Motor, obj: Object3D): Motor</code></pre>
+          <div class="doc-prose"><p>Motor de la transformación local del objeto (<code>position</code> y <code>quaternion</code>, relativa a su padre). Ignora la escala. Supone un <code>quaternion</code> unitario, como lo mantiene three.js.</p></div>
+
+        </section>
+        <section class="doc-entry" id="motorToMatrix4">
+          <h2><code>motorToMatrix4</code></h2>
+          <pre class="doc-signature"><code>function motorToMatrix4(target: Matrix4, m: ReadonlyMotor): Matrix4</code></pre>
+          <div class="doc-prose"><p>Escribe en <code>target</code> la matriz del motor (<a href="./motor.html#toMat4"><code>motor.toMat4</code></a>).</p></div>
+
+        </section>
+        <section class="doc-entry" id="motorFromMatrix4">
+          <h2><code>motorFromMatrix4</code></h2>
+          <pre class="doc-signature"><code>function motorFromMatrix4(out: Motor, m: Matrix4): Motor</code></pre>
+          <div class="doc-prose"><p>Motor a partir de una Matrix4 de giro, traslación y escala (sin cizalla). Ignora la escala: divide cada columna de la parte 3×3 entre su longitud antes de <a href="./motor.html#fromMat4"><code>motor.fromMat4</code></a>, como hace <code>Matrix4.decompose</code>. Una escala negativa (reflexión) no es un movimiento rígido: no se admite.</p></div>
+
+        </section>
+        <section class="doc-entry" id="MOTOR_ATTRIBUTES">
+          <h2><code>MOTOR_ATTRIBUTES</code></h2>
+          <pre class="doc-signature"><code>const MOTOR_ATTRIBUTES: {
+    readonly r: 'chs_motorR';
+    readonly d: 'chs_motorD';
+}</code></pre>
+          <div class="doc-prose"><p>Nombres de los atributos por instancia que usa <a href="#patchMaterialForMotors"><code>patchMaterialForMotors</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="MotorInstances">
+          <h2><code>MotorInstances</code></h2>
+          <pre class="doc-signature"><code>interface MotorInstances {
+    motors: Float32Array;
+    buffer: InstancedInterleavedBuffer;
+    update(): void;
+}</code></pre>
+          <div class="doc-prose"><p>Lo que devuelve <a href="#createMotorInstances"><code>createMotorInstances</code></a>.</p></div>
+            <div class="doc-member">
+              <pre class="doc-signature"><code>motors: Float32Array;</code></pre>
+              <div class="doc-prose"><p>count × 8 números: el motor de la instancia i está en [8i, 8i + 8). Escribe con motor.*.</p></div>
+            </div>
+            <div class="doc-member">
+              <pre class="doc-signature"><code>buffer: InstancedInterleavedBuffer;</code></pre>
+              <div class="doc-prose"><p>El buffer intercalado (stride 8) del que leen los dos atributos vec4.</p></div>
+            </div>
+            <div class="doc-member">
+              <pre class="doc-signature"><code>update(): void;</code></pre>
+              <div class="doc-prose"><p>Avisa a three.js de que <code>motors</code> cambió (súbelo a la GPU en el próximo render).</p></div>
+            </div>
+        </section>
+        <section class="doc-entry" id="createMotorInstances">
+          <h2><code>createMotorInstances</code></h2>
+          <pre class="doc-signature"><code>function createMotorInstances(geometry: BufferGeometry, count: number): MotorInstances</code></pre>
+          <div class="doc-prose"><p>Prepara <code>geometry</code> para dibujar <code>count</code> instancias movidas cada una por su motor: añade los atributos por instancia <code>chs_motorR</code> (offset 0) y <code>chs_motorD</code> (offset 4) sobre un único InstancedInterleavedBuffer de stride 8. Todos los motores empiezan en la identidad.</p>
+<p>Úsalo con un <code>InstancedMesh(geometry, patchMaterialForMotors(material), count)</code> (deja su <code>instanceMatrix</code> en la identidad) o con una InstancedBufferGeometry (aquí se pone su <code>instanceCount</code>). three.js calcula la esfera envolvente sin los motores: pon <code>frustumCulled = false</code> o calcula tú la esfera.</p></div>
+
+        </section>
+        <section class="doc-entry" id="patchMaterialForMotors">
+          <h2><code>patchMaterialForMotors</code></h2>
+          <pre class="doc-signature"><code>function patchMaterialForMotors&lt;T extends Material&gt;(material: T): T</code></pre>
+          <div class="doc-prose"><p>Hace que el material mueva cada instancia con su motor (<code>chs_motorR</code>, <code>chs_motorD</code>, ver <a href="#createMotorInstances"><code>createMotorInstances</code></a>). Inyecta <code>motorGLSL</code> con <code>onBeforeCompile</code> (conservando el que ya hubiera) y aplica el motor después del skinning y los morph targets, justo donde three.js aplicaría <code>instanceMatrix</code>: la posición con <code>chs_applyPoint</code> y la normal y la tangente con <code>chs_applyDirection</code>. Sirve para los materiales de malla (MeshStandardMaterial, etc.) y para MeshDepthMaterial y MeshDistanceMaterial (úsalos como <code>customDepthMaterial</code> / <code>customDistanceMaterial</code> para que las sombras también se muevan). Devuelve el mismo material.</p></div>
+
+        </section>
+        <section class="doc-entry" id="patchVertexShader">
+          <h2><code>patchVertexShader</code></h2>
+          <pre class="doc-signature"><code>function patchVertexShader(shader: ShaderLike): void</code></pre>
+          <div class="doc-prose"><p>Modifica el vertex shader de three.js (exportada para los tests). Si el shader no tiene <code>#include &lt;skinning_vertex&gt;</code> (no es de malla), lo deja igual y avisa por consola.</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>Licencia MIT · Felipe Beltrán</p></footer>
+  </body>
+</html>

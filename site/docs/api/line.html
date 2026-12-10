@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>line · API reference · chasles</title>
+    <meta name="description" content="Lines through two points or two planes, with distances and angles." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Documentation">
+          <a href="../../docs/">Guide</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../es/docs/api/line.html" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="On this page">
+        <p class="doc-side-title">Modules</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html" aria-current="page">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">On this page</p>
+        <ul class="doc-side-entries">
+          <li><a href="#EPSILON"><code>EPSILON</code></a></li>
+          <li><a href="#create"><code>create</code></a></li>
+          <li><a href="#clone"><code>clone</code></a></li>
+          <li><a href="#copy"><code>copy</code></a></li>
+          <li><a href="#fromValues"><code>fromValues</code></a></li>
+          <li><a href="#set"><code>set</code></a></li>
+          <li><a href="#join"><code>join</code></a></li>
+          <li><a href="#meet"><code>meet</code></a></li>
+          <li><a href="#fromPointDirection"><code>fromPointDirection</code></a></li>
+          <li><a href="#axisX"><code>axisX</code></a></li>
+          <li><a href="#axisY"><code>axisY</code></a></li>
+          <li><a href="#axisZ"><code>axisZ</code></a></li>
+          <li><a href="#normalize"><code>normalize</code></a></li>
+          <li><a href="#getDirection"><code>getDirection</code></a></li>
+          <li><a href="#getMoment"><code>getMoment</code></a></li>
+          <li><a href="#scale"><code>scale</code></a></li>
+          <li><a href="#add"><code>add</code></a></li>
+          <li><a href="#distanceToPoint"><code>distanceToPoint</code></a></li>
+          <li><a href="#angle"><code>angle</code></a></li>
+          <li><a href="#equals"><code>equals</code></a></li>
+          <li><a href="#exactEquals"><code>exactEquals</code></a></li>
+          <li><a href="#str"><code>str</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>line</code></h1>
+        <div class="doc-prose"><p>Lines through two points or two planes, with distances and angles.</p></div>
+        <pre class="doc-code"><code>import { line } from 'chasles';</code></pre>
+        <section class="doc-entry" id="EPSILON">
+          <h2><code>EPSILON</code></h2>
+          <pre class="doc-signature"><code>const EPSILON = 0.000001</code></pre>
+          <div class="doc-prose"><p>Default tolerance of <a href="#equals"><code>equals</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="create">
+          <h2><code>create</code></h2>
+          <pre class="doc-signature"><code>function create(): Line</code></pre>
+          <div class="doc-prose"><p>Null bivector [0, 0, 0 | 0, 0, 0]: the neutral element of <a href="#add"><code>add</code></a>. It is not a line: fill it in.</p></div>
+
+        </section>
+        <section class="doc-entry" id="clone">
+          <h2><code>clone</code></h2>
+          <pre class="doc-signature"><code>function clone(a: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>New copy of <code>a</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="copy">
+          <h2><code>copy</code></h2>
+          <pre class="doc-signature"><code>function copy(out: Line, a: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Copies <code>a</code> into <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromValues">
+          <h2><code>fromValues</code></h2>
+          <pre class="doc-signature"><code>function fromValues(dx: number, dy: number, dz: number, mx: number, my: number, mz: number): Line</code></pre>
+          <div class="doc-prose"><p>New line [dx, dy, dz | mx, my, mz].</p></div>
+
+        </section>
+        <section class="doc-entry" id="set">
+          <h2><code>set</code></h2>
+          <pre class="doc-signature"><code>function set(out: Line, dx: number, dy: number, dz: number, mx: number, my: number, mz: number): Line</code></pre>
+          <div class="doc-prose"><p>Writes [dx, dy, dz | mx, my, mz] into <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="join">
+          <h2><code>join</code></h2>
+          <pre class="doc-signature"><code>function join(out: Line, a: ReadonlyPoint, b: ReadonlyPoint): Line</code></pre>
+          <div class="doc-prose"><p>Line through <code>a</code> and <code>b</code>, oriented from <code>a</code> towards <code>b</code>: d = w_a·b − w_b·a, m = a × b (with x, y, z not divided by w). It is the Cheat Sheet's <code>b ∨ a</code>: the sign of ∨ is a convention, and with ours <code>a ∨ b</code> would point from b towards a. If <code>b</code> is an ideal point, it gives the line leaving <code>a</code> in that direction. Not normalized: |d| = distance · |w_a·w_b|.</p></div>
+
+        </section>
+        <section class="doc-entry" id="meet">
+          <h2><code>meet</code></h2>
+          <pre class="doc-signature"><code>function meet(out: Line, a: ReadonlyPlane, b: ReadonlyPlane): Line</code></pre>
+          <div class="doc-prose"><p>Line where two planes cross: <code>a ∧ b</code> (Cheat Sheet, "meet planes in line"). With the planes [n, δ] it gives d = n_a × n_b and m = δ_a·n_b − δ_b·n_a. If the planes are parallel, d = 0: it is an ideal line (their common horizon).</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromPointDirection">
+          <h2><code>fromPointDirection</code></h2>
+          <pre class="doc-signature"><code>function fromPointDirection(out: Line, p: ReadonlyPoint, dir: Vec3Like): Line</code></pre>
+          <div class="doc-prose"><p>Line through <code>p</code> with direction <code>dir</code>: [dir | (p/w) × dir]. The same as <a href="#join"><code>join(p, direction(dir))</code></a> but with p normalized, so |d| = |dir|.</p></div>
+
+        </section>
+        <section class="doc-entry" id="axisX">
+          <h2><code>axisX</code></h2>
+          <pre class="doc-signature"><code>function axisX(out: Line): Line</code></pre>
+          <div class="doc-prose"><p>X axis through the origin, towards +X: [1, 0, 0 | 0, 0, 0] (= e23).</p></div>
+
+        </section>
+        <section class="doc-entry" id="axisY">
+          <h2><code>axisY</code></h2>
+          <pre class="doc-signature"><code>function axisY(out: Line): Line</code></pre>
+          <div class="doc-prose"><p>Y axis through the origin, towards +Y: [0, 1, 0 | 0, 0, 0] (= e31).</p></div>
+
+        </section>
+        <section class="doc-entry" id="axisZ">
+          <h2><code>axisZ</code></h2>
+          <pre class="doc-signature"><code>function axisZ(out: Line): Line</code></pre>
+          <div class="doc-prose"><p>Z axis through the origin, towards +Z: [0, 0, 1 | 0, 0, 0] (= e12).</p></div>
+
+        </section>
+        <section class="doc-entry" id="normalize">
+          <h2><code>normalize</code></h2>
+          <pre class="doc-signature"><code>function normalize(out: Line, l: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Divides by |d| so that the direction is a unit vector (the Cheat Sheet's "normalize line"). It is still the same line. An ideal line (d = 0) gives ±Infinity or NaN.</p></div>
+
+        </section>
+        <section class="doc-entry" id="getDirection">
+          <h2><code>getDirection</code></h2>
+          <pre class="doc-signature"><code>function getDirection&lt;T extends OutArray&gt;(out: T, l: ReadonlyLine): T</code></pre>
+          <div class="doc-prose"><p>Direction d = [e23, e31, e12].</p></div>
+
+        </section>
+        <section class="doc-entry" id="getMoment">
+          <h2><code>getMoment</code></h2>
+          <pre class="doc-signature"><code>function getMoment&lt;T extends OutArray&gt;(out: T, l: ReadonlyLine): T</code></pre>
+          <div class="doc-prose"><p>Moment m = [e01, e02, e03] (= q × d for any point q on the line).</p></div>
+
+        </section>
+        <section class="doc-entry" id="scale">
+          <h2><code>scale</code></h2>
+          <pre class="doc-signature"><code>function scale(out: Line, l: ReadonlyLine, s: number): Line</code></pre>
+          <div class="doc-prose"><p>Multiplies the six numbers by <code>s</code>. Useful for <a href="./motor.html#exp"><code>motor.exp</code></a>: exp(scale(L, −θ/2)).</p></div>
+
+        </section>
+        <section class="doc-entry" id="add">
+          <h2><code>add</code></h2>
+          <pre class="doc-signature"><code>function add(out: Line, a: ReadonlyLine, b: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Sum of bivectors. Careful: the sum of two lines is not a line in general (d·m ≠ 0) but a screw; it is meant for <a href="./motor.html#exp"><code>motor.exp</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="distanceToPoint">
+          <h2><code>distanceToPoint</code></h2>
+          <pre class="doc-signature"><code>function distanceToPoint(l: ReadonlyLine, p: ReadonlyPoint): number</code></pre>
+          <div class="doc-prose"><p>Distance from a point to the line: <code>‖P̂ ∨ L̂‖</code> (the norm of the plane that joins them, Cheat Sheet). Accepts a line and a point that are not normalized: |x × d − w·m| / (|w|·|d|). Always ≥ 0.</p></div>
+
+        </section>
+        <section class="doc-entry" id="angle">
+          <h2><code>angle</code></h2>
+          <pre class="doc-signature"><code>function angle(a: ReadonlyLine, b: ReadonlyLine): number</code></pre>
+          <div class="doc-prose"><p>Angle between the directions of two lines, from 0 to π (0 if they point the same way, π if opposite). It is the Cheat Sheet's: cos θ = −L̂₁·L̂₂, with the minus sign because a normalized line satisfies L̂² = −1. Computed with atan2 so as not to lose precision near 0 and π. It ignores where the lines are: two skew lines also have an angle.</p></div>
+
+        </section>
+        <section class="doc-entry" id="equals">
+          <h2><code>equals</code></h2>
+          <pre class="doc-signature"><code>function equals(a: ReadonlyLine, b: ReadonlyLine, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>Do they match component by component, with a relative tolerance (like glMatrix)?</p></div>
+
+        </section>
+        <section class="doc-entry" id="exactEquals">
+          <h2><code>exactEquals</code></h2>
+          <pre class="doc-signature"><code>function exactEquals(a: ReadonlyLine, b: ReadonlyLine): boolean</code></pre>
+          <div class="doc-prose"><p>Are the six numbers exactly equal?</p></div>
+
+        </section>
+        <section class="doc-entry" id="str">
+          <h2><code>str</code></h2>
+          <pre class="doc-signature"><code>function str(a: ReadonlyLine): string</code></pre>
+          <div class="doc-prose"><p>Readable text: "Line(dx, dy, dz | mx, my, mz)".</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+  </body>
+</html>

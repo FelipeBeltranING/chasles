@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>glsl · Referencia de la API · chasles</title>
+    <meta name="description" content="El motor en GLSL ES 3.00, para WebGL2." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="Inicio de chasles">chasles</a>
+        <nav class="doc-nav" aria-label="Documentación">
+          <a href="../../docs/">Guía</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../../docs/api/glsl.html" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="En esta página">
+        <p class="doc-side-title">Módulos</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html" aria-current="page">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">En esta página</p>
+        <ul class="doc-side-entries">
+          <li><a href="#motorGLSL"><code>motorGLSL</code></a></li>
+          <li><a href="#chs_qmul"><code>chs_qmul</code></a></li>
+          <li><a href="#chs_toQuat"><code>chs_toQuat</code></a></li>
+          <li><a href="#chs_applyDirection"><code>chs_applyDirection</code></a></li>
+          <li><a href="#chs_applyPoint"><code>chs_applyPoint</code></a></li>
+          <li><a href="#chs_mul"><code>chs_mul</code></a></li>
+          <li><a href="#chs_toMat4"><code>chs_toMat4</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>glsl</code></h1>
+        <div class="doc-prose"><p>El motor en GLSL ES 3.00, para WebGL2.</p></div>
+        <pre class="doc-code"><code>import { motorGLSL } from 'chasles/glsl';</code></pre>
+        <section class="doc-entry" id="motorGLSL">
+          <h2><code>motorGLSL</code></h2>
+          <pre class="doc-signature"><code>const motorGLSL: string</code></pre>
+          <div class="doc-prose"><p>Funciones GLSL del motor, con prefijo <code>chs_</code> para no chocar con las del usuario.</p></div>
+
+        </section>
+        <h2 class="doc-group">Funciones del shader</h2>
+        <div class="doc-prose"><p>Funciones dentro del código del shader. Pega el texto antes de tus funciones; todos los nombres empiezan por <code>chs_</code>.</p></div>
+        <section class="doc-entry" id="chs_qmul">
+          <h2><code>chs_qmul</code></h2>
+          <pre class="doc-signature"><code>vec4 chs_qmul(vec4 a, vec4 b)</code></pre>
+          <div class="doc-prose"><p>Producto de cuaterniones guardados como (x, y, z, w).</p></div>
+        </section>
+        <section class="doc-entry" id="chs_toQuat">
+          <h2><code>chs_toQuat</code></h2>
+          <pre class="doc-signature"><code>vec4 chs_toQuat(vec4 r)</code></pre>
+          <div class="doc-prose"><p>Cuaternión (x, y, z, w) del giro, como motor.getRotor + rotor.toQuat.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_applyDirection">
+          <h2><code>chs_applyDirection</code></h2>
+          <pre class="doc-signature"><code>vec3 chs_applyDirection(vec4 r, vec3 v)</code></pre>
+          <div class="doc-prose"><p>Gira la dirección v sin trasladarla (también sirve para normales): motor.sandwichDirection.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_applyPoint">
+          <h2><code>chs_applyPoint</code></h2>
+          <pre class="doc-signature"><code>vec3 chs_applyPoint(vec4 r, vec4 d, vec3 p)</code></pre>
+          <div class="doc-prose"><p>Mueve el punto p (gira y traslada): motor.sandwichVec3.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_mul">
+          <h2><code>chs_mul</code></h2>
+          <pre class="doc-signature"><code>void chs_mul(vec4 ar, vec4 ad, vec4 br, vec4 bd, out vec4 r, out vec4 d)</code></pre>
+          <div class="doc-prose"><p>Composición a·b (primero b, luego a): motor.mul.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_toMat4">
+          <h2><code>chs_toMat4</code></h2>
+          <pre class="doc-signature"><code>mat4 chs_toMat4(vec4 r, vec4 d)</code></pre>
+          <div class="doc-prose"><p>Matriz 4×4 (por columnas, como mat4 de GLSL): motor.toMat4.</p></div>
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>Licencia MIT · Felipe Beltrán</p></footer>
+  </body>
+</html>

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guide · chasles</title>
+    <meta
+      name="description"
+      content="How to use chasles: motors, composing and applying them, screws, interpolation, points, lines and planes, shaders and three.js."
+    />
+    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/docs/" />
+    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/docs/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true">
+        <div class="thread-bars">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Documentation">
+          <a href="./" aria-current="page">Guide</a>
+          <a href="./api/">API</a>
+          <a href="../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../es/docs/" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="On this page">
+        <p class="doc-side-title">Guide</p>
+        <ul>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#motor">What a motor is</a></li>
+          <li><a href="#compose">Compose and apply</a></li>
+          <li><a href="#interpolate">Interpolate</a></li>
+          <li><a href="#screws">Screws, exp and log</a></li>
+          <li><a href="#geometry">Points, lines and planes</a></li>
+          <li><a href="#drift">Keeping motors exact</a></li>
+          <li><a href="#interop">Matrices and quaternions</a></li>
+          <li><a href="#gpu">On the GPU</a></li>
+          <li><a href="#three">With three.js</a></li>
+          <li><a href="#conventions">Conventions</a></li>
+        </ul>
+        <p class="doc-side-title">Reference</p>
+        <ul>
+          <li><a href="./api/">API, every export</a></li>
+        </ul>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1>Guide</h1>
+        <p class="doc-lead">
+          What motors are, how to combine them, and how to take them to your shaders and to
+          three.js.
+        </p>
+
+        <section class="doc-section doc-prose" id="install" aria-labelledby="install-title">
+          <h2 id="install-title">Install</h2>
+          <pre class="doc-code"><code>npm install chasles
+npm install three @types/three <span class="c"># only if you use chasles/three</span></code></pre>
+          <p>
+            chasles is ESM only and has no dependencies. It works in browsers, Node 22 and later,
+            and every bundler. Everything is a <code>Float32Array</code>, and every function writes
+            into an output you pass first, like glMatrix, so nothing allocates in your hot loops.
+          </p>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th scope="col">Import</th>
+                <th scope="col">What it holds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>chasles</code></td>
+                <td>
+                  <code>motor</code>, <code>rotor</code>, <code>translator</code>,
+                  <code>point</code>, <code>line</code>, <code>plane</code> and the types
+                </td>
+              </tr>
+              <tr>
+                <td><code>chasles/glsl</code></td>
+                <td><code>motorGLSL</code>: the motor in GLSL ES 3.00, for WebGL2</td>
+              </tr>
+              <tr>
+                <td><code>chasles/wgsl</code></td>
+                <td><code>motorWGSL</code> and <code>motorWGSLf16</code>, for WebGPU</td>
+              </tr>
+              <tr>
+                <td><code>chasles/three</code></td>
+                <td>The three.js adapter: objects, matrices and instancing</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="doc-section doc-prose" id="motor" aria-labelledby="motor-title">
+          <h2 id="motor-title">What a motor is</h2>
+          <p>
+            Every rigid motion in 3D, however many rotations and translations it is made of, is one
+            screw motion: a turn about some line and a slide along that same line. That is
+            Chasles' theorem, and it is where the library gets its name.
+          </p>
+          <p>
+            A <em>motor</em> stores that motion in 8 numbers. The first four are the part that
+            rotates, the same information as a quaternion with the order and signs changed. The
+            last four are the part that translates. A 4×4 matrix needs 16 numbers for the same motion, and can
+            also hold scale and shear, which a motor never does.
+          </p>
+          <pre class="doc-code"><code>import { motor } from 'chasles';
+
+const M = motor.create(); <span class="c">// the identity: [1, 0, 0, 0 | 0, 0, 0, 0]</span>
+motor.fromAxisAngle(M, [0, 0, 1], Math.PI / 2); <span class="c">// 90° about Z</span>
+motor.fromTranslation(M, [1, 2, 3]); <span class="c">// or: move by (1, 2, 3)</span>
+motor.fromScrew(M, axis, angle, distance); <span class="c">// or: any screw, see below</span></code></pre>
+          <p>
+            Two smaller types cover the special cases. A <a href="./api/rotor.html">rotor</a> is
+            only a rotation about an axis through the origin, in 4 numbers. A
+            <a href="./api/translator.html">translator</a> is only a translation, in 3. Both cost
+            less than a motor, and both turn into one with <code>motor.fromRotor</code> and
+            <code>motor.fromTranslator</code>.
+          </p>
+        </section>
+
+        <section class="doc-section doc-prose" id="compose" aria-labelledby="compose-title">
+          <h2 id="compose-title">Compose and apply</h2>
+          <p>
+            <code>motor.mul(out, a, b)</code> is the motion “first <code>b</code>, then
+            <code>a</code>”, the same order as multiplying matrices. Applying a motor is called the
+            sandwich product, and there is one for each thing a motor can move.
+          </p>
+          <pre class="doc-code" data-run><code>import { motor, point } from 'chasles';
+
+const A = motor.fromTranslation(motor.create(), [1, 0, 0]);
+const B = motor.fromAxisAngle(motor.create(), [0, 0, 1], Math.PI / 2);
+
+const AB = motor.mul(motor.create(), A, B); <span class="c">// first B, then A</span>
+const BA = motor.mul(motor.create(), B, A); <span class="c">// first A, then B</span>
+motor.sandwichVec3([0, 0, 0], AB, [1, 0, 0]); <span class="c">// → [1, 1, 0]</span>
+motor.sandwichVec3([0, 0, 0], BA, [1, 0, 0]); <span class="c">// → [0, 2, 0]</span>
+
+<span class="c">// Points are [x, y, z, w]. With w = 0 they are directions, which only rotate.</span>
+motor.sandwichPoint(point.create(), AB, point.fromValues(1, 0, 0, 1)); <span class="c">// → [1, 1, 0, 1]</span>
+motor.sandwichPoint(point.create(), AB, point.fromValues(1, 0, 0, 0)); <span class="c">// → [0, 1, 0, 0]</span>
+motor.sandwichDirection([0, 0, 0], AB, [1, 0, 0]); <span class="c">// → [0, 1, 0]</span>
+
+<span class="c">// Undo: for a normalized motor the reverse is the inverse.</span>
+const back = motor.reverse(motor.create(), AB);
+motor.sandwichVec3([0, 0, 0], back, [1, 1, 0]); <span class="c">// → [1, 0, 0]</span></code></pre>
+          <p>
+            <code>motor.sandwichLine</code> and <code>motor.sandwichPlane</code> move lines and
+            planes the same way, so a ray or a clipping plane goes through the same motor as your
+            points. <code>motor.invert</code> undoes any motor, also one that is not normalized.
+          </p>
+        </section>
+
+        <section class="doc-section doc-prose" id="interpolate" aria-labelledby="interpolate-title">
+          <h2 id="interpolate-title">Interpolate</h2>
+          <p>
+            <code>motor.slerp(out, a, b, t)</code> moves from <code>a</code> to <code>b</code>
+            along the screw that joins them, at constant speed: the rotation and the translation
+            advance together, so the path is the one a real rigid body would take. Interpolating a
+            position and a quaternion separately gives a different path.
+          </p>
+          <pre class="doc-code" data-run><code>import { line, motor } from 'chasles';
+
+<span class="c">// Turn 90° about the Z axis and rise 2 along it.</span>
+const B = motor.fromScrew(motor.create(), line.axisZ(line.create()), Math.PI / 2, 2);
+const I = motor.create();
+const m = motor.create();
+
+motor.slerp(m, I, B, 0.5);
+motor.sandwichVec3([0, 0, 0], m, [1, 0, 0]); <span class="c">// → ≈ [0.7071, 0.7071, 1]</span>
+motor.slerp(m, I, B, 0.25);
+motor.sandwichVec3([0, 0, 0], m, [1, 0, 0]); <span class="c">// → ≈ [0.9239, 0.3827, 0.5]</span>
+
+<span class="c">// Halfway without sines or arctangents: the motor that, applied twice, gives B.</span>
+motor.sqrt(m, B);
+motor.sandwichVec3([0, 0, 0], m, [1, 0, 0]); <span class="c">// → ≈ [0.7071, 0.7071, 1]</span></code></pre>
+          <p>
+            <code>motor.nlerp</code> is cheaper: it has the same ends and follows nearly the same
+            path, but it does not move at constant speed, so <code>t = 0.25</code> is not exactly a
+            quarter of the way. Use it when many motors blend every frame and nobody times the
+            motion. Both take the short way round.
+          </p>
+        </section>
+
+        <section class="doc-section doc-prose" id="screws" aria-labelledby="screws-title">
+          <h2 id="screws-title">Screws, exp and log</h2>
+          <p>
+            A screw is an axis, an angle and a distance. The axis is a line, given by a point and a
+            direction.
+          </p>
+          <pre class="doc-code" data-run><code>import { line, motor, point } from 'chasles';
+
+<span class="c">// Axis through (1, 0, 0) along +Z: turn 90° and advance 3.</span>
+const axis = line.fromPointDirection(line.create(), point.fromValues(1, 0, 0, 1), [0, 0, 1]);
+const S = motor.fromScrew(motor.create(), axis, Math.PI / 2, 3);
+motor.sandwichVec3([0, 0, 0], S, [0, 0, 0]); <span class="c">// → [1, -1, 3]</span>
+
+<span class="c">// And back: the axis, angle and distance of any motor.</span>
+const params = [0, 0];
+motor.getScrew(line.create(), params, S);
+params; <span class="c">// → [π/2, 3]</span></code></pre>
+          <p>
+            Underneath are the exponential and the logarithm. <code>motor.exp</code> turns a
+            bivector, a line scaled by how far to go, into a motor; <code>motor.log</code> gives
+            the bivector back. <code>exp(−θ/2 · L)</code> turns by θ about the line L, and
+            <code>slerp(a, b, t)</code> is <code>a · exp(t · log(ã · b))</code>.
+          </p>
+          <pre class="doc-code" data-run><code>import { line, motor } from 'chasles';
+
+const L = line.scale(line.create(), line.axisZ(line.create()), -Math.PI / 4);
+const R = motor.exp(motor.create(), L); <span class="c">// 90° about Z</span>
+motor.sandwichVec3([0, 0, 0], R, [1, 0, 0]); <span class="c">// → [0, 1, 0]</span>
+motor.log(line.create(), R); <span class="c">// → [0, 0, -π/4, 0, 0, 0]</span></code></pre>
+        </section>
+
+        <section class="doc-section doc-prose" id="geometry" aria-labelledby="geometry-title">
+          <h2 id="geometry-title">Points, lines and planes</h2>
+          <p>
+            A point is <code>[x, y, z, w]</code>, a plane is <code>[a, b, c, d]</code> for
+            <code>ax + by + cz + d = 0</code>, and a line is six numbers: its direction and its
+            moment (Plücker coordinates). Joining and intersecting work for every combination,
+            with no special cases: two parallel planes meet in a line at infinity instead of
+            failing.
+          </p>
+          <pre class="doc-code" data-run><code>import { line, plane, point } from 'chasles';
+
+const at = (x, y, z) =&gt; point.fromVec3(point.create(), [x, y, z]);
+
+const ground = plane.join(plane.create(), at(0, 0, 0), at(1, 0, 0), at(0, 1, 0)); <span class="c">// → [0, 0, 1, 0]</span>
+const ray = line.join(line.create(), at(3, 4, 5), at(3, 4, -5));
+const hit = point.meetLinePlane(point.create(), ray, ground);
+point.toVec3([0, 0, 0], hit); <span class="c">// → [3, 4, 0]</span>
+
+plane.signedDistance(ground, at(0, 0, 2)); <span class="c">// → 2</span>
+line.distanceToPoint(ray, at(0, 0, 0)); <span class="c">// → 5</span>
+point.projectOntoPlane(point.create(), at(1, 2, 3), ground); <span class="c">// → [1, 2, 0, 1]</span>
+
+<span class="c">// Three planes meet in a point, two in a line.</span>
+const x1 = plane.fromValues(1, 0, 0, -1); <span class="c">// x = 1</span>
+const y2 = plane.fromValues(0, 1, 0, -2); <span class="c">// y = 2</span>
+const z3 = plane.fromValues(0, 0, 1, -3); <span class="c">// z = 3</span>
+point.toVec3([0, 0, 0], point.meet(point.create(), x1, y2, z3)); <span class="c">// → [1, 2, 3]</span>
+line.meet(line.create(), x1, y2); <span class="c">// → [0, 0, 1, 2, -1, 0]</span></code></pre>
+          <p>
+            Results are not normalized, so they cost nothing extra: a point may come back with
+            <code>w ≠ 1</code>, and it is still the same point. Divide with
+            <code>point.normalize</code> or read the position with <code>point.toVec3</code> when
+            you need it. The distance functions accept points, lines and planes that are not
+            normalized.
+          </p>
+        </section>
+
+        <section class="doc-section doc-prose" id="drift" aria-labelledby="drift-title">
+          <h2 id="drift-title">Keeping motors exact</h2>
+          <p>
+            Float32 rounding builds up when you multiply many motors in a row, as in a simulation
+            that adds a small step every frame. A matrix that drifts starts to scale and shear the
+            object. A motor that drifts still moves points rigidly, because the sandwich divides
+            by its size, but the numbers slowly leave the set of normalized motors.
+            <code>motor.normalize</code> brings them back without changing the motion.
+          </p>
+          <pre class="doc-code" data-run><code>import { motor } from 'chasles';
+
+const step = motor.fromAxisAngle(motor.create(), [0, 1, 0], 0.001);
+const M = motor.create();
+for (let i = 0; i &lt; 1_000_000; i++) motor.mul(M, step, M);
+
+motor.isNormalized(M); <span class="c">// → false</span>
+motor.normalize(M, M);
+motor.isNormalized(M); <span class="c">// → true</span></code></pre>
+          <p>
+            Normalizing now and then, every few hundred steps say, keeps them exact. <code>slerp</code>, <code>log</code>,
+            <code>getScrew</code>, <code>sandwichLine</code> and <code>sandwichPlane</code> expect
+            normalized motors; the point and direction sandwiches do not.
+          </p>
+        </section>
+
+        <section class="doc-section doc-prose" id="interop" aria-labelledby="interop-title">
+          <h2 id="interop-title">Matrices and quaternions</h2>
+          <p>
+            Quaternions are <code>[x, y, z, w]</code> and matrices are column-major, the same as
+            three.js, glMatrix and WebGL, so a motor converts both ways with no transposing.
+          </p>
+          <pre class="doc-code" data-run><code>import { motor } from 'chasles';
+
+<span class="c">// 90° about Y, then move by (2, 0, 0).</span>
+const q = [0, Math.SQRT1_2, 0, Math.SQRT1_2];
+const M = motor.fromRotationTranslation(motor.create(), q, [2, 0, 0]);
+motor.sandwichVec3([0, 0, 0], M, [1, 0, 0]); <span class="c">// → [2, 0, -1]</span>
+
+const matrix = motor.toMat4(new Float32Array(16), M);
+motor.equals(motor.fromMat4(motor.create(), matrix), M); <span class="c">// → true</span>
+
+const rotation = [0, 0, 0, 1];
+const translation = [0, 0, 0];
+motor.toRotationTranslation(rotation, translation, M);
+translation; <span class="c">// → [2, 0, 0]</span></code></pre>
+          <p>
+            <code>motor.fromMat4</code> expects a rigid matrix, without scale.
+            <code>motor.toMat3x4</code> writes the compact 12-number form for instancing.
+          </p>
+        </section>
+
+        <section class="doc-section doc-prose" id="gpu" aria-labelledby="gpu-title">
+          <h2 id="gpu-title">On the GPU</h2>
+          <p>
+            <code>chasles/glsl</code> and <code>chasles/wgsl</code> export the same operations as
+            shader code, ready to paste before your own functions. A motor is two
+            <code>vec4</code>: <code>r</code> holds its first four numbers and <code>d</code> the
+            last four, in the same order as the <code>Float32Array</code>, so you upload it as it
+            is. Every name starts with <code>chs_</code>.
+          </p>
+          <pre class="doc-code"><code><span class="c">// GLSL (WebGL2). Paste motorGLSL before main().</span>
+uniform vec4 uMotorR; <span class="c">// the motor's first 4 numbers</span>
+uniform vec4 uMotorD; <span class="c">// the last 4</span>
+void main() {
+  vec3 p = chs_applyPoint(uMotorR, uMotorD, position);
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}</code></pre>
+          <pre class="doc-code"><code><span class="c">// WGSL (WebGPU). motorWGSL defines struct Motor { r: vec4f, d: vec4f }.</span>
+@group(0) @binding(0) var&lt;storage, read&gt; motors: array&lt;Motor&gt;;
+<span class="c">// …</span>
+let p = chs_apply_point(motors[i], position);</code></pre>
+          <p>
+            <code>motorWGSLf16</code> is the same code in half precision, for when memory is the
+            bottleneck. It needs the <code>shader-f16</code> feature and <code>enable f16;</code>
+            at the top of the shader. Every shader function is listed in the reference for
+            <a href="./api/glsl.html#chs_applyPoint">GLSL</a> and
+            <a href="./api/wgsl.html#chs_apply_point">WGSL</a>, and each one does exactly the same
+            arithmetic as its TypeScript counterpart.
+          </p>
+        </section>
+
+        <section class="doc-section doc-prose" id="three" aria-labelledby="three-title">
+          <h2 id="three-title">With three.js</h2>
+          <p>
+            <code>chasles/three</code> moves single objects and draws thousands of instances with
+            8 numbers each instead of 16.
+          </p>
+          <pre class="doc-code"><code>import * as THREE from 'three';
+import { motor } from 'chasles';
+import { applyMotorToObject3D, createMotorInstances, patchMaterialForMotors } from 'chasles/three';
+
+<span class="c">// One object: sets its position and quaternion. The scale is untouched.</span>
+applyMotorToObject3D(object, M);
+
+<span class="c">// Many instances, each moved by its own motor.</span>
+const count = 10000;
+const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+const instances = createMotorInstances(geometry, count);
+const material = patchMaterialForMotors(new THREE.MeshStandardMaterial());
+const swarm = new THREE.InstancedMesh(geometry, material, count);
+swarm.frustumCulled = false; <span class="c">// three.js cannot see where the motors put them</span>
+
+const m = motor.create();
+for (let i = 0; i &lt; count; i++) {
+  motor.fromAxisAngle(m, [0, 1, 0], i * 0.01);
+  instances.motors.set(m, i * 8);
+}
+instances.update(); <span class="c">// after every change</span></code></pre>
+          <div class="doc-note">
+            <p>
+              For shadows, patch the depth materials too and give them to the mesh:
+              <code>swarm.customDepthMaterial = patchMaterialForMotors(new
+              THREE.MeshDepthMaterial())</code>, and <code>customDistanceMaterial</code> with a
+              <code>MeshDistanceMaterial</code> for point lights.
+            </p>
+          </div>
+        </section>
+
+        <section class="doc-section doc-prose" id="conventions" aria-labelledby="conventions-title">
+          <h2 id="conventions-title">Conventions</h2>
+          <ul>
+            <li>Right-handed, with positive angles by the right-hand rule, like three.js and glMatrix.</li>
+            <li>
+              The output comes first, is written and returned:
+              <code>motor.mul(out, a, b)</code>. It may be the same array as an input.
+            </li>
+            <li><code>mul(out, a, b)</code> applies <code>b</code> first and then <code>a</code>.</li>
+            <li>Matrices are column-major. Quaternions are <code>[x, y, z, w]</code>.</li>
+            <li>
+              A motor is <code>[s, e23, e31, e12 | e01, e02, e03, e0123]</code>, in the
+              basis of Klein and bivector.net, so a point is literally <code>[x, y, z, w]</code>
+              and a plane <code>[a, b, c, d]</code>.
+            </li>
+            <li><code>M</code> and <code>−M</code> are the same motion.</li>
+          </ul>
+          <div class="doc-next">
+            <a class="button" href="./api/">API reference</a>
+            <a class="button" href="../demo/">See the demo</a>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+  </body>
+</html>

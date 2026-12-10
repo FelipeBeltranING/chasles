@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>point · API reference · chasles</title>
+    <meta name="description" content="Points and directions: build, intersect, project, measure." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Documentation">
+          <a href="../../docs/">Guide</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../es/docs/api/point.html" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="On this page">
+        <p class="doc-side-title">Modules</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html" aria-current="page">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">On this page</p>
+        <ul class="doc-side-entries">
+          <li><a href="#EPSILON"><code>EPSILON</code></a></li>
+          <li><a href="#create"><code>create</code></a></li>
+          <li><a href="#clone"><code>clone</code></a></li>
+          <li><a href="#copy"><code>copy</code></a></li>
+          <li><a href="#fromValues"><code>fromValues</code></a></li>
+          <li><a href="#set"><code>set</code></a></li>
+          <li><a href="#fromVec3"><code>fromVec3</code></a></li>
+          <li><a href="#direction"><code>direction</code></a></li>
+          <li><a href="#toVec3"><code>toVec3</code></a></li>
+          <li><a href="#normalize"><code>normalize</code></a></li>
+          <li><a href="#isIdeal"><code>isIdeal</code></a></li>
+          <li><a href="#equals"><code>equals</code></a></li>
+          <li><a href="#exactEquals"><code>exactEquals</code></a></li>
+          <li><a href="#str"><code>str</code></a></li>
+          <li><a href="#meet"><code>meet</code></a></li>
+          <li><a href="#meetLinePlane"><code>meetLinePlane</code></a></li>
+          <li><a href="#projectOntoPlane"><code>projectOntoPlane</code></a></li>
+          <li><a href="#projectOntoLine"><code>projectOntoLine</code></a></li>
+          <li><a href="#distance"><code>distance</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>point</code></h1>
+        <div class="doc-prose"><p>Points and directions: build, intersect, project, measure.</p></div>
+        <pre class="doc-code"><code>import { point } from 'chasles';</code></pre>
+        <section class="doc-entry" id="EPSILON">
+          <h2><code>EPSILON</code></h2>
+          <pre class="doc-signature"><code>const EPSILON = 0.000001</code></pre>
+          <div class="doc-prose"><p>Default tolerance of <a href="#equals"><code>equals</code></a> and <a href="#isIdeal"><code>isIdeal</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="create">
+          <h2><code>create</code></h2>
+          <pre class="doc-signature"><code>function create(): Point</code></pre>
+          <div class="doc-prose"><p>Point at the origin: [0, 0, 0, 1].</p></div>
+
+        </section>
+        <section class="doc-entry" id="clone">
+          <h2><code>clone</code></h2>
+          <pre class="doc-signature"><code>function clone(a: ReadonlyPoint): Point</code></pre>
+          <div class="doc-prose"><p>New copy of <code>a</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="copy">
+          <h2><code>copy</code></h2>
+          <pre class="doc-signature"><code>function copy(out: Point, a: ReadonlyPoint): Point</code></pre>
+          <div class="doc-prose"><p>Copies <code>a</code> into <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromValues">
+          <h2><code>fromValues</code></h2>
+          <pre class="doc-signature"><code>function fromValues(x: number, y: number, z: number, w: number): Point</code></pre>
+          <div class="doc-prose"><p>New point [x, y, z, w]. With w = 1 it is an ordinary point; with w = 0, a direction.</p></div>
+
+        </section>
+        <section class="doc-entry" id="set">
+          <h2><code>set</code></h2>
+          <pre class="doc-signature"><code>function set(out: Point, x: number, y: number, z: number, w: number): Point</code></pre>
+          <div class="doc-prose"><p>Writes [x, y, z, w] into <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromVec3">
+          <h2><code>fromVec3</code></h2>
+          <pre class="doc-signature"><code>function fromVec3(out: Point, v: Vec3Like): Point</code></pre>
+          <div class="doc-prose"><p>Ordinary point at the position <code>v</code>: [vx, vy, vz, 1].</p></div>
+
+        </section>
+        <section class="doc-entry" id="direction">
+          <h2><code>direction</code></h2>
+          <pre class="doc-signature"><code>function direction(out: Point, x: number, y: number, z: number): Point</code></pre>
+          <div class="doc-prose"><p>Ideal point: the direction (x, y, z), "the point at infinity" that way. Gives [x, y, z, 0].</p></div>
+
+        </section>
+        <section class="doc-entry" id="toVec3">
+          <h2><code>toVec3</code></h2>
+          <pre class="doc-signature"><code>function toVec3&lt;T extends OutArray&gt;(out: T, p: ReadonlyPoint): T</code></pre>
+          <div class="doc-prose"><p>Euclidean position [x/w, y/w, z/w]. An ideal point (w = 0) gives ±Infinity or NaN without throwing: check <a href="#isIdeal"><code>isIdeal</code></a> first if it matters.</p></div>
+
+        </section>
+        <section class="doc-entry" id="normalize">
+          <h2><code>normalize</code></h2>
+          <pre class="doc-signature"><code>function normalize(out: Point, p: ReadonlyPoint): Point</code></pre>
+          <div class="doc-prose"><p>Divides by w so that w = 1, like Klein's <code>point::normalize</code>. It is still the same point. An ideal point (w = 0) gives ±Infinity or NaN.</p></div>
+
+        </section>
+        <section class="doc-entry" id="isIdeal">
+          <h2><code>isIdeal</code></h2>
+          <pre class="doc-signature"><code>function isIdeal(p: ReadonlyPoint, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>Is it an ideal point (a direction)? True if |w| is negligible next to x, y, z: `|w| &lt;= epsilon · max(|x|, |y|, |z|)`. The comparison is relative because [kx, ky, kz, kw] is the same point for any k ≠ 0.</p></div>
+
+        </section>
+        <section class="doc-entry" id="equals">
+          <h2><code>equals</code></h2>
+          <pre class="doc-signature"><code>function equals(a: ReadonlyPoint, b: ReadonlyPoint, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>Do they match component by component, with a relative tolerance (like glMatrix)? It compares numbers, not points: [2, 4, 6, 2] and [1, 2, 3, 1] are the same point but are not <a href="#equals"><code>equals</code></a>; normalize first to compare them as points.</p></div>
+
+        </section>
+        <section class="doc-entry" id="exactEquals">
+          <h2><code>exactEquals</code></h2>
+          <pre class="doc-signature"><code>function exactEquals(a: ReadonlyPoint, b: ReadonlyPoint): boolean</code></pre>
+          <div class="doc-prose"><p>Are the four numbers exactly equal?</p></div>
+
+        </section>
+        <section class="doc-entry" id="str">
+          <h2><code>str</code></h2>
+          <pre class="doc-signature"><code>function str(a: ReadonlyPoint): string</code></pre>
+          <div class="doc-prose"><p>Readable text: "Point(x, y, z, w)".</p></div>
+
+        </section>
+        <section class="doc-entry" id="meet">
+          <h2><code>meet</code></h2>
+          <pre class="doc-signature"><code>function meet(out: Point, a: ReadonlyPlane, b: ReadonlyPlane, c: ReadonlyPlane): Point</code></pre>
+          <div class="doc-prose"><p>Intersection of three planes: <code>a ∧ b ∧ c</code> (Cheat Sheet, "meet planes in point"). With normals n and distances d it gives [−(d_a·n_b×n_c + d_b·n_c×n_a + d_c·n_a×n_b), n_a·(n_b×n_c)]: the usual Cramer's rule. Not normalized: w may be negative, and it is 0 if the three planes are parallel to one line (the intersection is an ideal point, or does not exist if everything is 0).</p></div>
+
+        </section>
+        <section class="doc-entry" id="meetLinePlane">
+          <h2><code>meetLinePlane</code></h2>
+          <pre class="doc-signature"><code>function meetLinePlane(out: Point, l: ReadonlyLine, p: ReadonlyPlane): Point</code></pre>
+          <div class="doc-prose"><p>Intersection of a line and a plane: <code>l ∧ p</code> (Cheat Sheet, "meet line and plane in point"). With the line [d | m] and the plane [n, δ] it gives [n × m − δ·d, n·d]. Not normalized; w = 0 if the line is parallel to the plane (the intersection is the ideal point of its direction, or all 0 if the line lies in the plane).</p></div>
+
+        </section>
+        <section class="doc-entry" id="projectOntoPlane">
+          <h2><code>projectOntoPlane</code></h2>
+          <pre class="doc-signature"><code>function projectOntoPlane(out: Point, pt: ReadonlyPoint, plane: ReadonlyPlane): Point</code></pre>
+          <div class="doc-prose"><p>Orthogonal projection of a point onto a plane: <code>p⁻¹ (p ⌋ P)</code> (Guided Tour §5.4; the Cheat Sheet writes <code>(p · P) p</code> for a normalized plane). The plane need not be normalized, and the result keeps the input's weight w: x' = x − (n·x + δ·w)/|n|² · n. An ideal point projects to a direction parallel to the plane.</p></div>
+
+        </section>
+        <section class="doc-entry" id="projectOntoLine">
+          <h2><code>projectOntoLine</code></h2>
+          <pre class="doc-signature"><code>function projectOntoLine(out: Point, pt: ReadonlyPoint, l: ReadonlyLine): Point</code></pre>
+          <div class="doc-prose"><p>Orthogonal projection of a point onto a line: <code>L⁻¹ (L ⌋ P)</code> (the same pattern as <a href="#projectOntoPlane"><code>projectOntoPlane</code></a>; the Cheat Sheet writes <code>(L · P) L</code> for a normalized line). The line need not be normalized, and the result keeps the weight w: with the line [d | m], x' = (w·(d × m) + (x·d)·d) / |d|². An ideal point projects to the direction of the line.</p></div>
+
+        </section>
+        <section class="doc-entry" id="distance">
+          <h2><code>distance</code></h2>
+          <pre class="doc-signature"><code>function distance(a: ReadonlyPoint, b: ReadonlyPoint): number</code></pre>
+          <div class="doc-prose"><p>Euclidean distance between two points: <code>‖P̂₁ ∨ P̂₂‖</code> (Cheat Sheet, with normalized points). Accepts points that are not normalized: |w_b·x_a − w_a·x_b| / |w_a·w_b|. With an ideal point it gives Infinity (or NaN if both are ideal).</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+  </body>
+</html>

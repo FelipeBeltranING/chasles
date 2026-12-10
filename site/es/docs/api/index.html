@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Referencia de la API · chasles</title>
+    <meta name="description" content="Todas las funciones, tipos y funciones de shader de chasles, generadas a partir del código." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="Inicio de chasles">chasles</a>
+        <nav class="doc-nav" aria-label="Documentación">
+          <a href="../../docs/">Guía</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../../docs/api/" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="En esta página">
+        <p class="doc-side-title">Módulos</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1>Referencia de la API</h1>
+        <p class="doc-lead">Todas las funciones, tipos y funciones de shader de chasles, módulo a módulo.</p>
+        <div class="doc-prose"><p>Generada a partir del código y sus comentarios. Las funciones reciben primero la salida, escriben en ella y la devuelven, como glMatrix: <code>motor.mul(out, a, b)</code>.</p></div>
+        <ul class="doc-modules">
+          <li><a href="./motor.html"><code>motor</code></a><span>Movimientos rígidos en 8 floats: componer, invertir, interpolar, tornillos, aplicarlos a todo.</span><span class="doc-import"><code>chasles</code></span></li>
+          <li><a href="./rotor.html"><code>rotor</code></a><span>Giros alrededor de ejes por el origen, en 4 floats.</span><span class="doc-import"><code>chasles</code></span></li>
+          <li><a href="./translator.html"><code>translator</code></a><span>Traslaciones, en 3 floats.</span><span class="doc-import"><code>chasles</code></span></li>
+          <li><a href="./point.html"><code>point</code></a><span>Puntos y direcciones: construir, cortar, proyectar y medir.</span><span class="doc-import"><code>chasles</code></span></li>
+          <li><a href="./line.html"><code>line</code></a><span>Rectas por dos puntos o dos planos, con distancias y ángulos.</span><span class="doc-import"><code>chasles</code></span></li>
+          <li><a href="./plane.html"><code>plane</code></a><span>Planos por puntos y rectas, con distancias con signo.</span><span class="doc-import"><code>chasles</code></span></li>
+          <li><a href="./types.html"><code>types</code></a><span>Los arrays tipados que leen y escriben todos los módulos.</span><span class="doc-import"><code>chasles</code></span></li>
+          <li><a href="./glsl.html"><code>glsl</code></a><span>El motor en GLSL ES 3.00, para WebGL2.</span><span class="doc-import"><code>chasles/glsl</code></span></li>
+          <li><a href="./wgsl.html"><code>wgsl</code></a><span>El motor en WGSL, para WebGPU, en f32 y f16.</span><span class="doc-import"><code>chasles/wgsl</code></span></li>
+          <li><a href="./three.html"><code>three</code></a><span>El adaptador de three.js: objetos, matrices e instancing con 8 floats.</span><span class="doc-import"><code>chasles/three</code></span></li>
+        </ul>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>Licencia MIT · Felipe Beltrán</p></footer>
+  </body>
+</html>
