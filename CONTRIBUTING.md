@@ -33,7 +33,7 @@ Other scripts:
 | `npm run format`                  | Formats and fixes lint issues with Biome                                  |
 | `npm run bench`                   | CPU and precision benchmarks ([`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)) |
 
-The GPU tests (`tests/gpu/`), the GPU benchmark (`bench/gpu.html`) and the demo (`demo/`) run in a
+The GPU tests (`tests/gpu/`), the GPU benchmark (`bench/gpu.html`) and the website (`site/`) run in a
 browser. Serve the repository root with any static server, for example
 `python -m http.server 5180`, and open them from there.
 
@@ -46,7 +46,7 @@ browser. Serve the repository root with any static server, for example
 | `tests/gpu/` | Shader tests that run on a real GPU, in the browser                                                                |
 | `bench/`     | CPU, drift and GPU benchmarks                                                                                      |
 | `docs/`      | The API specification and the benchmark report                                                                     |
-| `demo/`      | The three.js demo page, loading chasles from npm                                                                   |
+| `site/`      | The website published on GitHub Pages, with the three.js demo in `site/demo/`; both load chasles from npm          |
 
 ## How the code is written
 

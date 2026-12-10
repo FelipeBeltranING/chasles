@@ -35,7 +35,7 @@ Otros scripts:
 | `npm run format`                  | Da formato y corrige el lint con Biome                                        |
 | `npm run bench`                   | Mediciones de CPU y de precisión ([`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)) |
 
-Los tests de GPU (`tests/gpu/`), la medición de GPU (`bench/gpu.html`) y la demo (`demo/`) se
+Los tests de GPU (`tests/gpu/`), la medición de GPU (`bench/gpu.html`) y el sitio web (`site/`) se
 ejecutan en el navegador. Sirve la raíz del repositorio con cualquier servidor estático, por
 ejemplo `python -m http.server 5180`, y ábrelos desde ahí.
 
@@ -48,7 +48,7 @@ ejemplo `python -m http.server 5180`, y ábrelos desde ahí.
 | `tests/gpu/` | Tests de los shaders en una GPU real, en el navegador                                                                |
 | `bench/`     | Mediciones de CPU, de deriva y de GPU                                                                                |
 | `docs/`      | La especificación de la API y el informe de mediciones                                                               |
-| `demo/`      | La demo con three.js, que carga chasles desde npm                                                                    |
+| `site/`      | El sitio web que se publica en GitHub Pages, con la demo de three.js en `site/demo/`; ambos cargan chasles desde npm |
 
 ## Cómo está escrito el código
 

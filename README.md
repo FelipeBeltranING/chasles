@@ -28,18 +28,20 @@ matrix needs 16.
 
 > **Status:** 0.1, the first release. The API may still change before 1.0.
 
-## Demo
+## Website and demo
 
-**[Try it in your browser](https://felipebeltraning.github.io/chasles/)** (the page is in
+The website is at **[felipebeltraning.github.io/chasles](https://felipebeltraning.github.io/chasles/)**.
+
+**[Try the demo in your browser](https://felipebeltraning.github.io/chasles/demo/)** (the page is in
 Spanish). It shows Chasles' theorem: a motor interpolates along the screw, compared with
 interpolating rotation and position separately. It also shows 20 000 instances moved by motors
 with three.js.
 
-The code is in [`demo/`](demo/). It loads `chasles` from npm, so any static server can run it
-locally:
+The code is in [`site/`](site/), with the demo in [`site/demo/`](site/demo/). Both load `chasles`
+from npm, so any static server can run them locally:
 
 ```sh
-python -m http.server 5180    # then open http://localhost:5180/demo/
+python -m http.server 5180    # then open http://localhost:5180/site/
 ```
 
 ## Install
