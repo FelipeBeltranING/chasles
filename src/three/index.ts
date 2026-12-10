@@ -23,8 +23,8 @@ const tmpQ = [0, 0, 0, 1];
 const tmpV = [0, 0, 0];
 
 /**
- * Pone en `obj.position` y `obj.quaternion` el movimiento del motor (normalizado). No toca la
- * escala. Después, three.js recalcula `obj.matrix` como siempre.
+ * Sets `obj.position` and `obj.quaternion` to the motion of the (normalized) motor. Leaves the
+ * scale alone. three.js then rebuilds `obj.matrix` as usual.
  */
 export function applyMotorToObject3D<T extends Object3D>(obj: T, m: ReadonlyMotor): T {
   motor.toRotationTranslation(tmpQ, tmpV, m);
@@ -34,8 +34,8 @@ export function applyMotorToObject3D<T extends Object3D>(obj: T, m: ReadonlyMoto
 }
 
 /**
- * Motor de la transformación local del objeto (`position` y `quaternion`, relativa a su padre).
- * Ignora la escala. Supone un `quaternion` unitario, como lo mantiene three.js.
+ * Motor of the object's local transform (`position` and `quaternion`, relative to its parent).
+ * Ignores the scale. Assumes a unit `quaternion`, as three.js keeps it.
  */
 export function motorFromObject3D(out: Motor, obj: Object3D): Motor {
   const q = obj.quaternion;
@@ -50,7 +50,7 @@ export function motorFromObject3D(out: Motor, obj: Object3D): Motor {
   return motor.fromRotationTranslation(out, tmpQ, tmpV);
 }
 
-/** Escribe en `target` la matriz del motor (`motor.toMat4`). */
+/** Writes the motor's matrix (`motor.toMat4`) into `target`. */
 export function motorToMatrix4(target: Matrix4, m: ReadonlyMotor): Matrix4 {
   motor.toMat4(target.elements, m);
   return target;
@@ -59,9 +59,9 @@ export function motorToMatrix4(target: Matrix4, m: ReadonlyMotor): Matrix4 {
 const tmpM = new Array<number>(16).fill(0);
 
 /**
- * Motor a partir de una Matrix4 de giro, traslación y escala (sin cizalla). Ignora la escala:
- * divide cada columna de la parte 3×3 entre su longitud antes de `motor.fromMat4`, como hace
- * `Matrix4.decompose`. Una escala negativa (reflexión) no es un movimiento rígido: no se admite.
+ * Motor from a Matrix4 of rotation, translation and scale (no shear). Ignores the scale: divides
+ * each column of the 3×3 part by its length before `motor.fromMat4`, like `Matrix4.decompose`. A
+ * negative scale (a reflection) is not a rigid motion: it is not supported.
  */
 export function motorFromMatrix4(out: Motor, m: Matrix4): Motor {
   const e = m.elements;
@@ -82,28 +82,28 @@ export function motorFromMatrix4(out: Motor, m: Matrix4): Motor {
   return motor.fromMat4(out, tmpM);
 }
 
-/** Nombres de los atributos por instancia que usa `patchMaterialForMotors`. */
+/** Names of the per-instance attributes that `patchMaterialForMotors` uses. */
 export const MOTOR_ATTRIBUTES = { r: 'chs_motorR', d: 'chs_motorD' } as const;
 
-/** Lo que devuelve `createMotorInstances`. */
+/** What `createMotorInstances` returns. */
 export interface MotorInstances {
-  /** count × 8 números: el motor de la instancia i está en [8i, 8i + 8). Escribe con motor.*. */
+  /** count × 8 numbers: the motor of instance i is at [8i, 8i + 8). Write with motor.*. */
   motors: Float32Array;
-  /** El buffer intercalado (stride 8) del que leen los dos atributos vec4. */
+  /** The interleaved buffer (stride 8) that both vec4 attributes read from. */
   buffer: InstancedInterleavedBuffer;
-  /** Avisa a three.js de que `motors` cambió (súbelo a la GPU en el próximo render). */
+  /** Tells three.js that `motors` changed (upload it to the GPU on the next render). */
   update(): void;
 }
 
 /**
- * Prepara `geometry` para dibujar `count` instancias movidas cada una por su motor: añade los
- * atributos por instancia `chs_motorR` (offset 0) y `chs_motorD` (offset 4) sobre un único
- * InstancedInterleavedBuffer de stride 8. Todos los motores empiezan en la identidad.
+ * Prepares `geometry` to draw `count` instances, each moved by its own motor: adds the per-instance
+ * attributes `chs_motorR` (offset 0) and `chs_motorD` (offset 4) on a single
+ * InstancedInterleavedBuffer of stride 8. All motors start at the identity.
  *
- * Úsalo con un `InstancedMesh(geometry, patchMaterialForMotors(material), count)` (deja su
- * `instanceMatrix` en la identidad) o con una InstancedBufferGeometry (aquí se pone su
- * `instanceCount`). three.js calcula la esfera envolvente sin los motores: pon
- * `frustumCulled = false` o calcula tú la esfera.
+ * Use it with an `InstancedMesh(geometry, patchMaterialForMotors(material), count)` (leave its
+ * `instanceMatrix` at the identity) or with an InstancedBufferGeometry (its `instanceCount` is set
+ * here). three.js computes the bounding sphere without the motors: set `frustumCulled = false` or
+ * compute the sphere yourself.
  */
 export function createMotorInstances(geometry: BufferGeometry, count: number): MotorInstances {
   const motors = new Float32Array(count * 8);
@@ -128,13 +128,13 @@ interface ShaderLike {
 }
 
 /**
- * Hace que el material mueva cada instancia con su motor (`chs_motorR`, `chs_motorD`, ver
- * `createMotorInstances`). Inyecta `motorGLSL` con `onBeforeCompile` (conservando el que ya
- * hubiera) y aplica el motor después del skinning y los morph targets, justo donde three.js
- * aplicaría `instanceMatrix`: la posición con `chs_applyPoint` y la normal y la tangente con
- * `chs_applyDirection`. Sirve para los materiales de malla (MeshStandardMaterial, etc.) y para
- * MeshDepthMaterial y MeshDistanceMaterial (úsalos como `customDepthMaterial` /
- * `customDistanceMaterial` para que las sombras también se muevan). Devuelve el mismo material.
+ * Makes the material move each instance by its motor (`chs_motorR`, `chs_motorD`, see
+ * `createMotorInstances`). Injects `motorGLSL` with `onBeforeCompile` (keeping any existing one)
+ * and applies the motor after skinning and morph targets, right where three.js would apply
+ * `instanceMatrix`: the position with `chs_applyPoint`, and the normal and tangent with
+ * `chs_applyDirection`. Works for mesh materials (MeshStandardMaterial, etc.) and for
+ * MeshDepthMaterial and MeshDistanceMaterial (use them as `customDepthMaterial` /
+ * `customDistanceMaterial` so shadows move too). Returns the same material.
  */
 export function patchMaterialForMotors<T extends Material>(material: T): T {
   const previous = material.onBeforeCompile.bind(material);
@@ -148,14 +148,14 @@ export function patchMaterialForMotors<T extends Material>(material: T): T {
 }
 
 /**
- * Modifica el vertex shader de three.js (exportada para los tests). Si el shader no tiene
- * `#include <skinning_vertex>` (no es de malla), lo deja igual y avisa por consola.
+ * Edits a three.js vertex shader (exported for the tests). If the shader has no `#include
+ * <skinning_vertex>` (it is not a mesh shader), it leaves it as is and warns on the console.
  */
 export function patchVertexShader(shader: ShaderLike): void {
   const { r, d } = MOTOR_ATTRIBUTES;
   let vs = shader.vertexShader;
   if (!vs.includes('#include <skinning_vertex>')) {
-    console.warn('chasles/three: este material no es de malla; no se le aplica el motor.');
+    console.warn('chasles/three: not a mesh material, so the motor is not applied.');
     return;
   }
   vs = vs.replace(

@@ -8,21 +8,21 @@
 // Cada función hace exactamente la misma cuenta que su equivalente en TypeScript; los tests en
 // GPU (tests/gpu) lo comprueban.
 
-/** Funciones GLSL del motor, con prefijo `chs_` para no chocar con las del usuario. */
+/** The motor functions in GLSL, prefixed `chs_` so they do not clash with yours. */
 export const motorGLSL = /* glsl */ `
-// chasles: motores de PGA. r = (s, e23, e31, e12), d = (e01, e02, e03, e0123).
+// chasles: PGA motors. r = (s, e23, e31, e12), d = (e01, e02, e03, e0123).
 
-// Producto de cuaterniones guardados como (x, y, z, w).
+// Product of quaternions stored as (x, y, z, w).
 vec4 chs_qmul(vec4 a, vec4 b) {
   return vec4(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz));
 }
 
-// Cuaternión (x, y, z, w) del giro, como motor.getRotor + rotor.toQuat.
+// Quaternion (x, y, z, w) of the rotation, like motor.getRotor + rotor.toQuat.
 vec4 chs_toQuat(vec4 r) {
   return vec4(-r.yzw, r.x);
 }
 
-// Gira la dirección v sin trasladarla (también sirve para normales): motor.sandwichDirection.
+// Rotates the direction v without translating it (also for normals): motor.sandwichDirection.
 vec3 chs_applyDirection(vec4 r, vec3 v) {
   vec3 q = -r.yzw;
   float w = r.x;
@@ -30,7 +30,7 @@ vec3 chs_applyDirection(vec4 r, vec3 v) {
   return ((w * w - qq) * v + 2.0 * dot(q, v) * q + 2.0 * w * cross(q, v)) / (w * w + qq);
 }
 
-// Mueve el punto p (gira y traslada): motor.sandwichVec3.
+// Moves the point p (rotates and translates): motor.sandwichVec3.
 vec3 chs_applyPoint(vec4 r, vec4 d, vec3 p) {
   vec3 q = -r.yzw;
   float w = r.x;
@@ -40,7 +40,7 @@ vec3 chs_applyPoint(vec4 r, vec4 d, vec3 p) {
   return (rotated + t) / (w * w + qq);
 }
 
-// Composición a·b (primero b, luego a): motor.mul.
+// Composition a·b (first b, then a): motor.mul.
 void chs_mul(vec4 ar, vec4 ad, vec4 br, vec4 bd, out vec4 r, out vec4 d) {
   vec4 pa = vec4(-ar.yzw, ar.x);
   vec4 pb = vec4(-br.yzw, br.x);
@@ -49,7 +49,7 @@ void chs_mul(vec4 ar, vec4 ad, vec4 br, vec4 bd, out vec4 r, out vec4 d) {
   r = vec4(p.w, -p.xyz);
 }
 
-// Matriz 4×4 (por columnas, como mat4 de GLSL): motor.toMat4.
+// 4×4 matrix (column-major, like GLSL's mat4): motor.toMat4.
 mat4 chs_toMat4(vec4 r, vec4 d) {
   vec3 q = -r.yzw;
   float x = q.x;

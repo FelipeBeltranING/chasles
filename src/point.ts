@@ -13,32 +13,32 @@ import type {
   Vec3Like,
 } from './types.js';
 
-/** Tolerancia por defecto de `equals` e `isIdeal`. */
+/** Default tolerance of `equals` and `isIdeal`. */
 export const EPSILON = 1e-6;
 
-/** Punto en el origen: [0, 0, 0, 1]. */
+/** Point at the origin: [0, 0, 0, 1]. */
 export function create(): Point {
   const out = new Float32Array(4) as Point;
   out[3] = 1;
   return out;
 }
 
-/** Copia nueva de `a`. */
+/** New copy of `a`. */
 export function clone(a: ReadonlyPoint): Point {
   return new Float32Array(a) as Point;
 }
 
-/** Copia `a` en `out`. */
+/** Copies `a` into `out`. */
 export function copy(out: Point, a: ReadonlyPoint): Point {
   return set(out, a[0] ?? 0, a[1] ?? 0, a[2] ?? 0, a[3] ?? 0);
 }
 
-/** Punto nuevo [x, y, z, w]. Con w = 1 es un punto normal; con w = 0, una dirección. */
+/** New point [x, y, z, w]. With w = 1 it is an ordinary point; with w = 0, a direction. */
 export function fromValues(x: number, y: number, z: number, w: number): Point {
   return set(new Float32Array(4) as Point, x, y, z, w);
 }
 
-/** Escribe [x, y, z, w] en `out`. */
+/** Writes [x, y, z, w] into `out`. */
 export function set(out: Point, x: number, y: number, z: number, w: number): Point {
   out[0] = x;
   out[1] = y;
@@ -47,19 +47,19 @@ export function set(out: Point, x: number, y: number, z: number, w: number): Poi
   return out;
 }
 
-/** Punto normal en la posición `v`: [vx, vy, vz, 1]. */
+/** Ordinary point at the position `v`: [vx, vy, vz, 1]. */
 export function fromVec3(out: Point, v: Vec3Like): Point {
   return set(out, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, 1);
 }
 
-/** Punto ideal: la dirección (x, y, z), "el punto en el infinito" hacia allí. Da [x, y, z, 0]. */
+/** Ideal point: the direction (x, y, z), "the point at infinity" that way. Gives [x, y, z, 0]. */
 export function direction(out: Point, x: number, y: number, z: number): Point {
   return set(out, x, y, z, 0);
 }
 
 /**
- * Posición euclídea [x/w, y/w, z/w]. Con un punto ideal (w = 0) da ±Infinity o NaN sin
- * lanzar: usa `isIdeal` antes si importa.
+ * Euclidean position [x/w, y/w, z/w]. An ideal point (w = 0) gives ±Infinity or NaN without
+ * throwing: check `isIdeal` first if it matters.
  */
 export function toVec3<T extends OutArray>(out: T, p: ReadonlyPoint): T {
   const inv = 1 / (p[3] ?? 0);
@@ -70,8 +70,8 @@ export function toVec3<T extends OutArray>(out: T, p: ReadonlyPoint): T {
 }
 
 /**
- * Divide entre w para que w = 1, como `point::normalize` de Klein. Sigue siendo el mismo
- * punto. Un punto ideal (w = 0) da ±Infinity o NaN.
+ * Divides by w so that w = 1, like Klein's `point::normalize`. It is still the same point. An ideal
+ * point (w = 0) gives ±Infinity or NaN.
  */
 export function normalize(out: Point, p: ReadonlyPoint): Point {
   const inv = 1 / (p[3] ?? 0);
@@ -79,9 +79,9 @@ export function normalize(out: Point, p: ReadonlyPoint): Point {
 }
 
 /**
- * ¿Es un punto ideal (una dirección)? Cierto si |w| es despreciable frente a x, y, z:
- * `|w| <= epsilon · max(|x|, |y|, |z|)`. La comparación es relativa porque [kx, ky, kz, kw]
- * es el mismo punto para cualquier k ≠ 0.
+ * Is it an ideal point (a direction)? True if |w| is negligible next to x, y, z: `|w| <= epsilon ·
+ * max(|x|, |y|, |z|)`. The comparison is relative because [kx, ky, kz, kw] is the same point for
+ * any k ≠ 0.
  */
 export function isIdeal(p: ReadonlyPoint, epsilon = EPSILON): boolean {
   const m = Math.max(Math.abs(p[0] ?? 0), Math.abs(p[1] ?? 0), Math.abs(p[2] ?? 0));
@@ -89,9 +89,9 @@ export function isIdeal(p: ReadonlyPoint, epsilon = EPSILON): boolean {
 }
 
 /**
- * ¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)?
- * Compara números, no puntos: [2, 4, 6, 2] y [1, 2, 3, 1] son el mismo punto pero no son
- * `equals`; normaliza antes si quieres compararlos como puntos.
+ * Do they match component by component, with a relative tolerance (like glMatrix)? It compares
+ * numbers, not points: [2, 4, 6, 2] and [1, 2, 3, 1] are the same point but are not `equals`;
+ * normalize first to compare them as points.
  */
 export function equals(a: ReadonlyPoint, b: ReadonlyPoint, epsilon = EPSILON): boolean {
   for (let i = 0; i < 4; i++) {
@@ -102,22 +102,21 @@ export function equals(a: ReadonlyPoint, b: ReadonlyPoint, epsilon = EPSILON): b
   return true;
 }
 
-/** ¿Son exactamente iguales los cuatro números? */
+/** Are the four numbers exactly equal? */
 export function exactEquals(a: ReadonlyPoint, b: ReadonlyPoint): boolean {
   return a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
 }
 
-/** Texto legible: "Point(x, y, z, w)". */
+/** Readable text: "Point(x, y, z, w)". */
 export function str(a: ReadonlyPoint): string {
   return `Point(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]})`;
 }
 
 /**
- * Intersección de tres planos: `a ∧ b ∧ c` (Cheat Sheet, "meet planes in point").
- * Con normales n y distancias d da
- * [−(d_a·n_b×n_c + d_b·n_c×n_a + d_c·n_a×n_b), n_a·(n_b×n_c)]: la regla de Cramer de siempre.
- * No está normalizado: w puede ser negativo, y vale 0 si los tres planos son paralelos a una
- * misma recta (el corte es un punto ideal, o no existe si todo da 0).
+ * Intersection of three planes: `a ∧ b ∧ c` (Cheat Sheet, "meet planes in point"). With normals n
+ * and distances d it gives [−(d_a·n_b×n_c + d_b·n_c×n_a + d_c·n_a×n_b), n_a·(n_b×n_c)]: the usual
+ * Cramer's rule. Not normalized: w may be negative, and it is 0 if the three planes are parallel to
+ * one line (the intersection is an ideal point, or does not exist if everything is 0).
  */
 export function meet(out: Point, a: ReadonlyPlane, b: ReadonlyPlane, c: ReadonlyPlane): Point {
   const a1 = a[0] ?? 0;
@@ -152,10 +151,10 @@ export function meet(out: Point, a: ReadonlyPlane, b: ReadonlyPlane, c: Readonly
 }
 
 /**
- * Intersección de una recta y un plano: `l ∧ p` (Cheat Sheet, "meet line and plane in point").
- * Con la recta [d | m] y el plano [n, δ] da [n × m − δ·d, n·d]. No está normalizado; w = 0 si
- * la recta es paralela al plano (el corte es el punto ideal de su dirección, o todo 0 si la
- * recta está dentro del plano).
+ * Intersection of a line and a plane: `l ∧ p` (Cheat Sheet, "meet line and plane in point"). With
+ * the line [d | m] and the plane [n, δ] it gives [n × m − δ·d, n·d]. Not normalized; w = 0 if the
+ * line is parallel to the plane (the intersection is the ideal point of its direction, or all 0 if
+ * the line lies in the plane).
  */
 export function meetLinePlane(out: Point, l: ReadonlyLine, p: ReadonlyPlane): Point {
   const dx = l[0] ?? 0;
@@ -178,10 +177,10 @@ export function meetLinePlane(out: Point, l: ReadonlyLine, p: ReadonlyPlane): Po
 }
 
 /**
- * Proyección ortogonal de un punto sobre un plano: `p⁻¹ (p ⌋ P)` (Guided Tour §5.4; la Cheat
- * Sheet la escribe `(p · P) p` para un plano normalizado). No hace falta normalizar el plano,
- * y el resultado conserva el peso w de la entrada: x' = x − (n·x + δ·w)/|n|² · n.
- * Un punto ideal se proyecta a una dirección paralela al plano.
+ * Orthogonal projection of a point onto a plane: `p⁻¹ (p ⌋ P)` (Guided Tour §5.4; the Cheat Sheet
+ * writes `(p · P) p` for a normalized plane). The plane need not be normalized, and the result
+ * keeps the input's weight w: x' = x − (n·x + δ·w)/|n|² · n. An ideal point projects to a direction
+ * parallel to the plane.
  */
 export function projectOntoPlane(out: Point, pt: ReadonlyPoint, plane: ReadonlyPlane): Point {
   const x = pt[0] ?? 0;
@@ -196,10 +195,10 @@ export function projectOntoPlane(out: Point, pt: ReadonlyPoint, plane: ReadonlyP
 }
 
 /**
- * Proyección ortogonal de un punto sobre una recta: `L⁻¹ (L ⌋ P)` (mismo patrón que
- * `projectOntoPlane`; la Cheat Sheet la escribe `(L · P) L` para una recta normalizada).
- * No hace falta normalizar la recta, y el resultado conserva el peso w: con la recta [d | m],
- * x' = (w·(d × m) + (x·d)·d) / |d|². Un punto ideal se proyecta a la dirección de la recta.
+ * Orthogonal projection of a point onto a line: `L⁻¹ (L ⌋ P)` (the same pattern as
+ * `projectOntoPlane`; the Cheat Sheet writes `(L · P) L` for a normalized line). The line need not
+ * be normalized, and the result keeps the weight w: with the line [d | m], x' = (w·(d × m) +
+ * (x·d)·d) / |d|². An ideal point projects to the direction of the line.
  */
 export function projectOntoLine(out: Point, pt: ReadonlyPoint, l: ReadonlyLine): Point {
   const x = pt[0] ?? 0;
@@ -224,9 +223,9 @@ export function projectOntoLine(out: Point, pt: ReadonlyPoint, l: ReadonlyLine):
 }
 
 /**
- * Distancia euclídea entre dos puntos: `‖P̂₁ ∨ P̂₂‖` (Cheat Sheet, con puntos normalizados).
- * Acepta puntos sin normalizar: |w_b·x_a − w_a·x_b| / |w_a·w_b|. Con un punto ideal da
- * Infinity (o NaN si los dos son ideales).
+ * Euclidean distance between two points: `‖P̂₁ ∨ P̂₂‖` (Cheat Sheet, with normalized points).
+ * Accepts points that are not normalized: |w_b·x_a − w_a·x_b| / |w_a·w_b|. With an ideal point it
+ * gives Infinity (or NaN if both are ideal).
  */
 export function distance(a: ReadonlyPoint, b: ReadonlyPoint): number {
   const aw = a[3] ?? 0;

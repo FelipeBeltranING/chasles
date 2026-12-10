@@ -27,28 +27,28 @@ import type {
   Vec3Like,
 } from './types.js';
 
-/** Tolerancia por defecto de las comprobaciones (`isNormalized`, …), pensada para float32. */
+/** Default tolerance of the checks (`isNormalized`, …), chosen for float32. */
 export const EPSILON = 1e-6;
 
-/** Motor identidad (no mueve nada): `1 + 0·e23 + … + 0·e0123`. */
+/** Identity motor (moves nothing): `1 + 0·e23 + … + 0·e0123`. */
 export function create(): Motor {
   const out = new Float32Array(8) as Motor;
   out[0] = 1;
   return out;
 }
 
-/** Motor nuevo con los mismos componentes que `a`. */
+/** New motor with the same components as `a`. */
 export function clone(a: ReadonlyMotor): Motor {
   return new Float32Array(a) as Motor;
 }
 
-/** Copia `a` en `out` sin reservar memoria. */
+/** Copies `a` into `out` without allocating. */
 export function copy(out: Motor, a: ReadonlyMotor): Motor {
   out.set(a);
   return out;
 }
 
-/** Escribe los 8 componentes en `out`, en el orden `s, e23, e31, e12, e01, e02, e03, e0123`. */
+/** Writes the 8 components into `out`, in the order `s, e23, e31, e12, e01, e02, e03, e0123`. */
 export function set(
   out: Motor,
   s: number,
@@ -71,7 +71,7 @@ export function set(
   return out;
 }
 
-/** Motor nuevo a partir de sus 8 componentes, en el orden de `set`. */
+/** New motor from its 8 components, in the order of `set`. */
 export function fromValues(
   s: number,
   e23: number,
@@ -85,7 +85,7 @@ export function fromValues(
   return set(new Float32Array(8) as Motor, s, e23, e31, e12, e01, e02, e03, e0123);
 }
 
-/** ¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)? */
+/** Do they match component by component, with a relative tolerance (like glMatrix)? */
 export function equals(a: ReadonlyMotor, b: ReadonlyMotor, epsilon = EPSILON): boolean {
   for (let i = 0; i < 8; i++) {
     const x = a[i] ?? 0;
@@ -95,28 +95,28 @@ export function equals(a: ReadonlyMotor, b: ReadonlyMotor, epsilon = EPSILON): b
   return true;
 }
 
-/** ¿Son exactamente iguales los ocho números? */
+/** Are the eight numbers exactly equal? */
 export function exactEquals(a: ReadonlyMotor, b: ReadonlyMotor): boolean {
   for (let i = 0; i < 8; i++) if (a[i] !== b[i]) return false;
   return true;
 }
 
-/** Texto legible: "Motor(s, e23, e31, e12 | e01, e02, e03, e0123)". */
+/** Readable text: "Motor(s, e23, e31, e12 | e01, e02, e03, e0123)". */
 export function str(a: ReadonlyMotor): string {
   return `Motor(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]} | ${a[4]}, ${a[5]}, ${a[6]}, ${a[7]})`;
 }
 
-/** Pone `out` a la identidad. */
+/** Sets `out` to the identity. */
 export function identity(out: Motor): Motor {
   return set(out, 1, 0, 0, 0, 0, 0, 0, 0);
 }
 
 /**
- * Rotación de `angle` radianes alrededor de un eje que pasa por el origen.
- * El ángulo positivo sigue la regla de la mano derecha (como three.js y glMatrix).
- * `axis` debe ser unitario: no se normaliza aquí, por velocidad.
+ * Rotation by `angle` radians about an axis through the origin. A positive angle follows the
+ * right-hand rule (like three.js and glMatrix). `axis` must be a unit vector: it is not normalized
+ * here, for speed.
  *
- * R = cos(θ/2) − sin(θ/2)·(ax·e23 + ay·e31 + az·e12); en cuaternión, (a·sin(θ/2), cos(θ/2)).
+ * R = cos(θ/2) − sin(θ/2)·(ax·e23 + ay·e31 + az·e12); as a quaternion, (a·sin(θ/2), cos(θ/2)).
  */
 export function fromAxisAngle(out: Motor, axis: Vec3Like, angle: number): Motor {
   const h = angle * 0.5;
@@ -125,19 +125,19 @@ export function fromAxisAngle(out: Motor, axis: Vec3Like, angle: number): Motor 
 }
 
 /**
- * Traslación por el vector `v`.
+ * Translation by the vector `v`.
  *
- * T = 1 − ½·(vx·e01 + vy·e02 + vz·e03). Es exacta: (e01)² = 0, así que exp(·) se corta en 1 + x.
+ * T = 1 − ½·(vx·e01 + vy·e02 + vz·e03). It is exact: (e01)² = 0, so exp(·) stops at 1 + x.
  */
 export function fromTranslation(out: Motor, v: Vec3Like): Motor {
   return set(out, 1, 0, 0, 0, -0.5 * v[0], -0.5 * v[1], -0.5 * v[2], 0);
 }
 
 /**
- * Primero rota con el cuaternión unitario `q` = [x, y, z, w] y luego traslada por `v`
- * (como `mat4.fromRotationTranslation` de glMatrix).
+ * Rotates by the unit quaternion `q` = [x, y, z, w] first, then translates by `v` (like glMatrix's
+ * `mat4.fromRotationTranslation`).
  *
- * M = T·R: parte que rota = q; parte que traslada = t·q con t = (−v/2, 0).
+ * M = T·R: rotating part = q; translating part = t·q with t = (−v/2, 0).
  */
 export function fromRotationTranslation(out: Motor, q: QuatLike, v: Vec3Like): Motor {
   const qx = q[0];
@@ -160,21 +160,21 @@ export function fromRotationTranslation(out: Motor, q: QuatLike, v: Vec3Like): M
   );
 }
 
-/** Motor que solo gira: [r | 0, 0, 0, 0]. */
+/** Motor that only rotates: [r | 0, 0, 0, 0]. */
 export function fromRotor(out: Motor, r: ReadonlyRotor): Motor {
   return set(out, r[0] ?? 0, r[1] ?? 0, r[2] ?? 0, r[3] ?? 0, 0, 0, 0, 0);
 }
 
-/** Motor que solo traslada: [1, 0, 0, 0 | t, 0]. */
+/** Motor that only translates: [1, 0, 0, 0 | t, 0]. */
 export function fromTranslator(out: Motor, t: ReadonlyTranslator): Motor {
   return set(out, 1, 0, 0, 0, t[0] ?? 0, t[1] ?? 0, t[2] ?? 0, 0);
 }
 
 /**
- * Composición de motores: `out = a·b`, que aplica primero `b` y luego `a` (como las matrices).
- * Admite que `out` sea el mismo array que `a` o que `b`.
+ * Composition of motors: `out = a·b`, which applies `b` first and then `a` (like matrices). `out`
+ * may be the same array as `a` or `b`.
  *
- * Como cuaterniones duales: parte que rota = pa·pb; parte que traslada = pa·qb + qa·pb.
+ * As dual quaternions: rotating part = pa·pb; translating part = pa·qb + qa·pb.
  */
 export function mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor {
   // Se leen todas las entradas antes de escribir en `out` (por si out === a u out === b).
@@ -215,19 +215,19 @@ export function mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor {
 }
 
 /**
- * Reverso M̃: cambia el signo de las 6 componentes bivectoriales.
- * Si el motor está normalizado, M̃ deshace el movimiento (es su inverso).
+ * Reverse M̃: flips the sign of the 6 bivector components. If the motor is normalized, M̃ undoes
+ * the motion (it is its inverse).
  */
 export function reverse(out: Motor, a: ReadonlyMotor): Motor {
   return set(out, a[0], -a[1], -a[2], -a[3], -a[4], -a[5], -a[6], a[7]);
 }
 
 /**
- * Normaliza el motor: deja la parte que rota con tamaño 1 (|r| = 1) y quita de la parte que
- * traslada el residuo que no es un movimiento rígido (r·d = 0). No cambia cómo mueve los puntos.
- * Corrige la deriva que acumulan muchos `mul` seguidos. Con un motor nulo da NaN.
+ * Normalizes the motor: scales the rotating part to size 1 (|r| = 1) and removes from the
+ * translating part the residue that is not a rigid motion (r·d = 0). It does not change how points
+ * move. Fixes the drift that many `mul` in a row build up. A null motor gives NaN.
  *
- * r' = r/|r|,  d' = (d − k·r)/|r|  con k = (r·d)/|r|²
+ * r' = r/|r|,  d' = (d − k·r)/|r|  with k = (r·d)/|r|²
  */
 export function normalize(out: Motor, a: ReadonlyMotor): Motor {
   const s = a[0];
@@ -256,7 +256,7 @@ export function normalize(out: Motor, a: ReadonlyMotor): Motor {
   );
 }
 
-/** ¿Está normalizado? Comprueba |r|² = 1 y r·d = 0 con tolerancia `epsilon`. */
+/** Is it normalized? Checks |r|² = 1 and r·d = 0 within `epsilon`. */
 export function isNormalized(a: ReadonlyMotor, epsilon = EPSILON): boolean {
   const n2 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3];
   const rd = a[0] * a[7] - a[1] * a[4] - a[2] * a[5] - a[3] * a[6];
@@ -265,10 +265,10 @@ export function isNormalized(a: ReadonlyMotor, epsilon = EPSILON): boolean {
 }
 
 /**
- * Inverso M⁻¹: deshace el movimiento, también con motores sin normalizar.
- * Con un motor normalizado coincide con `reverse`. Con un motor nulo da NaN.
+ * Inverse M⁻¹: undoes the motion, also for motors that are not normalized. With a normalized motor
+ * it equals `reverse`. A null motor gives NaN.
  *
- * M⁻¹ = M̃ / (M·M̃), con M·M̃ = a + b·I (a = |r|², b = 2·r·d) y 1/(a + b·I) = 1/a − (b/a²)·I.
+ * M⁻¹ = M̃ / (M·M̃), with M·M̃ = a + b·I (a = |r|², b = 2·r·d) and 1/(a + b·I) = 1/a − (b/a²)·I.
  */
 export function invert(out: Motor, a: ReadonlyMotor): Motor {
   const s = a[0];
@@ -308,11 +308,11 @@ function cosc(t: number): number {
 }
 
 /**
- * Exponencial: de un bivector (una recta escalada, o una suma de recta y traslación) a un motor
- * normalizado. `exp(−θ/2 · L)` gira θ alrededor de la recta L; `exp(−½ · (t en e01, e02, e03))`
- * traslada por t. Es exacta también para ángulos 0 (traslaciones puras).
+ * Exponential: from a bivector (a scaled line, or a sum of a line and a translation) to a
+ * normalized motor. `exp(−θ/2 · L)` rotates by θ about the line L; `exp(−½ · (t in e01, e02, e03))`
+ * translates by t. It is exact at angle 0 too (pure translations).
  *
- * Con B = u + v·I (u = (−B0, −B1, −B2), v = (B3, B4, B5)) y θ = |u|:
+ * With B = u + v·I (u = (−B0, −B1, −B2), v = (B3, B4, B5)) and θ = |u|:
  *   exp(B) = (u·sinθ/θ, cos θ) + ((v·sinθ/θ + u·(u·v)·(cos θ − sinθ/θ)/θ²), −(u·v)·sinθ/θ)·I
  */
 export function exp(out: Motor, b: ReadonlyLine): Motor {
@@ -340,9 +340,9 @@ export function exp(out: Motor, b: ReadonlyLine): Motor {
 }
 
 /**
- * Logaritmo: de un motor normalizado al bivector B con exp(B) = M. Es la inversa de `exp`.
- * Devuelve la rama principal: como M y −M son el mismo movimiento, elige el giro más corto
- * (ángulo entre 0 y π). Funciona en ángulo 0 (traslación pura) y en ángulo π.
+ * Logarithm: from a normalized motor to the bivector B with exp(B) = M. It is the inverse of `exp`.
+ * Returns the principal branch: since M and −M are the same motion, it picks the shorter turn
+ * (angle between 0 and π). Works at angle 0 (pure translation) and at angle π.
  */
 export function log(out: Line, m: ReadonlyMotor): Line {
   // M y −M son el mismo movimiento: se usa el de escalar ≥ 0 (giro más corto).
@@ -377,9 +377,9 @@ const tmpMotor = /* @__PURE__ */ create();
 const tmpLine = /* @__PURE__ */ new Float32Array(6) as Line;
 
 /**
- * Interpolación helicoidal (ScLERP) entre dos motores normalizados: con t = 0 da `a`, con t = 1
- * da `b`, y en medio sigue el movimiento de tornillo que lleva de `a` a `b` a velocidad constante.
- * Toma el camino corto. Admite que `out` sea `a` o `b`.
+ * Screw interpolation (ScLERP) between two normalized motors: t = 0 gives `a`, t = 1 gives `b`, and
+ * in between it follows the screw motion that takes `a` to `b`, at constant speed. Takes the short
+ * way. `out` may be `a` or `b`.
  *
  * slerp(a, b, t) = a · exp(t · log(ã · b))
  */
@@ -392,8 +392,8 @@ export function slerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number)
 }
 
 /**
- * Interpolación lineal y normalización: más barata que `slerp` (sin senos ni arcotangentes) y
- * con el mismo inicio y fin, pero no avanza a velocidad constante. Toma el camino corto.
+ * Linear interpolation, then normalization: cheaper than `slerp` (no sines or arctangents), with
+ * the same start and end, but it does not move at constant speed. Takes the short way.
  */
 export function nlerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number): Motor {
   // Si las partes que rotan apuntan en sentidos opuestos, se usa −b (mismo movimiento, camino corto).
@@ -405,11 +405,11 @@ export function nlerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number)
 }
 
 /**
- * Movimiento de tornillo (teorema de Chasles): gira `angle` radianes alrededor de la recta `axis`
- * y avanza `distance` a lo largo de ella. `axis` debe estar normalizada (dirección unitaria):
- * [dirección | momento], con momento = p × dirección para un punto p de la recta.
+ * Screw motion (Chasles' theorem): rotates by `angle` radians about the line `axis` and advances
+ * `distance` along it. `axis` must be normalized (unit direction): [direction | moment], with
+ * moment = p × direction for a point p on the line.
  *
- * M = exp(−θ/2 · L + d/2 · L·I), con L·I = [0, 0, 0, −L0, −L1, −L2].
+ * M = exp(−θ/2 · L + d/2 · L·I), with L·I = [0, 0, 0, −L0, −L1, −L2].
  */
 export function fromScrew(out: Motor, axis: ReadonlyLine, angle: number, distance: number): Motor {
   const h = -0.5 * angle;
@@ -424,10 +424,10 @@ export function fromScrew(out: Motor, axis: ReadonlyLine, angle: number, distanc
 }
 
 /**
- * Lo contrario de `fromScrew`: descompone un motor normalizado en su tornillo. Escribe la recta
- * del eje (normalizada) en `outAxis` y [ángulo, distancia] en `outParams`, con el ángulo entre
- * 0 y π. Una traslación pura da ángulo 0 y un eje por el origen en la dirección del avance; la
- * identidad da ángulo 0, distancia 0 y una recta nula.
+ * The opposite of `fromScrew`: breaks a normalized motor into its screw. Writes the axis line
+ * (normalized) into `outAxis` and [angle, distance] into `outParams`, with the angle between 0 and
+ * π. A pure translation gives angle 0 and an axis through the origin in the direction of travel;
+ * the identity gives angle 0, distance 0 and a null line.
  */
 export function getScrew(outAxis: Line, outParams: OutArray, m: ReadonlyMotor): Line {
   log(tmpLine, m); // B = −θ/2 · L + d/2 · L·I
@@ -513,9 +513,9 @@ function sandwichCore(m: ReadonlyMotor, x: number, y: number, z: number, w: numb
 }
 
 /**
- * Producto sándwich M·P·M̃: aplica el motor al punto `p` = [x, y, z, w].
- * Los puntos (w = 1) giran y se trasladan; las direcciones (w = 0) solo giran.
- * Con un motor sin normalizar el resultado sale escalado por n = |r|², igual que el sándwich.
+ * Sandwich product M·P·M̃: applies the motor to the point `p` = [x, y, z, w]. Points (w = 1) rotate
+ * and translate; directions (w = 0) only rotate. With a motor that is not normalized the result is
+ * scaled by n = |r|², exactly like the sandwich.
  */
 export function sandwichPoint(out: Point, m: ReadonlyMotor, p: ReadonlyPoint): Point {
   // La misma cuenta que `sandwichCore`, escrita aquí por ser de las más usadas (como sandwichVec3).
@@ -543,7 +543,7 @@ export function sandwichPoint(out: Point, m: ReadonlyMotor, p: ReadonlyPoint): P
   return out;
 }
 
-/** Aplica el motor al punto euclidiano `v` = [x, y, z] y escribe [x', y', z'] en `out`. */
+/** Applies the motor to the Euclidean point `v` = [x, y, z] and writes [x', y', z'] into `out`. */
 export function sandwichVec3<T extends OutArray>(out: T, m: ReadonlyMotor, v: Vec3Like): T {
   // La misma cuenta que `sandwichCore` con w = 1, escrita aquí porque es la operación más usada:
   // sin el paso por `core` tarda bastante menos (ver docs/BENCHMARKS.md).
@@ -571,8 +571,8 @@ export function sandwichVec3<T extends OutArray>(out: T, m: ReadonlyMotor, v: Ve
 }
 
 /**
- * Matriz 4×4 por columnas (como three.js, glMatrix y WebGL) que hace lo mismo que `sandwichPoint`.
- * Con un motor normalizado es la matriz rígida habitual (última casilla = 1).
+ * Column-major 4×4 matrix (like three.js, glMatrix and WebGL) that does the same as
+ * `sandwichPoint`. With a normalized motor it is the usual rigid matrix (last entry = 1).
  */
 export function toMat4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
   const x = -m[1];
@@ -614,8 +614,8 @@ export function toMat4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
 const tmpVec: number[] = [0, 0, 0]; // en doble precisión: es un paso intermedio
 
 /**
- * Gira la dirección `v` = [x, y, z] sin trasladarla (para direcciones y normales), como
- * `sandwichPoint` con w = 0. Divide entre |r|², así que no hace falta motor normalizado.
+ * Rotates the direction `v` = [x, y, z] without translating it (for directions and normals), like
+ * `sandwichPoint` with w = 0. Divides by |r|², so the motor need not be normalized.
  */
 export function sandwichDirection<T extends OutArray>(out: T, m: ReadonlyMotor, v: Vec3Like): T {
   const s = 1 / sandwichCore(m, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, 0);
@@ -626,8 +626,8 @@ export function sandwichDirection<T extends OutArray>(out: T, m: ReadonlyMotor, 
 }
 
 /**
- * Producto sándwich M·L·M̃: aplica el motor (normalizado) a la recta `l` = [d | m]. Si el motor
- * es x ↦ R·x + t, da d' = R·d y m' = R·m + t × d'. Admite que `out` sea `l`.
+ * Sandwich product M·L·M̃: applies the (normalized) motor to the line `l` = [d | m]. If the motor
+ * is x ↦ R·x + t, it gives d' = R·d and m' = R·m + t × d'. `out` may be `l`.
  */
 export function sandwichLine(out: Line, m: ReadonlyMotor, l: ReadonlyLine): Line {
   const dx = l[0] ?? 0;
@@ -655,8 +655,8 @@ export function sandwichLine(out: Line, m: ReadonlyMotor, l: ReadonlyLine): Line
 }
 
 /**
- * Producto sándwich M·p·M̃: aplica el motor (normalizado) al plano `p` = [n, δ]. Si el motor es
- * x ↦ R·x + t, da n' = R·n y δ' = δ − n'·t. Admite que `out` sea `p`.
+ * Sandwich product M·p·M̃: applies the (normalized) motor to the plane `p` = [n, δ]. If the motor
+ * is x ↦ R·x + t, it gives n' = R·n and δ' = δ − n'·t. `out` may be `p`.
  */
 export function sandwichPlane(out: Plane, m: ReadonlyMotor, p: ReadonlyPlane): Plane {
   const a = p[0] ?? 0;
@@ -675,7 +675,7 @@ export function sandwichPlane(out: Plane, m: ReadonlyMotor, p: ReadonlyPlane): P
   return out;
 }
 
-/** Parte que gira del motor: sus 4 primeros números. Si M = T·R, es R. */
+/** The rotating part of the motor: its first 4 numbers. If M = T·R, it is R. */
 export function getRotor(out: Rotor, m: ReadonlyMotor): Rotor {
   out[0] = m[0];
   out[1] = m[1];
@@ -685,8 +685,8 @@ export function getRotor(out: Rotor, m: ReadonlyMotor): Rotor {
 }
 
 /**
- * Traslación del motor: a dónde lleva el origen. Si M = T(v)·R, es v (la de
- * `fromRotationTranslation`). Divide entre |r|², así que no hace falta motor normalizado.
+ * The motor's translation: where it takes the origin. If M = T(v)·R, it is v (the one of
+ * `fromRotationTranslation`). Divides by |r|², so the motor need not be normalized.
  */
 export function getTranslation<T extends OutArray>(out: T, m: ReadonlyMotor): T {
   const s = 1 / sandwichCore(m, 0, 0, 0, 1);
@@ -697,12 +697,12 @@ export function getTranslation<T extends OutArray>(out: T, m: ReadonlyMotor): T 
 }
 
 /**
- * Raíz cuadrada: el motor que, aplicado dos veces, da `m` (el "medio camino"; igual que
- * `slerp(identidad, m, 0.5)`, pero sin senos ni arcotangentes). Rama principal, como `log`.
+ * Square root: the motor that, applied twice, gives `m` ("halfway"; the same as `slerp(identity, m,
+ * 0.5)`, but without sines or arctangents). Principal branch, like `log`.
  *
- * √M = normalize(1 + M) (3D PGA Cheat Sheet, "square root"). Vale para cualquier motor
- * normalizado, también tornillos: si M = exp(B), 1 + M = √M·(2cos a − 2b·sin a·I) es √M por un
- * número dual, y `normalize` quita justo ese factor. Admite que `out` sea `m`.
+ * √M = normalize(1 + M) (3D PGA Cheat Sheet, "square root"). It holds for any normalized motor,
+ * screws included: if M = exp(B), 1 + M = √M·(2cos a − 2b·sin a·I) is √M times a dual number, and
+ * `normalize` removes exactly that factor. `out` may be `m`.
  */
 export function sqrt(out: Motor, m: ReadonlyMotor): Motor {
   const sign = m[0] < 0 ? -1 : 1; // M y −M son el mismo movimiento: rama principal
@@ -721,9 +721,9 @@ export function sqrt(out: Motor, m: ReadonlyMotor): Motor {
 }
 
 /**
- * Separa el motor en cuaternión [x, y, z, w] (el giro, que se aplica primero) y vector de
- * traslación (lo contrario de `fromRotationTranslation`). El cuaternión sale como esté el motor:
- * unitario si el motor está normalizado. La traslación divide entre |r|².
+ * Splits the motor into a quaternion [x, y, z, w] (the rotation, applied first) and a translation
+ * vector (the opposite of `fromRotationTranslation`). The quaternion comes out as the motor is:
+ * unit if the motor is normalized. The translation divides by |r|².
  */
 export function toRotationTranslation(outQ: OutArray, outV: OutArray, m: ReadonlyMotor): void {
   const s = 1 / sandwichCore(m, 0, 0, 0, 1);
@@ -739,10 +739,10 @@ export function toRotationTranslation(outQ: OutArray, outV: OutArray, m: Readonl
 const tmpMat: number[] = new Array(16).fill(0);
 
 /**
- * Matriz 3×4 por filas, 12 números [fila 0 | fila 1 | fila 2] con cada fila [R_i0, R_i1, R_i2, t_i]:
- * la `mat4` rígida sin su última fila, que siempre es [0, 0, 0, 1]. Es el formato compacto para
- * dibujar muchas instancias (cabe en 3 vec4). Divide entre |r|², así que da la matriz rígida
- * también con un motor sin normalizar.
+ * Row-major 3×4 matrix, 12 numbers [row 0 | row 1 | row 2] with each row [R_i0, R_i1, R_i2, t_i]:
+ * the rigid `mat4` without its last row, which is always [0, 0, 0, 1]. It is the compact format for
+ * drawing many instances (it fits in 3 vec4). Divides by |r|², so it gives the rigid matrix also
+ * for a motor that is not normalized.
  */
 export function toMat3x4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
   toMat4(tmpMat, m);
@@ -756,12 +756,12 @@ export function toMat3x4<T extends OutArray>(out: T, m: ReadonlyMotor): T {
 }
 
 /**
- * Motor a partir de una matriz 4×4 por columnas (three.js, glMatrix, WebGL). Supone una matriz
- * rígida: giro + traslación, sin escala ni cizalla, y última fila [0, 0, 0, 1]; no lo comprueba.
+ * Motor from a column-major 4×4 matrix (three.js, glMatrix, WebGL). Assumes a rigid matrix:
+ * rotation + translation, no scale or shear, and last row [0, 0, 0, 1]; it does not check.
  *
- * El cuaternión sale por el método de Shepperd, como `Quaternion.setFromRotationMatrix` de
- * three.js y `mat4.getRotation` de glMatrix: según la diagonal, elige la fórmula que no divide
- * entre un número pequeño (así funciona también con giros cercanos a 180°).
+ * The quaternion comes from Shepperd's method, like three.js's `Quaternion.setFromRotationMatrix`
+ * and glMatrix's `mat4.getRotation`: depending on the diagonal, it picks the formula that does not
+ * divide by a small number (so it also works for rotations close to 180°).
  */
 export function fromMat4(out: Motor, mat: Mat4Like): Motor {
   const m00 = mat[0] ?? 0;
