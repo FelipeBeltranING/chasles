@@ -78,8 +78,9 @@ describe('Object3D y Matrix4', () => {
     fc.assert(
       fc.property(rigid, drift, vec3, ({ q, v }, [k, d], p) => {
         const m = motor.fromRotationTranslation(motor.create(), q.toArray(), v.toArray());
-        const drifted = Array.from(m, (x) => x * k);
-        for (let i = 0; i < 3; i++) drifted[4 + i] += 1e-3 * (d[i] ?? 0);
+        const drifted = motor.clone(m);
+        for (let i = 0; i < 8; i++) drifted[i] = (drifted[i] ?? 0) * k;
+        for (let i = 0; i < 3; i++) drifted[4 + i] = (drifted[4 + i] ?? 0) + 1e-3 * (d[i] ?? 0);
         const obj = applyMotorToObject3D(new Object3D(), drifted);
         obj.updateMatrix();
         expect(obj.quaternion.length()).toBeCloseTo(1, 12);
