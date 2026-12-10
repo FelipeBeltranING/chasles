@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `applyMotorToObject3D` (`chasles/three`) accepts motors that are not normalized. It used to hand
+  three.js the quaternion as it was, and three.js assumes length 1, so a motor that had drifted
+  drew the object scaled and sheared. Now the quaternion is normalized and the object moves the
+  way the motor's sandwich moves points.
+
 - The doc comments of every export are now in English, so editors show them in English.
 - The website has documentation in English and Spanish: a guide at
   <https://felipebeltraning.github.io/chasles/docs/> and an API reference generated from the code.

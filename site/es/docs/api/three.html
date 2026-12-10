@@ -64,7 +64,7 @@
         <section class="doc-entry" id="applyMotorToObject3D">
           <h2><code>applyMotorToObject3D</code></h2>
           <pre class="doc-signature"><code>function applyMotorToObject3D&lt;T extends Object3D&gt;(obj: T, m: ReadonlyMotor): T</code></pre>
-          <div class="doc-prose"><p>Pone en <code>obj.position</code> y <code>obj.quaternion</code> el movimiento del motor (normalizado). No toca la escala. Después, three.js recalcula <code>obj.matrix</code> como siempre.</p></div>
+          <div class="doc-prose"><p>Pone en <code>obj.position</code> y <code>obj.quaternion</code> el movimiento del motor. No toca la escala. Después, three.js recalcula <code>obj.matrix</code> como siempre. El motor no tiene que estar normalizado: el cuaternión se escala a longitud 1, como espera three.js, así que el objeto se mueve como el sándwich del motor mueve los puntos.</p></div>
 
         </section>
         <section class="doc-entry" id="motorFromObject3D">

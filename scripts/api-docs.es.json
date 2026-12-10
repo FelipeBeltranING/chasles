@@ -168,7 +168,7 @@
   "wgsl#chs_apply_point": "Mueve el punto p (gira y traslada): motor.sandwichVec3.",
   "wgsl#chs_mul": "Composición a·b (primero b, luego a): motor.mul.",
   "wgsl#chs_to_mat4": "Matriz 4×4 (por columnas): motor.toMat4.",
-  "three.applyMotorToObject3D": "Pone en `obj.position` y `obj.quaternion` el movimiento del motor (normalizado). No toca la\nescala. Después, three.js recalcula `obj.matrix` como siempre.",
+  "three.applyMotorToObject3D": "Pone en `obj.position` y `obj.quaternion` el movimiento del motor. No toca la escala. Después,\nthree.js recalcula `obj.matrix` como siempre. El motor no tiene que estar normalizado: el\ncuaternión se escala a longitud 1, como espera three.js, así que el objeto se mueve como el\nsándwich del motor mueve los puntos.",
   "three.motorFromObject3D": "Motor de la transformación local del objeto (`position` y `quaternion`, relativa a su padre).\nIgnora la escala. Supone un `quaternion` unitario, como lo mantiene three.js.",
   "three.motorToMatrix4": "Escribe en `target` la matriz del motor (`motor.toMat4`).",
   "three.motorFromMatrix4": "Motor a partir de una Matrix4 de giro, traslación y escala (sin cizalla). Ignora la escala:\ndivide cada columna de la parte 3×3 entre su longitud antes de `motor.fromMat4`, como hace\n`Matrix4.decompose`. Una escala negativa (reflexión) no es un movimiento rígido: no se admite.",

@@ -64,7 +64,7 @@
         <section class="doc-entry" id="applyMotorToObject3D">
           <h2><code>applyMotorToObject3D</code></h2>
           <pre class="doc-signature"><code>function applyMotorToObject3D&lt;T extends Object3D&gt;(obj: T, m: ReadonlyMotor): T</code></pre>
-          <div class="doc-prose"><p>Sets <code>obj.position</code> and <code>obj.quaternion</code> to the motion of the (normalized) motor. Leaves the scale alone. three.js then rebuilds <code>obj.matrix</code> as usual.</p></div>
+          <div class="doc-prose"><p>Sets <code>obj.position</code> and <code>obj.quaternion</code> to the motion of the motor. Leaves the scale alone. three.js then rebuilds <code>obj.matrix</code> as usual. The motor need not be normalized: the quaternion is scaled to length 1, as three.js expects, so the object moves the way the motor's sandwich moves points.</p></div>
 
         </section>
         <section class="doc-entry" id="motorFromObject3D">

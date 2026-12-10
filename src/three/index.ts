@@ -23,12 +23,14 @@ const tmpQ = [0, 0, 0, 1];
 const tmpV = [0, 0, 0];
 
 /**
- * Sets `obj.position` and `obj.quaternion` to the motion of the (normalized) motor. Leaves the
- * scale alone. three.js then rebuilds `obj.matrix` as usual.
+ * Sets `obj.position` and `obj.quaternion` to the motion of the motor. Leaves the scale alone.
+ * three.js then rebuilds `obj.matrix` as usual. The motor need not be normalized: the quaternion
+ * is scaled to length 1, as three.js expects, so the object moves the way the motor's sandwich
+ * moves points.
  */
 export function applyMotorToObject3D<T extends Object3D>(obj: T, m: ReadonlyMotor): T {
   motor.toRotationTranslation(tmpQ, tmpV, m);
-  obj.quaternion.set(tmpQ[0] ?? 0, tmpQ[1] ?? 0, tmpQ[2] ?? 0, tmpQ[3] ?? 1);
+  obj.quaternion.set(tmpQ[0] ?? 0, tmpQ[1] ?? 0, tmpQ[2] ?? 0, tmpQ[3] ?? 1).normalize();
   obj.position.set(tmpV[0] ?? 0, tmpV[1] ?? 0, tmpV[2] ?? 0);
   return obj;
 }
