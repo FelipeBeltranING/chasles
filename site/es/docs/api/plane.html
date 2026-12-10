@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>plane · Referencia de la API · chasles</title>
+    <meta name="description" content="Planos por puntos y rectas, con distancias con signo." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="Inicio de chasles">chasles</a>
+        <nav class="doc-nav" aria-label="Documentación">
+          <a href="../../docs/">Guía</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../../docs/api/plane.html" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="En esta página">
+        <p class="doc-side-title">Módulos</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html" aria-current="page">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">En esta página</p>
+        <ul class="doc-side-entries">
+          <li><a href="#EPSILON"><code>EPSILON</code></a></li>
+          <li><a href="#create"><code>create</code></a></li>
+          <li><a href="#clone"><code>clone</code></a></li>
+          <li><a href="#copy"><code>copy</code></a></li>
+          <li><a href="#fromValues"><code>fromValues</code></a></li>
+          <li><a href="#set"><code>set</code></a></li>
+          <li><a href="#fromNormalAndPoint"><code>fromNormalAndPoint</code></a></li>
+          <li><a href="#joinLinePoint"><code>joinLinePoint</code></a></li>
+          <li><a href="#join"><code>join</code></a></li>
+          <li><a href="#normalize"><code>normalize</code></a></li>
+          <li><a href="#flip"><code>flip</code></a></li>
+          <li><a href="#getNormal"><code>getNormal</code></a></li>
+          <li><a href="#signedDistance"><code>signedDistance</code></a></li>
+          <li><a href="#equals"><code>equals</code></a></li>
+          <li><a href="#exactEquals"><code>exactEquals</code></a></li>
+          <li><a href="#str"><code>str</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>plane</code></h1>
+        <div class="doc-prose"><p>Planos por puntos y rectas, con distancias con signo.</p></div>
+        <pre class="doc-code"><code>import { plane } from 'chasles';</code></pre>
+        <section class="doc-entry" id="EPSILON">
+          <h2><code>EPSILON</code></h2>
+          <pre class="doc-signature"><code>const EPSILON = 0.000001</code></pre>
+          <div class="doc-prose"><p>Tolerancia por defecto de <a href="#equals"><code>equals</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="create">
+          <h2><code>create</code></h2>
+          <pre class="doc-signature"><code>function create(): Plane</code></pre>
+          <div class="doc-prose"><p>Vector nulo [0, 0, 0, 0]. No es un plano: rellénalo.</p></div>
+
+        </section>
+        <section class="doc-entry" id="clone">
+          <h2><code>clone</code></h2>
+          <pre class="doc-signature"><code>function clone(a: ReadonlyPlane): Plane</code></pre>
+          <div class="doc-prose"><p>Copia nueva de <code>a</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="copy">
+          <h2><code>copy</code></h2>
+          <pre class="doc-signature"><code>function copy(out: Plane, a: ReadonlyPlane): Plane</code></pre>
+          <div class="doc-prose"><p>Copia <code>a</code> en <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromValues">
+          <h2><code>fromValues</code></h2>
+          <pre class="doc-signature"><code>function fromValues(a: number, b: number, c: number, d: number): Plane</code></pre>
+          <div class="doc-prose"><p>Plano nuevo ax + by + cz + d = 0.</p></div>
+
+        </section>
+        <section class="doc-entry" id="set">
+          <h2><code>set</code></h2>
+          <pre class="doc-signature"><code>function set(out: Plane, a: number, b: number, c: number, d: number): Plane</code></pre>
+          <div class="doc-prose"><p>Escribe [a, b, c, d] en <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromNormalAndPoint">
+          <h2><code>fromNormalAndPoint</code></h2>
+          <pre class="doc-signature"><code>function fromNormalAndPoint(out: Plane, n: Vec3Like, p: Vec3Like): Plane</code></pre>
+          <div class="doc-prose"><p>Plano con normal <code>n</code> que pasa por el punto <code>p</code>: [n, −n·p].</p></div>
+
+        </section>
+        <section class="doc-entry" id="joinLinePoint">
+          <h2><code>joinLinePoint</code></h2>
+          <pre class="doc-signature"><code>function joinLinePoint(out: Plane, l: ReadonlyLine, p: ReadonlyPoint): Plane</code></pre>
+          <div class="doc-prose"><p>Plano que pasa por la recta <code>l</code> y el punto <code>p</code>: <code>l ∨ P</code> (Cheat Sheet, "join line and point in plane"). Con la recta [d | m] da [d × x + w·m, −m·x]: la normal es d × (x − q) para cualquier punto q de la recta; por ejemplo, el eje X y el punto (0, 1, 0) dan el plano z = 0 con normal +Z. Sin normalizar; todo 0 si el punto está en la recta.</p></div>
+
+        </section>
+        <section class="doc-entry" id="join">
+          <h2><code>join</code></h2>
+          <pre class="doc-signature"><code>function join(out: Plane, a: ReadonlyPoint, b: ReadonlyPoint, c: ReadonlyPoint): Plane</code></pre>
+          <div class="doc-prose"><p>Plano por tres puntos, con la normal por la regla de la mano derecha: si ves a → b → c en sentido antihorario, la normal apunta hacia ti (como <code>Plane.setFromCoplanarPoints</code> de three.js). Para puntos con w = 1 es n = (b − a) × (c − a), d = −a·(b × c). Es <a href="#joinLinePoint"><code>joinLinePoint(join(a, b), c)</code></a>, es decir <code>c ∨ b ∨ a</code> con nuestra convención de ∨ (ver <a href="./line.html#join"><code>line.join</code></a>). Sin normalizar; todo 0 si los puntos están alineados.</p></div>
+
+        </section>
+        <section class="doc-entry" id="normalize">
+          <h2><code>normalize</code></h2>
+          <pre class="doc-signature"><code>function normalize(out: Plane, p: ReadonlyPlane): Plane</code></pre>
+          <div class="doc-prose"><p>Divide entre |n| para que la normal sea unitaria. Sigue siendo el mismo plano, y así <a href="#signedDistance"><code>signedDistance</code></a> y d son distancias de verdad. El plano ideal (n = 0) da ±Infinity o NaN.</p></div>
+
+        </section>
+        <section class="doc-entry" id="flip">
+          <h2><code>flip</code></h2>
+          <pre class="doc-signature"><code>function flip(out: Plane, p: ReadonlyPlane): Plane</code></pre>
+          <div class="doc-prose"><p>El mismo plano mirando al otro lado: [−a, −b, −c, −d].</p></div>
+
+        </section>
+        <section class="doc-entry" id="getNormal">
+          <h2><code>getNormal</code></h2>
+          <pre class="doc-signature"><code>function getNormal&lt;T extends OutArray&gt;(out: T, p: ReadonlyPlane): T</code></pre>
+          <div class="doc-prose"><p>Normal n = [a, b, c] (sin normalizar).</p></div>
+
+        </section>
+        <section class="doc-entry" id="signedDistance">
+          <h2><code>signedDistance</code></h2>
+          <pre class="doc-signature"><code>function signedDistance(p: ReadonlyPlane, pt: ReadonlyPoint): number</code></pre>
+          <div class="doc-prose"><p>Distancia con signo del punto al plano: positiva en el lado hacia el que apunta la normal. Es <code>P̂ ∨ p̂</code> de la Cheat Sheet ("oriented distance P to p"). Acepta plano y punto sin normalizar: (n·x + d·w) / (w·|n|). Con un punto ideal da ±Infinity o NaN.</p></div>
+
+        </section>
+        <section class="doc-entry" id="equals">
+          <h2><code>equals</code></h2>
+          <pre class="doc-signature"><code>function equals(a: ReadonlyPlane, b: ReadonlyPlane, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)?</p></div>
+
+        </section>
+        <section class="doc-entry" id="exactEquals">
+          <h2><code>exactEquals</code></h2>
+          <pre class="doc-signature"><code>function exactEquals(a: ReadonlyPlane, b: ReadonlyPlane): boolean</code></pre>
+          <div class="doc-prose"><p>¿Son exactamente iguales los cuatro números?</p></div>
+
+        </section>
+        <section class="doc-entry" id="str">
+          <h2><code>str</code></h2>
+          <pre class="doc-signature"><code>function str(a: ReadonlyPlane): string</code></pre>
+          <div class="doc-prose"><p>Texto legible: "Plane(a, b, c, d)".</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>Licencia MIT · Felipe Beltrán</p></footer>
+  </body>
+</html>

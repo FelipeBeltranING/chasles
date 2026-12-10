@@ -16,32 +16,32 @@ import type {
   Vec3Like,
 } from './types.js';
 
-/** Tolerancia por defecto de `equals`. */
+/** Default tolerance of `equals`. */
 export const EPSILON = 1e-6;
 
-/** Rotor identidad (no gira): [1, 0, 0, 0]. */
+/** Identity rotor (no rotation): [1, 0, 0, 0]. */
 export function create(): Rotor {
   const out = new Float32Array(4) as Rotor;
   out[0] = 1;
   return out;
 }
 
-/** Copia nueva de `a`. */
+/** New copy of `a`. */
 export function clone(a: ReadonlyRotor): Rotor {
   return new Float32Array(a) as Rotor;
 }
 
-/** Copia `a` en `out`. */
+/** Copies `a` into `out`. */
 export function copy(out: Rotor, a: ReadonlyRotor): Rotor {
   return set(out, a[0] ?? 0, a[1] ?? 0, a[2] ?? 0, a[3] ?? 0);
 }
 
-/** Rotor nuevo [s, e23, e31, e12]. */
+/** New rotor [s, e23, e31, e12]. */
 export function fromValues(s: number, e23: number, e31: number, e12: number): Rotor {
   return set(new Float32Array(4) as Rotor, s, e23, e31, e12);
 }
 
-/** Escribe [s, e23, e31, e12] en `out`. */
+/** Writes [s, e23, e31, e12] into `out`. */
 export function set(out: Rotor, s: number, e23: number, e31: number, e12: number): Rotor {
   out[0] = s;
   out[1] = e23;
@@ -50,14 +50,15 @@ export function set(out: Rotor, s: number, e23: number, e31: number, e12: number
   return out;
 }
 
-/** Pone `out` a la identidad. */
+/** Sets `out` to the identity. */
 export function identity(out: Rotor): Rotor {
   return set(out, 1, 0, 0, 0);
 }
 
 /**
- * Rotación de `angle` radianes alrededor de un eje por el origen, con la regla de la mano
- * derecha (como `motor.fromAxisAngle`). `axis` debe ser unitario.
+ * Rotation by `angle` radians about an axis through the origin, with the right-hand rule (like
+ * `motor.fromAxisAngle`). `axis` must be a unit vector.
+ *
  * R = cos(θ/2) − sin(θ/2)·(ax·e23 + ay·e31 + az·e12).
  */
 export function fromAxisAngle(out: Rotor, axis: Vec3Like, angle: number): Rotor {
@@ -66,12 +67,12 @@ export function fromAxisAngle(out: Rotor, axis: Vec3Like, angle: number): Rotor 
   return set(out, Math.cos(h), -sn * (axis[0] ?? 0), -sn * (axis[1] ?? 0), -sn * (axis[2] ?? 0));
 }
 
-/** Desde un cuaternión [x, y, z, w] (three.js, glMatrix): [w, −x, −y, −z]. */
+/** From a quaternion [x, y, z, w] (three.js, glMatrix): [w, −x, −y, −z]. */
 export function fromQuat(out: Rotor, q: QuatLike): Rotor {
   return set(out, q[3] ?? 0, -(q[0] ?? 0), -(q[1] ?? 0), -(q[2] ?? 0));
 }
 
-/** A cuaternión [x, y, z, w] (three.js, glMatrix): [−e23, −e31, −e12, s]. */
+/** To a quaternion [x, y, z, w] (three.js, glMatrix): [−e23, −e31, −e12, s]. */
 export function toQuat<T extends OutArray>(out: T, r: ReadonlyRotor): T {
   const s = r[0] ?? 0;
   out[0] = -(r[1] ?? 0);
@@ -82,8 +83,8 @@ export function toQuat<T extends OutArray>(out: T, r: ReadonlyRotor): T {
 }
 
 /**
- * Composición: `out = a·b`, que gira primero con `b` y luego con `a` (como `motor.mul`).
- * Es el producto de cuaterniones. Admite que `out` sea `a` o `b`.
+ * Composition: `out = a·b`, which rotates by `b` first and then by `a` (like `motor.mul`). It is
+ * the quaternion product. `out` may be `a` or `b`.
  */
 export function mul(out: Rotor, a: ReadonlyRotor, b: ReadonlyRotor): Rotor {
   const ax = -(a[1] ?? 0);
@@ -103,12 +104,12 @@ export function mul(out: Rotor, a: ReadonlyRotor, b: ReadonlyRotor): Rotor {
   );
 }
 
-/** Reverso R̃ = [s, −e23, −e31, −e12]: el giro contrario si el rotor está normalizado. */
+/** Reverse R̃ = [s, −e23, −e31, −e12]: the opposite rotation if the rotor is normalized. */
 export function reverse(out: Rotor, a: ReadonlyRotor): Rotor {
   return set(out, a[0] ?? 0, -(a[1] ?? 0), -(a[2] ?? 0), -(a[3] ?? 0));
 }
 
-/** Divide entre la norma para que |R| = 1. El rotor nulo da NaN. */
+/** Divides by the norm so that |R| = 1. The null rotor gives NaN. */
 export function normalize(out: Rotor, a: ReadonlyRotor): Rotor {
   const s = a[0] ?? 0;
   const x = a[1] ?? 0;
@@ -124,9 +125,9 @@ function sinc(t: number): number {
 }
 
 /**
- * Exponencial de un bivector: usa solo su parte euclidiana b = [b0, b1, b2] e ignora el momento.
- * Con θ = |b|: exp(b) = cos θ + b·sin θ/θ. `exp(−θ/2 · eje)` gira θ alrededor del eje.
- * Coincide con `motor.exp` cuando el momento es 0.
+ * Exponential of a bivector: uses only its Euclidean part b = [b0, b1, b2] and ignores the moment.
+ * With θ = |b|: exp(b) = cos θ + b·sin θ/θ. `exp(−θ/2 · axis)` rotates by θ about the axis. It
+ * matches `motor.exp` when the moment is 0.
  */
 export function exp(out: Rotor, b: ReadonlyLine): Rotor {
   const x = b[0] ?? 0;
@@ -138,8 +139,8 @@ export function exp(out: Rotor, b: ReadonlyLine): Rotor {
 }
 
 /**
- * Logaritmo de un rotor normalizado: la recta por el origen B = [b | 0, 0, 0] con exp(B) = R.
- * Rama principal (giro más corto: R y −R son el mismo giro). Funciona en 0 y en π.
+ * Logarithm of a normalized rotor: the line through the origin B = [b | 0, 0, 0] with exp(B) = R.
+ * Principal branch (the shorter turn: R and −R are the same rotation). Works at 0 and at π.
  */
 export function log(out: Line, r: ReadonlyRotor): Line {
   const sign = (r[0] ?? 0) < 0 ? -1 : 1;
@@ -158,9 +159,9 @@ export function log(out: Line, r: ReadonlyRotor): Line {
 }
 
 /**
- * Interpolación esférica entre dos rotores normalizados, a velocidad angular constante y por
- * el camino corto (el slerp de cuaterniones de siempre, como `quat.slerp` de glMatrix). Da lo
- * mismo que `a · exp(t · log(ã · b))`. Admite que `out` sea `a` o `b`.
+ * Spherical interpolation between two normalized rotors, at constant angular speed and the short
+ * way (the usual quaternion slerp, like glMatrix's `quat.slerp`). It gives the same as `a · exp(t ·
+ * log(ã · b))`. `out` may be `a` or `b`.
  */
 export function slerp(out: Rotor, a: ReadonlyRotor, b: ReadonlyRotor, t: number): Rotor {
   const a0 = a[0] ?? 0;
@@ -215,8 +216,8 @@ function rotateCore(r: ReadonlyRotor, x: number, y: number, z: number): number {
 }
 
 /**
- * Sándwich R·P·R̃: gira el punto. Es el sándwich exacto también sin normalizar: sale el punto
- * girado con peso |R|²·w, el mismo punto. Admite que `out` sea `p`.
+ * Sandwich R·P·R̃: rotates the point. It is the exact sandwich even when not normalized: the result
+ * is the rotated point with weight |R|²·w, the same point. `out` may be `p`.
  */
 export function sandwichPoint(out: Point, r: ReadonlyRotor, p: ReadonlyPoint): Point {
   const w = p[3] ?? 0;
@@ -228,7 +229,7 @@ export function sandwichPoint(out: Point, r: ReadonlyRotor, p: ReadonlyPoint): P
   return out;
 }
 
-/** Gira el vector `v` = [x, y, z]. Divide entre |R|², así que no hace falta normalizar. */
+/** Rotates the vector `v` = [x, y, z]. Divides by |R|², so there is no need to normalize. */
 export function sandwichVec3<T extends OutArray>(out: T, r: ReadonlyRotor, v: Vec3Like): T {
   const inv = 1 / rotateCore(r, v[0] ?? 0, v[1] ?? 0, v[2] ?? 0);
   out[0] = core[0] * inv;
@@ -238,8 +239,8 @@ export function sandwichVec3<T extends OutArray>(out: T, r: ReadonlyRotor, v: Ve
 }
 
 /**
- * Sándwich R·L·R̃: gira la recta (la dirección y el momento por igual). Exacto también sin
- * normalizar (sale multiplicada por |R|²). Admite que `out` sea `l`.
+ * Sandwich R·L·R̃: rotates the line (the direction and the moment alike). Exact also when not
+ * normalized (the result is multiplied by |R|²). `out` may be `l`.
  */
 export function sandwichLine(out: Line, r: ReadonlyRotor, l: ReadonlyLine): Line {
   const mx = l[3] ?? 0;
@@ -257,8 +258,8 @@ export function sandwichLine(out: Line, r: ReadonlyRotor, l: ReadonlyLine): Line
 }
 
 /**
- * Sándwich R·p·R̃: gira el plano (la normal gira y la distancia al origen no cambia). Exacto
- * también sin normalizar (sale multiplicado por |R|²). Admite que `out` sea `p`.
+ * Sandwich R·p·R̃: rotates the plane (the normal rotates and the distance to the origin stays).
+ * Exact also when not normalized (the result is multiplied by |R|²). `out` may be `p`.
  */
 export function sandwichPlane(out: Plane, r: ReadonlyRotor, p: ReadonlyPlane): Plane {
   const delta = p[3] ?? 0;
@@ -271,8 +272,8 @@ export function sandwichPlane(out: Plane, r: ReadonlyRotor, p: ReadonlyPlane): P
 }
 
 /**
- * Matriz 4×4 por columnas que hace lo mismo que `sandwichPoint` (la de rotación de siempre si
- * el rotor está normalizado; última casilla = |R|²).
+ * Column-major 4×4 matrix that does the same as `sandwichPoint` (the usual rotation matrix if the
+ * rotor is normalized; last entry = |R|²).
  */
 export function toMat4<T extends OutArray>(out: T, r: ReadonlyRotor): T {
   const x = -(r[1] ?? 0);
@@ -302,7 +303,7 @@ export function toMat4<T extends OutArray>(out: T, r: ReadonlyRotor): T {
   return out;
 }
 
-/** ¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)? */
+/** Do they match component by component, with a relative tolerance (like glMatrix)? */
 export function equals(a: ReadonlyRotor, b: ReadonlyRotor, epsilon = EPSILON): boolean {
   for (let i = 0; i < 4; i++) {
     const x = a[i] ?? 0;
@@ -312,12 +313,12 @@ export function equals(a: ReadonlyRotor, b: ReadonlyRotor, epsilon = EPSILON): b
   return true;
 }
 
-/** ¿Son exactamente iguales los cuatro números? */
+/** Are the four numbers exactly equal? */
 export function exactEquals(a: ReadonlyRotor, b: ReadonlyRotor): boolean {
   return a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
 }
 
-/** Texto legible: "Rotor(s, e23, e31, e12)". */
+/** Readable text: "Rotor(s, e23, e31, e12)". */
 export function str(a: ReadonlyRotor): string {
   return `Rotor(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]})`;
 }

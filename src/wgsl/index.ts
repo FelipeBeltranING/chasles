@@ -6,25 +6,25 @@
 // Cada función hace exactamente la misma cuenta que su equivalente en TypeScript; los tests en
 // GPU (tests/gpu) lo comprueban.
 
-/** Funciones WGSL del motor en f32, con prefijo `chs_`. */
+/** The motor functions in WGSL, in f32, prefixed `chs_`. */
 export const motorWGSL = /* wgsl */ `
-// chasles: motores de PGA. r = (s, e23, e31, e12), d = (e01, e02, e03, e0123).
+// chasles: PGA motors. r = (s, e23, e31, e12), d = (e01, e02, e03, e0123).
 struct Motor {
   r: vec4f,
   d: vec4f,
 }
 
-// Producto de cuaterniones guardados como (x, y, z, w).
+// Product of quaternions stored as (x, y, z, w).
 fn chs_qmul(a: vec4f, b: vec4f) -> vec4f {
   return vec4f(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz));
 }
 
-// Cuaternión (x, y, z, w) del giro, como motor.getRotor + rotor.toQuat.
+// Quaternion (x, y, z, w) of the rotation, like motor.getRotor + rotor.toQuat.
 fn chs_to_quat(m: Motor) -> vec4f {
   return vec4f(-m.r.yzw, m.r.x);
 }
 
-// Gira la dirección v sin trasladarla (también sirve para normales): motor.sandwichDirection.
+// Rotates the direction v without translating it (also for normals): motor.sandwichDirection.
 fn chs_apply_direction(m: Motor, v: vec3f) -> vec3f {
   let q = -m.r.yzw;
   let w = m.r.x;
@@ -32,7 +32,7 @@ fn chs_apply_direction(m: Motor, v: vec3f) -> vec3f {
   return ((w * w - qq) * v + 2.0 * dot(q, v) * q + 2.0 * w * cross(q, v)) / (w * w + qq);
 }
 
-// Mueve el punto p (gira y traslada): motor.sandwichVec3.
+// Moves the point p (rotates and translates): motor.sandwichVec3.
 fn chs_apply_point(m: Motor, p: vec3f) -> vec3f {
   let q = -m.r.yzw;
   let w = m.r.x;
@@ -42,7 +42,7 @@ fn chs_apply_point(m: Motor, p: vec3f) -> vec3f {
   return (rotated + t) / (w * w + qq);
 }
 
-// Composición a·b (primero b, luego a): motor.mul.
+// Composition a·b (first b, then a): motor.mul.
 fn chs_mul(a: Motor, b: Motor) -> Motor {
   let pa = vec4f(-a.r.yzw, a.r.x);
   let pb = vec4f(-b.r.yzw, b.r.x);
@@ -50,7 +50,7 @@ fn chs_mul(a: Motor, b: Motor) -> Motor {
   return Motor(vec4f(p.w, -p.xyz), chs_qmul(pa, b.d) + chs_qmul(a.d, pb));
 }
 
-// Matriz 4×4 (por columnas): motor.toMat4.
+// 4×4 matrix (column-major): motor.toMat4.
 fn chs_to_mat4(m: Motor) -> mat4x4f {
   let q = -m.r.yzw;
   let x = q.x;
@@ -68,14 +68,13 @@ fn chs_to_mat4(m: Motor) -> mat4x4f {
 `;
 
 /**
- * Las mismas funciones en f16 (media precisión: la mitad de memoria y ancho de banda, unos 3
- * dígitos de precisión). Requiere la característica `shader-f16` del dispositivo y poner
- * `enable f16;` al principio del shader, antes de pegar este código. Usa los mismos nombres
- * (`Motor`, `chs_*`) con tipos `vec4h`, así que no se puede incluir junto a `motorWGSL` en el
- * mismo shader.
+ * The same functions in f16 (half precision: half the memory and bandwidth, about 3 digits of
+ * precision). Needs the device feature `shader-f16` and `enable f16;` at the top of the shader,
+ * before this code. It uses the same names (`Motor`, `chs_*`) with `vec4h` types, so it cannot go
+ * in the same shader as `motorWGSL`.
  */
 export const motorWGSLf16 = motorWGSL
   .replaceAll('vec4f', 'vec4h')
   .replaceAll('vec3f', 'vec3h')
   .replaceAll('mat4x4f', 'mat4x4h')
-  .replace('motores de PGA.', 'motores de PGA en f16 (requiere `enable f16;`).');
+  .replace('PGA motors.', 'PGA motors in f16 (needs `enable f16;`).');

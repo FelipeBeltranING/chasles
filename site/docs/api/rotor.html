@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rotor · API reference · chasles</title>
+    <meta name="description" content="Rotations about axes through the origin, in 4 floats." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Documentation">
+          <a href="../../docs/">Guide</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../es/docs/api/rotor.html" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="On this page">
+        <p class="doc-side-title">Modules</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html" aria-current="page">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">On this page</p>
+        <ul class="doc-side-entries">
+          <li><a href="#EPSILON"><code>EPSILON</code></a></li>
+          <li><a href="#create"><code>create</code></a></li>
+          <li><a href="#clone"><code>clone</code></a></li>
+          <li><a href="#copy"><code>copy</code></a></li>
+          <li><a href="#fromValues"><code>fromValues</code></a></li>
+          <li><a href="#set"><code>set</code></a></li>
+          <li><a href="#identity"><code>identity</code></a></li>
+          <li><a href="#fromAxisAngle"><code>fromAxisAngle</code></a></li>
+          <li><a href="#fromQuat"><code>fromQuat</code></a></li>
+          <li><a href="#toQuat"><code>toQuat</code></a></li>
+          <li><a href="#mul"><code>mul</code></a></li>
+          <li><a href="#reverse"><code>reverse</code></a></li>
+          <li><a href="#normalize"><code>normalize</code></a></li>
+          <li><a href="#exp"><code>exp</code></a></li>
+          <li><a href="#log"><code>log</code></a></li>
+          <li><a href="#slerp"><code>slerp</code></a></li>
+          <li><a href="#sandwichPoint"><code>sandwichPoint</code></a></li>
+          <li><a href="#sandwichVec3"><code>sandwichVec3</code></a></li>
+          <li><a href="#sandwichLine"><code>sandwichLine</code></a></li>
+          <li><a href="#sandwichPlane"><code>sandwichPlane</code></a></li>
+          <li><a href="#toMat4"><code>toMat4</code></a></li>
+          <li><a href="#equals"><code>equals</code></a></li>
+          <li><a href="#exactEquals"><code>exactEquals</code></a></li>
+          <li><a href="#str"><code>str</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>rotor</code></h1>
+        <div class="doc-prose"><p>Rotations about axes through the origin, in 4 floats.</p></div>
+        <pre class="doc-code"><code>import { rotor } from 'chasles';</code></pre>
+        <section class="doc-entry" id="EPSILON">
+          <h2><code>EPSILON</code></h2>
+          <pre class="doc-signature"><code>const EPSILON = 0.000001</code></pre>
+          <div class="doc-prose"><p>Default tolerance of <a href="#equals"><code>equals</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="create">
+          <h2><code>create</code></h2>
+          <pre class="doc-signature"><code>function create(): Rotor</code></pre>
+          <div class="doc-prose"><p>Identity rotor (no rotation): [1, 0, 0, 0].</p></div>
+
+        </section>
+        <section class="doc-entry" id="clone">
+          <h2><code>clone</code></h2>
+          <pre class="doc-signature"><code>function clone(a: ReadonlyRotor): Rotor</code></pre>
+          <div class="doc-prose"><p>New copy of <code>a</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="copy">
+          <h2><code>copy</code></h2>
+          <pre class="doc-signature"><code>function copy(out: Rotor, a: ReadonlyRotor): Rotor</code></pre>
+          <div class="doc-prose"><p>Copies <code>a</code> into <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromValues">
+          <h2><code>fromValues</code></h2>
+          <pre class="doc-signature"><code>function fromValues(s: number, e23: number, e31: number, e12: number): Rotor</code></pre>
+          <div class="doc-prose"><p>New rotor [s, e23, e31, e12].</p></div>
+
+        </section>
+        <section class="doc-entry" id="set">
+          <h2><code>set</code></h2>
+          <pre class="doc-signature"><code>function set(out: Rotor, s: number, e23: number, e31: number, e12: number): Rotor</code></pre>
+          <div class="doc-prose"><p>Writes [s, e23, e31, e12] into <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="identity">
+          <h2><code>identity</code></h2>
+          <pre class="doc-signature"><code>function identity(out: Rotor): Rotor</code></pre>
+          <div class="doc-prose"><p>Sets <code>out</code> to the identity.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromAxisAngle">
+          <h2><code>fromAxisAngle</code></h2>
+          <pre class="doc-signature"><code>function fromAxisAngle(out: Rotor, axis: Vec3Like, angle: number): Rotor</code></pre>
+          <div class="doc-prose"><p>Rotation by <code>angle</code> radians about an axis through the origin, with the right-hand rule (like <a href="./motor.html#fromAxisAngle"><code>motor.fromAxisAngle</code></a>). <code>axis</code> must be a unit vector.</p>
+<p>R = cos(θ/2) − sin(θ/2)·(ax·e23 + ay·e31 + az·e12).</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromQuat">
+          <h2><code>fromQuat</code></h2>
+          <pre class="doc-signature"><code>function fromQuat(out: Rotor, q: QuatLike): Rotor</code></pre>
+          <div class="doc-prose"><p>From a quaternion [x, y, z, w] (three.js, glMatrix): [w, −x, −y, −z].</p></div>
+
+        </section>
+        <section class="doc-entry" id="toQuat">
+          <h2><code>toQuat</code></h2>
+          <pre class="doc-signature"><code>function toQuat&lt;T extends OutArray&gt;(out: T, r: ReadonlyRotor): T</code></pre>
+          <div class="doc-prose"><p>To a quaternion [x, y, z, w] (three.js, glMatrix): [−e23, −e31, −e12, s].</p></div>
+
+        </section>
+        <section class="doc-entry" id="mul">
+          <h2><code>mul</code></h2>
+          <pre class="doc-signature"><code>function mul(out: Rotor, a: ReadonlyRotor, b: ReadonlyRotor): Rotor</code></pre>
+          <div class="doc-prose"><p>Composition: <code>out = a·b</code>, which rotates by <code>b</code> first and then by <code>a</code> (like <a href="./motor.html#mul"><code>motor.mul</code></a>). It is the quaternion product. <code>out</code> may be <code>a</code> or <code>b</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="reverse">
+          <h2><code>reverse</code></h2>
+          <pre class="doc-signature"><code>function reverse(out: Rotor, a: ReadonlyRotor): Rotor</code></pre>
+          <div class="doc-prose"><p>Reverse R̃ = [s, −e23, −e31, −e12]: the opposite rotation if the rotor is normalized.</p></div>
+
+        </section>
+        <section class="doc-entry" id="normalize">
+          <h2><code>normalize</code></h2>
+          <pre class="doc-signature"><code>function normalize(out: Rotor, a: ReadonlyRotor): Rotor</code></pre>
+          <div class="doc-prose"><p>Divides by the norm so that |R| = 1. The null rotor gives NaN.</p></div>
+
+        </section>
+        <section class="doc-entry" id="exp">
+          <h2><code>exp</code></h2>
+          <pre class="doc-signature"><code>function exp(out: Rotor, b: ReadonlyLine): Rotor</code></pre>
+          <div class="doc-prose"><p>Exponential of a bivector: uses only its Euclidean part b = [b0, b1, b2] and ignores the moment. With θ = |b|: exp(b) = cos θ + b·sin θ/θ. <a href="#exp"><code>exp(−θ/2 · axis)</code></a> rotates by θ about the axis. It matches <a href="./motor.html#exp"><code>motor.exp</code></a> when the moment is 0.</p></div>
+
+        </section>
+        <section class="doc-entry" id="log">
+          <h2><code>log</code></h2>
+          <pre class="doc-signature"><code>function log(out: Line, r: ReadonlyRotor): Line</code></pre>
+          <div class="doc-prose"><p>Logarithm of a normalized rotor: the line through the origin B = [b | 0, 0, 0] with exp(B) = R. Principal branch (the shorter turn: R and −R are the same rotation). Works at 0 and at π.</p></div>
+
+        </section>
+        <section class="doc-entry" id="slerp">
+          <h2><code>slerp</code></h2>
+          <pre class="doc-signature"><code>function slerp(out: Rotor, a: ReadonlyRotor, b: ReadonlyRotor, t: number): Rotor</code></pre>
+          <div class="doc-prose"><p>Spherical interpolation between two normalized rotors, at constant angular speed and the short way (the usual quaternion slerp, like glMatrix's <code>quat.slerp</code>). It gives the same as `a · exp(t · log(ã · b))<code>. </code>out<code> may be </code>a<code> or </code>b`.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichPoint">
+          <h2><code>sandwichPoint</code></h2>
+          <pre class="doc-signature"><code>function sandwichPoint(out: Point, r: ReadonlyRotor, p: ReadonlyPoint): Point</code></pre>
+          <div class="doc-prose"><p>Sandwich R·P·R̃: rotates the point. It is the exact sandwich even when not normalized: the result is the rotated point with weight |R|²·w, the same point. <code>out</code> may be <code>p</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichVec3">
+          <h2><code>sandwichVec3</code></h2>
+          <pre class="doc-signature"><code>function sandwichVec3&lt;T extends OutArray&gt;(out: T, r: ReadonlyRotor, v: Vec3Like): T</code></pre>
+          <div class="doc-prose"><p>Rotates the vector <code>v</code> = [x, y, z]. Divides by |R|², so there is no need to normalize.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichLine">
+          <h2><code>sandwichLine</code></h2>
+          <pre class="doc-signature"><code>function sandwichLine(out: Line, r: ReadonlyRotor, l: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Sandwich R·L·R̃: rotates the line (the direction and the moment alike). Exact also when not normalized (the result is multiplied by |R|²). <code>out</code> may be <code>l</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichPlane">
+          <h2><code>sandwichPlane</code></h2>
+          <pre class="doc-signature"><code>function sandwichPlane(out: Plane, r: ReadonlyRotor, p: ReadonlyPlane): Plane</code></pre>
+          <div class="doc-prose"><p>Sandwich R·p·R̃: rotates the plane (the normal rotates and the distance to the origin stays). Exact also when not normalized (the result is multiplied by |R|²). <code>out</code> may be <code>p</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="toMat4">
+          <h2><code>toMat4</code></h2>
+          <pre class="doc-signature"><code>function toMat4&lt;T extends OutArray&gt;(out: T, r: ReadonlyRotor): T</code></pre>
+          <div class="doc-prose"><p>Column-major 4×4 matrix that does the same as <a href="#sandwichPoint"><code>sandwichPoint</code></a> (the usual rotation matrix if the rotor is normalized; last entry = |R|²).</p></div>
+
+        </section>
+        <section class="doc-entry" id="equals">
+          <h2><code>equals</code></h2>
+          <pre class="doc-signature"><code>function equals(a: ReadonlyRotor, b: ReadonlyRotor, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>Do they match component by component, with a relative tolerance (like glMatrix)?</p></div>
+
+        </section>
+        <section class="doc-entry" id="exactEquals">
+          <h2><code>exactEquals</code></h2>
+          <pre class="doc-signature"><code>function exactEquals(a: ReadonlyRotor, b: ReadonlyRotor): boolean</code></pre>
+          <div class="doc-prose"><p>Are the four numbers exactly equal?</p></div>
+
+        </section>
+        <section class="doc-entry" id="str">
+          <h2><code>str</code></h2>
+          <pre class="doc-signature"><code>function str(a: ReadonlyRotor): string</code></pre>
+          <div class="doc-prose"><p>Readable text: "Rotor(s, e23, e31, e12)".</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+  </body>
+</html>

@@ -35,6 +35,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # La referencia de la API del sitio sale de dist/: comprueba que está al día y traducida.
+      - run: npm run docs:check
 
   # Un único check estable ("ci") para la regla de protección de main,
   # aunque cambien las versiones de Node de la matriz.

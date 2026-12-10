@@ -5,34 +5,40 @@
 
 declare const kind: unique symbol;
 
-/** Float32Array marcado con el nombre del tipo PGA que contiene. */
+/** Float32Array tagged with the name of the PGA type it holds. */
 export type Tagged<K extends string> = Float32Array & { readonly [kind]: K };
 
-/** Motor (movimiento rígido), 8 floats: `s, e23, e31, e12 | e01, e02, e03, e0123`. */
+/** Motor (rigid motion), 8 floats: `s, e23, e31, e12 | e01, e02, e03, e0123`. */
 export type Motor = Tagged<'Motor'>;
-/** Rotor (rotación alrededor de una recta por el origen), 4 floats: `s, e23, e31, e12`. */
+/** Rotor (rotation about a line through the origin), 4 floats: `s, e23, e31, e12`. */
 export type Rotor = Tagged<'Rotor'>;
-/** Traslador, 3 floats: `e01, e02, e03` (el escalar vale 1 implícitamente). */
+/** Translator, 3 floats: `e01, e02, e03` (the scalar is 1, implicitly). */
 export type Translator = Tagged<'Translator'>;
-/** Punto, 4 floats: `e032, e013, e021, e123` = `[x, y, z, w]`. */
+/** Point, 4 floats: `e032, e013, e021, e123` = `[x, y, z, w]`. */
 export type Point = Tagged<'Point'>;
-/** Recta o bivector general, 6 floats: `e23, e31, e12 | e01, e02, e03`. */
+/** Line or general bivector, 6 floats: `e23, e31, e12 | e01, e02, e03`. */
 export type Line = Tagged<'Line'>;
-/** Plano, 4 floats: `e1, e2, e3, e0` = `[a, b, c, d]` con `ax + by + cz + d = 0`. */
+/** Plane, 4 floats: `e1, e2, e3, e0` = `[a, b, c, d]` with `ax + by + cz + d = 0`. */
 export type Plane = Tagged<'Plane'>;
 
+/** A `Motor` that the function only reads. */
 export type ReadonlyMotor = Readonly<Motor>;
+/** A `Rotor` that the function only reads. */
 export type ReadonlyRotor = Readonly<Rotor>;
+/** A `Translator` that the function only reads. */
 export type ReadonlyTranslator = Readonly<Translator>;
+/** A `Point` that the function only reads. */
 export type ReadonlyPoint = Readonly<Point>;
+/** A `Line` that the function only reads. */
 export type ReadonlyLine = Readonly<Line>;
+/** A `Plane` that the function only reads. */
 export type ReadonlyPlane = Readonly<Plane>;
 
-/** `[x, y, z]`: glMatrix vec3, `Vector3.toArray()` de three.js o un array normal. */
+/** `[x, y, z]`: a glMatrix vec3, three.js's `Vector3.toArray()` or a plain array. */
 export type Vec3Like = ArrayLike<number>;
 /** `[x, y, z, w]`. */
 export type QuatLike = ArrayLike<number>;
-/** 16 números, por columnas. */
+/** 16 numbers, column-major. */
 export type Mat4Like = ArrayLike<number>;
-/** Cualquier destino indexable donde escribir números. */
+/** Any indexable target to write numbers into. */
 export type OutArray = { [i: number]: number };

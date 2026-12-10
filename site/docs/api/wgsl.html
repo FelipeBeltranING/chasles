@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>wgsl · API reference · chasles</title>
+    <meta name="description" content="The motor in WGSL, for WebGPU, in f32 and f16." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Documentation">
+          <a href="../../docs/">Guide</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../es/docs/api/wgsl.html" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="On this page">
+        <p class="doc-side-title">Modules</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html" aria-current="page">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">On this page</p>
+        <ul class="doc-side-entries">
+          <li><a href="#motorWGSL"><code>motorWGSL</code></a></li>
+          <li><a href="#motorWGSLf16"><code>motorWGSLf16</code></a></li>
+          <li><a href="#chs_qmul"><code>chs_qmul</code></a></li>
+          <li><a href="#chs_to_quat"><code>chs_to_quat</code></a></li>
+          <li><a href="#chs_apply_direction"><code>chs_apply_direction</code></a></li>
+          <li><a href="#chs_apply_point"><code>chs_apply_point</code></a></li>
+          <li><a href="#chs_mul"><code>chs_mul</code></a></li>
+          <li><a href="#chs_to_mat4"><code>chs_to_mat4</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>wgsl</code></h1>
+        <div class="doc-prose"><p>The motor in WGSL, for WebGPU, in f32 and f16.</p></div>
+        <pre class="doc-code"><code>import { motorWGSL, motorWGSLf16 } from 'chasles/wgsl';</code></pre>
+        <section class="doc-entry" id="motorWGSL">
+          <h2><code>motorWGSL</code></h2>
+          <pre class="doc-signature"><code>const motorWGSL: string</code></pre>
+          <div class="doc-prose"><p>The motor functions in WGSL, in f32, prefixed <code>chs_</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="motorWGSLf16">
+          <h2><code>motorWGSLf16</code></h2>
+          <pre class="doc-signature"><code>const motorWGSLf16: string</code></pre>
+          <div class="doc-prose"><p>The same functions in f16 (half precision: half the memory and bandwidth, about 3 digits of precision). Needs the device feature <code>shader-f16</code> and <code>enable f16;</code> at the top of the shader, before this code. It uses the same names (<code>Motor</code>, <code>chs_*</code>) with <code>vec4h</code> types, so it cannot go in the same shader as <a href="#motorWGSL"><code>motorWGSL</code></a>.</p></div>
+
+        </section>
+        <h2 class="doc-group">Shader functions</h2>
+        <div class="doc-prose"><p>Functions inside the shader code. Paste the string before your own functions; every name starts with <code>chs_</code>.</p></div>
+        <section class="doc-entry" id="chs_qmul">
+          <h2><code>chs_qmul</code></h2>
+          <pre class="doc-signature"><code>fn chs_qmul(a: vec4f, b: vec4f) -&gt; vec4f</code></pre>
+          <div class="doc-prose"><p>Product of quaternions stored as (x, y, z, w).</p></div>
+        </section>
+        <section class="doc-entry" id="chs_to_quat">
+          <h2><code>chs_to_quat</code></h2>
+          <pre class="doc-signature"><code>fn chs_to_quat(m: Motor) -&gt; vec4f</code></pre>
+          <div class="doc-prose"><p>Quaternion (x, y, z, w) of the rotation, like motor.getRotor + rotor.toQuat.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_apply_direction">
+          <h2><code>chs_apply_direction</code></h2>
+          <pre class="doc-signature"><code>fn chs_apply_direction(m: Motor, v: vec3f) -&gt; vec3f</code></pre>
+          <div class="doc-prose"><p>Rotates the direction v without translating it (also for normals): motor.sandwichDirection.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_apply_point">
+          <h2><code>chs_apply_point</code></h2>
+          <pre class="doc-signature"><code>fn chs_apply_point(m: Motor, p: vec3f) -&gt; vec3f</code></pre>
+          <div class="doc-prose"><p>Moves the point p (rotates and translates): motor.sandwichVec3.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_mul">
+          <h2><code>chs_mul</code></h2>
+          <pre class="doc-signature"><code>fn chs_mul(a: Motor, b: Motor) -&gt; Motor</code></pre>
+          <div class="doc-prose"><p>Composition a·b (first b, then a): motor.mul.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_to_mat4">
+          <h2><code>chs_to_mat4</code></h2>
+          <pre class="doc-signature"><code>fn chs_to_mat4(m: Motor) -&gt; mat4x4f</code></pre>
+          <div class="doc-prose"><p>4×4 matrix (column-major): motor.toMat4.</p></div>
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+  </body>
+</html>

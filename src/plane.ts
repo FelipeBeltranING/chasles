@@ -12,30 +12,30 @@ import type {
   Vec3Like,
 } from './types.js';
 
-/** Tolerancia por defecto de `equals`. */
+/** Default tolerance of `equals`. */
 export const EPSILON = 1e-6;
 
-/** Vector nulo [0, 0, 0, 0]. No es un plano: rellénalo. */
+/** Null vector [0, 0, 0, 0]. It is not a plane: fill it in. */
 export function create(): Plane {
   return new Float32Array(4) as Plane;
 }
 
-/** Copia nueva de `a`. */
+/** New copy of `a`. */
 export function clone(a: ReadonlyPlane): Plane {
   return new Float32Array(a) as Plane;
 }
 
-/** Copia `a` en `out`. */
+/** Copies `a` into `out`. */
 export function copy(out: Plane, a: ReadonlyPlane): Plane {
   return set(out, a[0] ?? 0, a[1] ?? 0, a[2] ?? 0, a[3] ?? 0);
 }
 
-/** Plano nuevo ax + by + cz + d = 0. */
+/** New plane ax + by + cz + d = 0. */
 export function fromValues(a: number, b: number, c: number, d: number): Plane {
   return set(new Float32Array(4) as Plane, a, b, c, d);
 }
 
-/** Escribe [a, b, c, d] en `out`. */
+/** Writes [a, b, c, d] into `out`. */
 export function set(out: Plane, a: number, b: number, c: number, d: number): Plane {
   out[0] = a;
   out[1] = b;
@@ -44,7 +44,7 @@ export function set(out: Plane, a: number, b: number, c: number, d: number): Pla
   return out;
 }
 
-/** Plano con normal `n` que pasa por el punto `p`: [n, −n·p]. */
+/** Plane with normal `n` through the point `p`: [n, −n·p]. */
 export function fromNormalAndPoint(out: Plane, n: Vec3Like, p: Vec3Like): Plane {
   const nx = n[0] ?? 0;
   const ny = n[1] ?? 0;
@@ -53,10 +53,10 @@ export function fromNormalAndPoint(out: Plane, n: Vec3Like, p: Vec3Like): Plane 
 }
 
 /**
- * Plano que pasa por la recta `l` y el punto `p`: `l ∨ P` (Cheat Sheet, "join line and point
- * in plane"). Con la recta [d | m] da [d × x + w·m, −m·x]: la normal es d × (x − q) para
- * cualquier punto q de la recta; por ejemplo, el eje X y el punto (0, 1, 0) dan el plano z = 0
- * con normal +Z. Sin normalizar; todo 0 si el punto está en la recta.
+ * Plane through the line `l` and the point `p`: `l ∨ P` (Cheat Sheet, "join line and point in
+ * plane"). With the line [d | m] it gives [d × x + w·m, −m·x]: the normal is d × (x − q) for any
+ * point q on the line; for example, the X axis and the point (0, 1, 0) give the plane z = 0 with
+ * normal +Z. Not normalized; all 0 if the point is on the line.
  */
 export function joinLinePoint(out: Plane, l: ReadonlyLine, p: ReadonlyPoint): Plane {
   const dx = l[0] ?? 0;
@@ -79,11 +79,11 @@ export function joinLinePoint(out: Plane, l: ReadonlyLine, p: ReadonlyPoint): Pl
 }
 
 /**
- * Plano por tres puntos, con la normal por la regla de la mano derecha: si ves a → b → c en
- * sentido antihorario, la normal apunta hacia ti (como `Plane.setFromCoplanarPoints` de
- * three.js). Para puntos con w = 1 es n = (b − a) × (c − a), d = −a·(b × c).
- * Es `joinLinePoint(join(a, b), c)`, es decir `c ∨ b ∨ a` con nuestra convención de ∨
- * (ver `line.join`). Sin normalizar; todo 0 si los puntos están alineados.
+ * Plane through three points, with the normal by the right-hand rule: if you see a → b → c
+ * counterclockwise, the normal points towards you (like three.js's `Plane.setFromCoplanarPoints`).
+ * For points with w = 1 it is n = (b − a) × (c − a), d = −a·(b × c). It is `joinLinePoint(join(a,
+ * b), c)`, that is `c ∨ b ∨ a` with our convention for ∨ (see `line.join`). Not normalized; all 0
+ * if the points are collinear.
  */
 export function join(out: Plane, a: ReadonlyPoint, b: ReadonlyPoint, c: ReadonlyPoint): Plane {
   const ax = a[0] ?? 0;
@@ -115,8 +115,8 @@ export function join(out: Plane, a: ReadonlyPoint, b: ReadonlyPoint, c: Readonly
 }
 
 /**
- * Divide entre |n| para que la normal sea unitaria. Sigue siendo el mismo plano, y así
- * `signedDistance` y d son distancias de verdad. El plano ideal (n = 0) da ±Infinity o NaN.
+ * Divides by |n| so that the normal is a unit vector. It is still the same plane, and
+ * `signedDistance` and d become true distances. The ideal plane (n = 0) gives ±Infinity or NaN.
  */
 export function normalize(out: Plane, p: ReadonlyPlane): Plane {
   const a = p[0] ?? 0;
@@ -126,12 +126,12 @@ export function normalize(out: Plane, p: ReadonlyPlane): Plane {
   return set(out, a * inv, b * inv, c * inv, (p[3] ?? 0) * inv);
 }
 
-/** El mismo plano mirando al otro lado: [−a, −b, −c, −d]. */
+/** The same plane facing the other way: [−a, −b, −c, −d]. */
 export function flip(out: Plane, p: ReadonlyPlane): Plane {
   return set(out, -(p[0] ?? 0), -(p[1] ?? 0), -(p[2] ?? 0), -(p[3] ?? 0));
 }
 
-/** Normal n = [a, b, c] (sin normalizar). */
+/** Normal n = [a, b, c] (not normalized). */
 export function getNormal<T extends OutArray>(out: T, p: ReadonlyPlane): T {
   out[0] = p[0] ?? 0;
   out[1] = p[1] ?? 0;
@@ -140,9 +140,9 @@ export function getNormal<T extends OutArray>(out: T, p: ReadonlyPlane): T {
 }
 
 /**
- * Distancia con signo del punto al plano: positiva en el lado hacia el que apunta la normal.
- * Es `P̂ ∨ p̂` de la Cheat Sheet ("oriented distance P to p"). Acepta plano y punto sin
- * normalizar: (n·x + d·w) / (w·|n|). Con un punto ideal da ±Infinity o NaN.
+ * Signed distance from the point to the plane: positive on the side the normal points to. It is the
+ * Cheat Sheet's `P̂ ∨ p̂` ("oriented distance P to p"). Accepts a plane and a point that are not
+ * normalized: (n·x + d·w) / (w·|n|). An ideal point gives ±Infinity or NaN.
  */
 export function signedDistance(p: ReadonlyPlane, pt: ReadonlyPoint): number {
   const a = p[0] ?? 0;
@@ -155,7 +155,7 @@ export function signedDistance(p: ReadonlyPlane, pt: ReadonlyPoint): number {
   );
 }
 
-/** ¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)? */
+/** Do they match component by component, with a relative tolerance (like glMatrix)? */
 export function equals(a: ReadonlyPlane, b: ReadonlyPlane, epsilon = EPSILON): boolean {
   for (let i = 0; i < 4; i++) {
     const x = a[i] ?? 0;
@@ -165,12 +165,12 @@ export function equals(a: ReadonlyPlane, b: ReadonlyPlane, epsilon = EPSILON): b
   return true;
 }
 
-/** ¿Son exactamente iguales los cuatro números? */
+/** Are the four numbers exactly equal? */
 export function exactEquals(a: ReadonlyPlane, b: ReadonlyPlane): boolean {
   return a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
 }
 
-/** Texto legible: "Plane(a, b, c, d)". */
+/** Readable text: "Plane(a, b, c, d)". */
 export function str(a: ReadonlyPlane): string {
   return `Plane(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]})`;
 }

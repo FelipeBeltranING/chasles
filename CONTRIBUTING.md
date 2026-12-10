@@ -62,8 +62,10 @@ browser. Serve the repository root with any static server, for example
   of Klein / bivector.net. The README's [Conventions](README.md#conventions) and `docs/API.md` have
   the details.
 - **Style:** Biome, with 2 spaces, single quotes and 100 columns. Run `npm run format`.
-- Comments, test names and `docs/` are written in Spanish. Keep new ones in Spanish if you can;
-  English is fine too.
+- The doc comments of exported functions and types are in English: editors show them, and the
+  website's API reference is generated from them. Their Spanish versions are in
+  `scripts/api-docs.es.json`. Other comments, test names and `docs/` are written in Spanish; keep
+  new ones in Spanish if you can, English is fine too.
 
 ## Tests
 
@@ -84,8 +86,10 @@ Explain why it is faster, or say plainly that the cause is unknown.
 
 1. Create a branch from `main` and make one change per PR.
 2. Make `npm run check` pass. CI runs the same steps on Node 22 and 24.
-3. If the public API changes, update `docs/API.md`, both READMEs and the `## Unreleased` section at
-   the top of [`CHANGELOG.md`](CHANGELOG.md). Create that section if it is missing.
+3. If the public API changes, update `docs/API.md`, both READMEs, the Spanish text in
+   `scripts/api-docs.es.json` and the `## Unreleased` section at the top of
+   [`CHANGELOG.md`](CHANGELOG.md) (create it if it is missing). Then run `npm run docs:api` and
+   commit the regenerated pages in `site/docs/api/` and `site/es/docs/api/`.
 4. Start each commit message with a short prefix such as `feat`, `fix`, `perf`, `docs`, `test`,
    `bench` or `build`, for example `fix(line): sign of the meet with an ideal plane`.
 

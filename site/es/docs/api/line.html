@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>line · Referencia de la API · chasles</title>
+    <meta name="description" content="Rectas por dos puntos o dos planos, con distancias y ángulos." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="Inicio de chasles">chasles</a>
+        <nav class="doc-nav" aria-label="Documentación">
+          <a href="../../docs/">Guía</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../../docs/api/line.html" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="En esta página">
+        <p class="doc-side-title">Módulos</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html" aria-current="page">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">En esta página</p>
+        <ul class="doc-side-entries">
+          <li><a href="#EPSILON"><code>EPSILON</code></a></li>
+          <li><a href="#create"><code>create</code></a></li>
+          <li><a href="#clone"><code>clone</code></a></li>
+          <li><a href="#copy"><code>copy</code></a></li>
+          <li><a href="#fromValues"><code>fromValues</code></a></li>
+          <li><a href="#set"><code>set</code></a></li>
+          <li><a href="#join"><code>join</code></a></li>
+          <li><a href="#meet"><code>meet</code></a></li>
+          <li><a href="#fromPointDirection"><code>fromPointDirection</code></a></li>
+          <li><a href="#axisX"><code>axisX</code></a></li>
+          <li><a href="#axisY"><code>axisY</code></a></li>
+          <li><a href="#axisZ"><code>axisZ</code></a></li>
+          <li><a href="#normalize"><code>normalize</code></a></li>
+          <li><a href="#getDirection"><code>getDirection</code></a></li>
+          <li><a href="#getMoment"><code>getMoment</code></a></li>
+          <li><a href="#scale"><code>scale</code></a></li>
+          <li><a href="#add"><code>add</code></a></li>
+          <li><a href="#distanceToPoint"><code>distanceToPoint</code></a></li>
+          <li><a href="#angle"><code>angle</code></a></li>
+          <li><a href="#equals"><code>equals</code></a></li>
+          <li><a href="#exactEquals"><code>exactEquals</code></a></li>
+          <li><a href="#str"><code>str</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>line</code></h1>
+        <div class="doc-prose"><p>Rectas por dos puntos o dos planos, con distancias y ángulos.</p></div>
+        <pre class="doc-code"><code>import { line } from 'chasles';</code></pre>
+        <section class="doc-entry" id="EPSILON">
+          <h2><code>EPSILON</code></h2>
+          <pre class="doc-signature"><code>const EPSILON = 0.000001</code></pre>
+          <div class="doc-prose"><p>Tolerancia por defecto de <a href="#equals"><code>equals</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="create">
+          <h2><code>create</code></h2>
+          <pre class="doc-signature"><code>function create(): Line</code></pre>
+          <div class="doc-prose"><p>Bivector nulo [0, 0, 0 | 0, 0, 0]: el neutro de <a href="#add"><code>add</code></a>. No es una recta: rellénalo.</p></div>
+
+        </section>
+        <section class="doc-entry" id="clone">
+          <h2><code>clone</code></h2>
+          <pre class="doc-signature"><code>function clone(a: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Copia nueva de <code>a</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="copy">
+          <h2><code>copy</code></h2>
+          <pre class="doc-signature"><code>function copy(out: Line, a: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Copia <code>a</code> en <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromValues">
+          <h2><code>fromValues</code></h2>
+          <pre class="doc-signature"><code>function fromValues(dx: number, dy: number, dz: number, mx: number, my: number, mz: number): Line</code></pre>
+          <div class="doc-prose"><p>Recta nueva [dx, dy, dz | mx, my, mz].</p></div>
+
+        </section>
+        <section class="doc-entry" id="set">
+          <h2><code>set</code></h2>
+          <pre class="doc-signature"><code>function set(out: Line, dx: number, dy: number, dz: number, mx: number, my: number, mz: number): Line</code></pre>
+          <div class="doc-prose"><p>Escribe [dx, dy, dz | mx, my, mz] en <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="join">
+          <h2><code>join</code></h2>
+          <pre class="doc-signature"><code>function join(out: Line, a: ReadonlyPoint, b: ReadonlyPoint): Line</code></pre>
+          <div class="doc-prose"><p>Recta que pasa por <code>a</code> y por <code>b</code>, orientada de <code>a</code> hacia <code>b</code>: d = w_a·b − w_b·a, m = a × b (con los x, y, z sin dividir). Es <code>b ∨ a</code> de la Cheat Sheet: el signo de ∨ es una convención, y con la nuestra <code>a ∨ b</code> apuntaría de b hacia a. Si <code>b</code> es un punto ideal, da la recta que sale de <code>a</code> en esa dirección. Sin normalizar: |d| = distancia · |w_a·w_b|.</p></div>
+
+        </section>
+        <section class="doc-entry" id="meet">
+          <h2><code>meet</code></h2>
+          <pre class="doc-signature"><code>function meet(out: Line, a: ReadonlyPlane, b: ReadonlyPlane): Line</code></pre>
+          <div class="doc-prose"><p>Recta donde se cortan dos planos: <code>a ∧ b</code> (Cheat Sheet, "meet planes in line"). Con los planos [n, δ] da d = n_a × n_b y m = δ_a·n_b − δ_b·n_a. Si los planos son paralelos, d = 0: es una recta ideal (la del horizonte común).</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromPointDirection">
+          <h2><code>fromPointDirection</code></h2>
+          <pre class="doc-signature"><code>function fromPointDirection(out: Line, p: ReadonlyPoint, dir: Vec3Like): Line</code></pre>
+          <div class="doc-prose"><p>Recta que pasa por <code>p</code> con dirección <code>dir</code>: [dir | (p/w) × dir]. Igual que <a href="#join"><code>join(p, direction(dir))</code></a> pero con p normalizado, así que |d| = |dir|.</p></div>
+
+        </section>
+        <section class="doc-entry" id="axisX">
+          <h2><code>axisX</code></h2>
+          <pre class="doc-signature"><code>function axisX(out: Line): Line</code></pre>
+          <div class="doc-prose"><p>Eje X por el origen, hacia +X: [1, 0, 0 | 0, 0, 0] (= e23).</p></div>
+
+        </section>
+        <section class="doc-entry" id="axisY">
+          <h2><code>axisY</code></h2>
+          <pre class="doc-signature"><code>function axisY(out: Line): Line</code></pre>
+          <div class="doc-prose"><p>Eje Y por el origen, hacia +Y: [0, 1, 0 | 0, 0, 0] (= e31).</p></div>
+
+        </section>
+        <section class="doc-entry" id="axisZ">
+          <h2><code>axisZ</code></h2>
+          <pre class="doc-signature"><code>function axisZ(out: Line): Line</code></pre>
+          <div class="doc-prose"><p>Eje Z por el origen, hacia +Z: [0, 0, 1 | 0, 0, 0] (= e12).</p></div>
+
+        </section>
+        <section class="doc-entry" id="normalize">
+          <h2><code>normalize</code></h2>
+          <pre class="doc-signature"><code>function normalize(out: Line, l: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Divide entre |d| para que la dirección sea unitaria (la "normalize line" de la Cheat Sheet). Sigue siendo la misma recta. Una recta ideal (d = 0) da ±Infinity o NaN.</p></div>
+
+        </section>
+        <section class="doc-entry" id="getDirection">
+          <h2><code>getDirection</code></h2>
+          <pre class="doc-signature"><code>function getDirection&lt;T extends OutArray&gt;(out: T, l: ReadonlyLine): T</code></pre>
+          <div class="doc-prose"><p>Dirección d = [e23, e31, e12].</p></div>
+
+        </section>
+        <section class="doc-entry" id="getMoment">
+          <h2><code>getMoment</code></h2>
+          <pre class="doc-signature"><code>function getMoment&lt;T extends OutArray&gt;(out: T, l: ReadonlyLine): T</code></pre>
+          <div class="doc-prose"><p>Momento m = [e01, e02, e03] (= q × d para cualquier punto q de la recta).</p></div>
+
+        </section>
+        <section class="doc-entry" id="scale">
+          <h2><code>scale</code></h2>
+          <pre class="doc-signature"><code>function scale(out: Line, l: ReadonlyLine, s: number): Line</code></pre>
+          <div class="doc-prose"><p>Multiplica los seis números por <code>s</code>. Útil para <a href="./motor.html#exp"><code>motor.exp</code></a>: exp(scale(L, −θ/2)).</p></div>
+
+        </section>
+        <section class="doc-entry" id="add">
+          <h2><code>add</code></h2>
+          <pre class="doc-signature"><code>function add(out: Line, a: ReadonlyLine, b: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Suma de bivectores. Ojo: la suma de dos rectas en general no es una recta (d·m ≠ 0), sino un tornillo; sirve para <a href="./motor.html#exp"><code>motor.exp</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="distanceToPoint">
+          <h2><code>distanceToPoint</code></h2>
+          <pre class="doc-signature"><code>function distanceToPoint(l: ReadonlyLine, p: ReadonlyPoint): number</code></pre>
+          <div class="doc-prose"><p>Distancia de un punto a la recta: <code>‖P̂ ∨ L̂‖</code> (la norma del plano que los une, Cheat Sheet). Acepta recta y punto sin normalizar: |x × d − w·m| / (|w|·|d|). Siempre ≥ 0.</p></div>
+
+        </section>
+        <section class="doc-entry" id="angle">
+          <h2><code>angle</code></h2>
+          <pre class="doc-signature"><code>function angle(a: ReadonlyLine, b: ReadonlyLine): number</code></pre>
+          <div class="doc-prose"><p>Ángulo entre las direcciones de dos rectas, de 0 a π (0 si apuntan igual, π si al revés). Es el de la Cheat Sheet: cos θ = −L̂₁·L̂₂, con el signo − porque una recta normalizada cumple L̂² = −1. Se calcula con atan2 para no perder precisión cerca de 0 y de π. No mira dónde están las rectas: dos rectas que se cruzan sin cortarse también tienen ángulo.</p></div>
+
+        </section>
+        <section class="doc-entry" id="equals">
+          <h2><code>equals</code></h2>
+          <pre class="doc-signature"><code>function equals(a: ReadonlyLine, b: ReadonlyLine, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)?</p></div>
+
+        </section>
+        <section class="doc-entry" id="exactEquals">
+          <h2><code>exactEquals</code></h2>
+          <pre class="doc-signature"><code>function exactEquals(a: ReadonlyLine, b: ReadonlyLine): boolean</code></pre>
+          <div class="doc-prose"><p>¿Son exactamente iguales los seis números?</p></div>
+
+        </section>
+        <section class="doc-entry" id="str">
+          <h2><code>str</code></h2>
+          <pre class="doc-signature"><code>function str(a: ReadonlyLine): string</code></pre>
+          <div class="doc-prose"><p>Texto legible: "Line(dx, dy, dz | mx, my, mz)".</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>Licencia MIT · Felipe Beltrán</p></footer>
+  </body>
+</html>

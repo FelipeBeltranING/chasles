@@ -13,25 +13,27 @@ import type {
   Vec3Like,
 } from './types.js';
 
-/** Tolerancia por defecto de `equals`. */
+/** Default tolerance of `equals`. */
 export const EPSILON = 1e-6;
 
-/** Bivector nulo [0, 0, 0 | 0, 0, 0]: el neutro de `add`. No es una recta: rellénalo. */
+/**
+ * Null bivector [0, 0, 0 | 0, 0, 0]: the neutral element of `add`. It is not a line: fill it in.
+ */
 export function create(): Line {
   return new Float32Array(6) as Line;
 }
 
-/** Copia nueva de `a`. */
+/** New copy of `a`. */
 export function clone(a: ReadonlyLine): Line {
   return new Float32Array(a) as Line;
 }
 
-/** Copia `a` en `out`. */
+/** Copies `a` into `out`. */
 export function copy(out: Line, a: ReadonlyLine): Line {
   return set(out, a[0] ?? 0, a[1] ?? 0, a[2] ?? 0, a[3] ?? 0, a[4] ?? 0, a[5] ?? 0);
 }
 
-/** Recta nueva [dx, dy, dz | mx, my, mz]. */
+/** New line [dx, dy, dz | mx, my, mz]. */
 export function fromValues(
   dx: number,
   dy: number,
@@ -43,7 +45,7 @@ export function fromValues(
   return set(new Float32Array(6) as Line, dx, dy, dz, mx, my, mz);
 }
 
-/** Escribe [dx, dy, dz | mx, my, mz] en `out`. */
+/** Writes [dx, dy, dz | mx, my, mz] into `out`. */
 export function set(
   out: Line,
   dx: number,
@@ -63,10 +65,10 @@ export function set(
 }
 
 /**
- * Recta que pasa por `a` y por `b`, orientada de `a` hacia `b`: d = w_a·b − w_b·a, m = a × b
- * (con los x, y, z sin dividir). Es `b ∨ a` de la Cheat Sheet: el signo de ∨ es una
- * convención, y con la nuestra `a ∨ b` apuntaría de b hacia a. Si `b` es un punto ideal, da
- * la recta que sale de `a` en esa dirección. Sin normalizar: |d| = distancia · |w_a·w_b|.
+ * Line through `a` and `b`, oriented from `a` towards `b`: d = w_a·b − w_b·a, m = a × b (with x, y,
+ * z not divided by w). It is the Cheat Sheet's `b ∨ a`: the sign of ∨ is a convention, and with
+ * ours `a ∨ b` would point from b towards a. If `b` is an ideal point, it gives the line leaving
+ * `a` in that direction. Not normalized: |d| = distance · |w_a·w_b|.
  */
 export function join(out: Line, a: ReadonlyPoint, b: ReadonlyPoint): Line {
   const ax = a[0] ?? 0;
@@ -89,9 +91,9 @@ export function join(out: Line, a: ReadonlyPoint, b: ReadonlyPoint): Line {
 }
 
 /**
- * Recta donde se cortan dos planos: `a ∧ b` (Cheat Sheet, "meet planes in line").
- * Con los planos [n, δ] da d = n_a × n_b y m = δ_a·n_b − δ_b·n_a. Si los planos son paralelos,
- * d = 0: es una recta ideal (la del horizonte común).
+ * Line where two planes cross: `a ∧ b` (Cheat Sheet, "meet planes in line"). With the planes [n, δ]
+ * it gives d = n_a × n_b and m = δ_a·n_b − δ_b·n_a. If the planes are parallel, d = 0: it is an
+ * ideal line (their common horizon).
  */
 export function meet(out: Line, a: ReadonlyPlane, b: ReadonlyPlane): Line {
   const a1 = a[0] ?? 0;
@@ -114,8 +116,8 @@ export function meet(out: Line, a: ReadonlyPlane, b: ReadonlyPlane): Line {
 }
 
 /**
- * Recta que pasa por `p` con dirección `dir`: [dir | (p/w) × dir]. Igual que
- * `join(p, direction(dir))` pero con p normalizado, así que |d| = |dir|.
+ * Line through `p` with direction `dir`: [dir | (p/w) × dir]. The same as `join(p, direction(dir))`
+ * but with p normalized, so |d| = |dir|.
  */
 export function fromPointDirection(out: Line, p: ReadonlyPoint, dir: Vec3Like): Line {
   const inv = 1 / (p[3] ?? 0);
@@ -128,31 +130,31 @@ export function fromPointDirection(out: Line, p: ReadonlyPoint, dir: Vec3Like): 
   return set(out, dx, dy, dz, py * dz - pz * dy, pz * dx - px * dz, px * dy - py * dx);
 }
 
-/** Eje X por el origen, hacia +X: [1, 0, 0 | 0, 0, 0] (= e23). */
+/** X axis through the origin, towards +X: [1, 0, 0 | 0, 0, 0] (= e23). */
 export function axisX(out: Line): Line {
   return set(out, 1, 0, 0, 0, 0, 0);
 }
 
-/** Eje Y por el origen, hacia +Y: [0, 1, 0 | 0, 0, 0] (= e31). */
+/** Y axis through the origin, towards +Y: [0, 1, 0 | 0, 0, 0] (= e31). */
 export function axisY(out: Line): Line {
   return set(out, 0, 1, 0, 0, 0, 0);
 }
 
-/** Eje Z por el origen, hacia +Z: [0, 0, 1 | 0, 0, 0] (= e12). */
+/** Z axis through the origin, towards +Z: [0, 0, 1 | 0, 0, 0] (= e12). */
 export function axisZ(out: Line): Line {
   return set(out, 0, 0, 1, 0, 0, 0);
 }
 
 /**
- * Divide entre |d| para que la dirección sea unitaria (la "normalize line" de la Cheat Sheet).
- * Sigue siendo la misma recta. Una recta ideal (d = 0) da ±Infinity o NaN.
+ * Divides by |d| so that the direction is a unit vector (the Cheat Sheet's "normalize line"). It is
+ * still the same line. An ideal line (d = 0) gives ±Infinity or NaN.
  */
 export function normalize(out: Line, l: ReadonlyLine): Line {
   const inv = 1 / Math.hypot(l[0] ?? 0, l[1] ?? 0, l[2] ?? 0);
   return scale(out, l, inv);
 }
 
-/** Dirección d = [e23, e31, e12]. */
+/** Direction d = [e23, e31, e12]. */
 export function getDirection<T extends OutArray>(out: T, l: ReadonlyLine): T {
   out[0] = l[0] ?? 0;
   out[1] = l[1] ?? 0;
@@ -160,7 +162,7 @@ export function getDirection<T extends OutArray>(out: T, l: ReadonlyLine): T {
   return out;
 }
 
-/** Momento m = [e01, e02, e03] (= q × d para cualquier punto q de la recta). */
+/** Moment m = [e01, e02, e03] (= q × d for any point q on the line). */
 export function getMoment<T extends OutArray>(out: T, l: ReadonlyLine): T {
   out[0] = l[3] ?? 0;
   out[1] = l[4] ?? 0;
@@ -168,7 +170,7 @@ export function getMoment<T extends OutArray>(out: T, l: ReadonlyLine): T {
   return out;
 }
 
-/** Multiplica los seis números por `s`. Útil para `motor.exp`: exp(scale(L, −θ/2)). */
+/** Multiplies the six numbers by `s`. Useful for `motor.exp`: exp(scale(L, −θ/2)). */
 export function scale(out: Line, l: ReadonlyLine, s: number): Line {
   return set(
     out,
@@ -182,8 +184,8 @@ export function scale(out: Line, l: ReadonlyLine, s: number): Line {
 }
 
 /**
- * Suma de bivectores. Ojo: la suma de dos rectas en general no es una recta (d·m ≠ 0), sino
- * un tornillo; sirve para `motor.exp`.
+ * Sum of bivectors. Careful: the sum of two lines is not a line in general (d·m ≠ 0) but a screw;
+ * it is meant for `motor.exp`.
  */
 export function add(out: Line, a: ReadonlyLine, b: ReadonlyLine): Line {
   return set(
@@ -198,8 +200,9 @@ export function add(out: Line, a: ReadonlyLine, b: ReadonlyLine): Line {
 }
 
 /**
- * Distancia de un punto a la recta: `‖P̂ ∨ L̂‖` (la norma del plano que los une, Cheat Sheet).
- * Acepta recta y punto sin normalizar: |x × d − w·m| / (|w|·|d|). Siempre ≥ 0.
+ * Distance from a point to the line: `‖P̂ ∨ L̂‖` (the norm of the plane that joins them, Cheat
+ * Sheet). Accepts a line and a point that are not normalized: |x × d − w·m| / (|w|·|d|). Always ≥
+ * 0.
  */
 export function distanceToPoint(l: ReadonlyLine, p: ReadonlyPoint): number {
   const dx = l[0] ?? 0;
@@ -220,10 +223,10 @@ export function distanceToPoint(l: ReadonlyLine, p: ReadonlyPoint): number {
 }
 
 /**
- * Ángulo entre las direcciones de dos rectas, de 0 a π (0 si apuntan igual, π si al revés).
- * Es el de la Cheat Sheet: cos θ = −L̂₁·L̂₂, con el signo − porque una recta normalizada cumple
- * L̂² = −1. Se calcula con atan2 para no perder precisión cerca de 0 y de π. No mira dónde
- * están las rectas: dos rectas que se cruzan sin cortarse también tienen ángulo.
+ * Angle between the directions of two lines, from 0 to π (0 if they point the same way, π if
+ * opposite). It is the Cheat Sheet's: cos θ = −L̂₁·L̂₂, with the minus sign because a normalized
+ * line satisfies L̂² = −1. Computed with atan2 so as not to lose precision near 0 and π. It ignores
+ * where the lines are: two skew lines also have an angle.
  */
 export function angle(a: ReadonlyLine, b: ReadonlyLine): number {
   const ax = a[0] ?? 0;
@@ -238,7 +241,7 @@ export function angle(a: ReadonlyLine, b: ReadonlyLine): number {
   );
 }
 
-/** ¿Coinciden componente a componente, con tolerancia relativa (como glMatrix)? */
+/** Do they match component by component, with a relative tolerance (like glMatrix)? */
 export function equals(a: ReadonlyLine, b: ReadonlyLine, epsilon = EPSILON): boolean {
   for (let i = 0; i < 6; i++) {
     const x = a[i] ?? 0;
@@ -248,13 +251,13 @@ export function equals(a: ReadonlyLine, b: ReadonlyLine, epsilon = EPSILON): boo
   return true;
 }
 
-/** ¿Son exactamente iguales los seis números? */
+/** Are the six numbers exactly equal? */
 export function exactEquals(a: ReadonlyLine, b: ReadonlyLine): boolean {
   for (let i = 0; i < 6; i++) if (a[i] !== b[i]) return false;
   return true;
 }
 
-/** Texto legible: "Line(dx, dy, dz | mx, my, mz)". */
+/** Readable text: "Line(dx, dy, dz | mx, my, mz)". */
 export function str(a: ReadonlyLine): string {
   return `Line(${a[0]}, ${a[1]}, ${a[2]} | ${a[3]}, ${a[4]}, ${a[5]})`;
 }

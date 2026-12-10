@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>types · Referencia de la API · chasles</title>
+    <meta name="description" content="Los arrays tipados que leen y escriben todos los módulos." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="../../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="Inicio de chasles">chasles</a>
+        <nav class="doc-nav" aria-label="Documentación">
+          <a href="../../docs/">Guía</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../../docs/api/types.html" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="En esta página">
+        <p class="doc-side-title">Módulos</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html" aria-current="page">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">En esta página</p>
+        <ul class="doc-side-entries">
+          <li><a href="#Tagged"><code>Tagged</code></a></li>
+          <li><a href="#Motor"><code>Motor</code></a></li>
+          <li><a href="#Rotor"><code>Rotor</code></a></li>
+          <li><a href="#Translator"><code>Translator</code></a></li>
+          <li><a href="#Point"><code>Point</code></a></li>
+          <li><a href="#Line"><code>Line</code></a></li>
+          <li><a href="#Plane"><code>Plane</code></a></li>
+          <li><a href="#ReadonlyMotor"><code>ReadonlyMotor</code></a></li>
+          <li><a href="#ReadonlyRotor"><code>ReadonlyRotor</code></a></li>
+          <li><a href="#ReadonlyTranslator"><code>ReadonlyTranslator</code></a></li>
+          <li><a href="#ReadonlyPoint"><code>ReadonlyPoint</code></a></li>
+          <li><a href="#ReadonlyLine"><code>ReadonlyLine</code></a></li>
+          <li><a href="#ReadonlyPlane"><code>ReadonlyPlane</code></a></li>
+          <li><a href="#Vec3Like"><code>Vec3Like</code></a></li>
+          <li><a href="#QuatLike"><code>QuatLike</code></a></li>
+          <li><a href="#Mat4Like"><code>Mat4Like</code></a></li>
+          <li><a href="#OutArray"><code>OutArray</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>types</code></h1>
+        <div class="doc-prose"><p>Los arrays tipados que leen y escriben todos los módulos.</p></div>
+        <pre class="doc-code"><code>import type { Motor, Point } from 'chasles';</code></pre>
+        <section class="doc-entry" id="Tagged">
+          <h2><code>Tagged</code></h2>
+          <pre class="doc-signature"><code>type Tagged&lt;K extends string&gt; = Float32Array &amp; {
+    readonly [kind]: K;
+}</code></pre>
+          <div class="doc-prose"><p>Float32Array marcado con el nombre del tipo PGA que contiene.</p></div>
+
+        </section>
+        <section class="doc-entry" id="Motor">
+          <h2><code>Motor</code></h2>
+          <pre class="doc-signature"><code>type Motor = Tagged&lt;'Motor'&gt;</code></pre>
+          <div class="doc-prose"><p>Motor (movimiento rígido), 8 floats: <code>s, e23, e31, e12 | e01, e02, e03, e0123</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="Rotor">
+          <h2><code>Rotor</code></h2>
+          <pre class="doc-signature"><code>type Rotor = Tagged&lt;'Rotor'&gt;</code></pre>
+          <div class="doc-prose"><p>Rotor (rotación alrededor de una recta por el origen), 4 floats: <code>s, e23, e31, e12</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="Translator">
+          <h2><code>Translator</code></h2>
+          <pre class="doc-signature"><code>type Translator = Tagged&lt;'Translator'&gt;</code></pre>
+          <div class="doc-prose"><p>Traslador, 3 floats: <code>e01, e02, e03</code> (el escalar vale 1 implícitamente).</p></div>
+
+        </section>
+        <section class="doc-entry" id="Point">
+          <h2><code>Point</code></h2>
+          <pre class="doc-signature"><code>type Point = Tagged&lt;'Point'&gt;</code></pre>
+          <div class="doc-prose"><p>Punto, 4 floats: <code>e032, e013, e021, e123</code> = <code>[x, y, z, w]</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="Line">
+          <h2><code>Line</code></h2>
+          <pre class="doc-signature"><code>type Line = Tagged&lt;'Line'&gt;</code></pre>
+          <div class="doc-prose"><p>Recta o bivector general, 6 floats: <code>e23, e31, e12 | e01, e02, e03</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="Plane">
+          <h2><code>Plane</code></h2>
+          <pre class="doc-signature"><code>type Plane = Tagged&lt;'Plane'&gt;</code></pre>
+          <div class="doc-prose"><p>Plano, 4 floats: <code>e1, e2, e3, e0</code> = <code>[a, b, c, d]</code> con <code>ax + by + cz + d = 0</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="ReadonlyMotor">
+          <h2><code>ReadonlyMotor</code></h2>
+          <pre class="doc-signature"><code>type ReadonlyMotor = Readonly&lt;Motor&gt;</code></pre>
+          <div class="doc-prose"><p>Un <a href="#Motor"><code>Motor</code></a> que la función solo lee.</p></div>
+
+        </section>
+        <section class="doc-entry" id="ReadonlyRotor">
+          <h2><code>ReadonlyRotor</code></h2>
+          <pre class="doc-signature"><code>type ReadonlyRotor = Readonly&lt;Rotor&gt;</code></pre>
+          <div class="doc-prose"><p>Un <a href="#Rotor"><code>Rotor</code></a> que la función solo lee.</p></div>
+
+        </section>
+        <section class="doc-entry" id="ReadonlyTranslator">
+          <h2><code>ReadonlyTranslator</code></h2>
+          <pre class="doc-signature"><code>type ReadonlyTranslator = Readonly&lt;Translator&gt;</code></pre>
+          <div class="doc-prose"><p>Un <a href="#Translator"><code>Translator</code></a> que la función solo lee.</p></div>
+
+        </section>
+        <section class="doc-entry" id="ReadonlyPoint">
+          <h2><code>ReadonlyPoint</code></h2>
+          <pre class="doc-signature"><code>type ReadonlyPoint = Readonly&lt;Point&gt;</code></pre>
+          <div class="doc-prose"><p>Un <a href="#Point"><code>Point</code></a> que la función solo lee.</p></div>
+
+        </section>
+        <section class="doc-entry" id="ReadonlyLine">
+          <h2><code>ReadonlyLine</code></h2>
+          <pre class="doc-signature"><code>type ReadonlyLine = Readonly&lt;Line&gt;</code></pre>
+          <div class="doc-prose"><p>Una <a href="#Line"><code>Line</code></a> que la función solo lee.</p></div>
+
+        </section>
+        <section class="doc-entry" id="ReadonlyPlane">
+          <h2><code>ReadonlyPlane</code></h2>
+          <pre class="doc-signature"><code>type ReadonlyPlane = Readonly&lt;Plane&gt;</code></pre>
+          <div class="doc-prose"><p>Un <a href="#Plane"><code>Plane</code></a> que la función solo lee.</p></div>
+
+        </section>
+        <section class="doc-entry" id="Vec3Like">
+          <h2><code>Vec3Like</code></h2>
+          <pre class="doc-signature"><code>type Vec3Like = ArrayLike&lt;number&gt;</code></pre>
+          <div class="doc-prose"><p><code>[x, y, z]</code>: glMatrix vec3, <code>Vector3.toArray()</code> de three.js o un array normal.</p></div>
+
+        </section>
+        <section class="doc-entry" id="QuatLike">
+          <h2><code>QuatLike</code></h2>
+          <pre class="doc-signature"><code>type QuatLike = ArrayLike&lt;number&gt;</code></pre>
+          <div class="doc-prose"><p><code>[x, y, z, w]</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="Mat4Like">
+          <h2><code>Mat4Like</code></h2>
+          <pre class="doc-signature"><code>type Mat4Like = ArrayLike&lt;number&gt;</code></pre>
+          <div class="doc-prose"><p>16 números, por columnas.</p></div>
+
+        </section>
+        <section class="doc-entry" id="OutArray">
+          <h2><code>OutArray</code></h2>
+          <pre class="doc-signature"><code>type OutArray = {
+    [i: number]: number;
+}</code></pre>
+          <div class="doc-prose"><p>Cualquier destino indexable donde escribir números.</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>Licencia MIT · Felipe Beltrán</p></footer>
+  </body>
+</html>

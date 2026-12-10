@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>motor · API reference · chasles</title>
+    <meta name="description" content="Rigid motions in 8 floats: compose, invert, interpolate, screws, apply to anything." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Documentation">
+          <a href="../../docs/">Guide</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../es/docs/api/motor.html" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="On this page">
+        <p class="doc-side-title">Modules</p>
+        <ul>
+          <li><a href="./motor.html" aria-current="page">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">On this page</p>
+        <ul class="doc-side-entries">
+          <li><a href="#EPSILON"><code>EPSILON</code></a></li>
+          <li><a href="#create"><code>create</code></a></li>
+          <li><a href="#clone"><code>clone</code></a></li>
+          <li><a href="#copy"><code>copy</code></a></li>
+          <li><a href="#set"><code>set</code></a></li>
+          <li><a href="#fromValues"><code>fromValues</code></a></li>
+          <li><a href="#equals"><code>equals</code></a></li>
+          <li><a href="#exactEquals"><code>exactEquals</code></a></li>
+          <li><a href="#str"><code>str</code></a></li>
+          <li><a href="#identity"><code>identity</code></a></li>
+          <li><a href="#fromAxisAngle"><code>fromAxisAngle</code></a></li>
+          <li><a href="#fromTranslation"><code>fromTranslation</code></a></li>
+          <li><a href="#fromRotationTranslation"><code>fromRotationTranslation</code></a></li>
+          <li><a href="#fromRotor"><code>fromRotor</code></a></li>
+          <li><a href="#fromTranslator"><code>fromTranslator</code></a></li>
+          <li><a href="#mul"><code>mul</code></a></li>
+          <li><a href="#reverse"><code>reverse</code></a></li>
+          <li><a href="#normalize"><code>normalize</code></a></li>
+          <li><a href="#isNormalized"><code>isNormalized</code></a></li>
+          <li><a href="#invert"><code>invert</code></a></li>
+          <li><a href="#exp"><code>exp</code></a></li>
+          <li><a href="#log"><code>log</code></a></li>
+          <li><a href="#slerp"><code>slerp</code></a></li>
+          <li><a href="#nlerp"><code>nlerp</code></a></li>
+          <li><a href="#fromScrew"><code>fromScrew</code></a></li>
+          <li><a href="#getScrew"><code>getScrew</code></a></li>
+          <li><a href="#sandwichPoint"><code>sandwichPoint</code></a></li>
+          <li><a href="#sandwichVec3"><code>sandwichVec3</code></a></li>
+          <li><a href="#toMat4"><code>toMat4</code></a></li>
+          <li><a href="#sandwichDirection"><code>sandwichDirection</code></a></li>
+          <li><a href="#sandwichLine"><code>sandwichLine</code></a></li>
+          <li><a href="#sandwichPlane"><code>sandwichPlane</code></a></li>
+          <li><a href="#getRotor"><code>getRotor</code></a></li>
+          <li><a href="#getTranslation"><code>getTranslation</code></a></li>
+          <li><a href="#sqrt"><code>sqrt</code></a></li>
+          <li><a href="#toRotationTranslation"><code>toRotationTranslation</code></a></li>
+          <li><a href="#toMat3x4"><code>toMat3x4</code></a></li>
+          <li><a href="#fromMat4"><code>fromMat4</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>motor</code></h1>
+        <div class="doc-prose"><p>Rigid motions in 8 floats: compose, invert, interpolate, screws, apply to anything.</p></div>
+        <pre class="doc-code"><code>import { motor } from 'chasles';</code></pre>
+        <section class="doc-entry" id="EPSILON">
+          <h2><code>EPSILON</code></h2>
+          <pre class="doc-signature"><code>const EPSILON = 0.000001</code></pre>
+          <div class="doc-prose"><p>Default tolerance of the checks (<a href="#isNormalized"><code>isNormalized</code></a>, …), chosen for float32.</p></div>
+
+        </section>
+        <section class="doc-entry" id="create">
+          <h2><code>create</code></h2>
+          <pre class="doc-signature"><code>function create(): Motor</code></pre>
+          <div class="doc-prose"><p>Identity motor (moves nothing): <code>1 + 0·e23 + … + 0·e0123</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="clone">
+          <h2><code>clone</code></h2>
+          <pre class="doc-signature"><code>function clone(a: ReadonlyMotor): Motor</code></pre>
+          <div class="doc-prose"><p>New motor with the same components as <code>a</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="copy">
+          <h2><code>copy</code></h2>
+          <pre class="doc-signature"><code>function copy(out: Motor, a: ReadonlyMotor): Motor</code></pre>
+          <div class="doc-prose"><p>Copies <code>a</code> into <code>out</code> without allocating.</p></div>
+
+        </section>
+        <section class="doc-entry" id="set">
+          <h2><code>set</code></h2>
+          <pre class="doc-signature"><code>function set(out: Motor, s: number, e23: number, e31: number, e12: number, e01: number, e02: number, e03: number, e0123: number): Motor</code></pre>
+          <div class="doc-prose"><p>Writes the 8 components into <code>out</code>, in the order <code>s, e23, e31, e12, e01, e02, e03, e0123</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromValues">
+          <h2><code>fromValues</code></h2>
+          <pre class="doc-signature"><code>function fromValues(s: number, e23: number, e31: number, e12: number, e01: number, e02: number, e03: number, e0123: number): Motor</code></pre>
+          <div class="doc-prose"><p>New motor from its 8 components, in the order of <a href="#set"><code>set</code></a>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="equals">
+          <h2><code>equals</code></h2>
+          <pre class="doc-signature"><code>function equals(a: ReadonlyMotor, b: ReadonlyMotor, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>Do they match component by component, with a relative tolerance (like glMatrix)?</p></div>
+
+        </section>
+        <section class="doc-entry" id="exactEquals">
+          <h2><code>exactEquals</code></h2>
+          <pre class="doc-signature"><code>function exactEquals(a: ReadonlyMotor, b: ReadonlyMotor): boolean</code></pre>
+          <div class="doc-prose"><p>Are the eight numbers exactly equal?</p></div>
+
+        </section>
+        <section class="doc-entry" id="str">
+          <h2><code>str</code></h2>
+          <pre class="doc-signature"><code>function str(a: ReadonlyMotor): string</code></pre>
+          <div class="doc-prose"><p>Readable text: "Motor(s, e23, e31, e12 | e01, e02, e03, e0123)".</p></div>
+
+        </section>
+        <section class="doc-entry" id="identity">
+          <h2><code>identity</code></h2>
+          <pre class="doc-signature"><code>function identity(out: Motor): Motor</code></pre>
+          <div class="doc-prose"><p>Sets <code>out</code> to the identity.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromAxisAngle">
+          <h2><code>fromAxisAngle</code></h2>
+          <pre class="doc-signature"><code>function fromAxisAngle(out: Motor, axis: Vec3Like, angle: number): Motor</code></pre>
+          <div class="doc-prose"><p>Rotation by <code>angle</code> radians about an axis through the origin. A positive angle follows the right-hand rule (like three.js and glMatrix). <code>axis</code> must be a unit vector: it is not normalized here, for speed.</p>
+<p>R = cos(θ/2) − sin(θ/2)·(ax·e23 + ay·e31 + az·e12); as a quaternion, (a·sin(θ/2), cos(θ/2)).</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromTranslation">
+          <h2><code>fromTranslation</code></h2>
+          <pre class="doc-signature"><code>function fromTranslation(out: Motor, v: Vec3Like): Motor</code></pre>
+          <div class="doc-prose"><p>Translation by the vector <code>v</code>.</p>
+<p>T = 1 − ½·(vx·e01 + vy·e02 + vz·e03). It is exact: (e01)² = 0, so exp(·) stops at 1 + x.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromRotationTranslation">
+          <h2><code>fromRotationTranslation</code></h2>
+          <pre class="doc-signature"><code>function fromRotationTranslation(out: Motor, q: QuatLike, v: Vec3Like): Motor</code></pre>
+          <div class="doc-prose"><p>Rotates by the unit quaternion <code>q</code> = [x, y, z, w] first, then translates by <code>v</code> (like glMatrix's <code>mat4.fromRotationTranslation</code>).</p>
+<p>M = T·R: rotating part = q; translating part = t·q with t = (−v/2, 0).</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromRotor">
+          <h2><code>fromRotor</code></h2>
+          <pre class="doc-signature"><code>function fromRotor(out: Motor, r: ReadonlyRotor): Motor</code></pre>
+          <div class="doc-prose"><p>Motor that only rotates: [r | 0, 0, 0, 0].</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromTranslator">
+          <h2><code>fromTranslator</code></h2>
+          <pre class="doc-signature"><code>function fromTranslator(out: Motor, t: ReadonlyTranslator): Motor</code></pre>
+          <div class="doc-prose"><p>Motor that only translates: [1, 0, 0, 0 | t, 0].</p></div>
+
+        </section>
+        <section class="doc-entry" id="mul">
+          <h2><code>mul</code></h2>
+          <pre class="doc-signature"><code>function mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor</code></pre>
+          <div class="doc-prose"><p>Composition of motors: <code>out = a·b</code>, which applies <code>b</code> first and then <code>a</code> (like matrices). <code>out</code> may be the same array as <code>a</code> or <code>b</code>.</p>
+<p>As dual quaternions: rotating part = pa·pb; translating part = pa·qb + qa·pb.</p></div>
+
+        </section>
+        <section class="doc-entry" id="reverse">
+          <h2><code>reverse</code></h2>
+          <pre class="doc-signature"><code>function reverse(out: Motor, a: ReadonlyMotor): Motor</code></pre>
+          <div class="doc-prose"><p>Reverse M̃: flips the sign of the 6 bivector components. If the motor is normalized, M̃ undoes the motion (it is its inverse).</p></div>
+
+        </section>
+        <section class="doc-entry" id="normalize">
+          <h2><code>normalize</code></h2>
+          <pre class="doc-signature"><code>function normalize(out: Motor, a: ReadonlyMotor): Motor</code></pre>
+          <div class="doc-prose"><p>Normalizes the motor: scales the rotating part to size 1 (|r| = 1) and removes from the translating part the residue that is not a rigid motion (r·d = 0). It does not change how points move. Fixes the drift that many <a href="#mul"><code>mul</code></a> in a row build up. A null motor gives NaN.</p>
+<p>r' = r/|r|,  d' = (d − k·r)/|r|  with k = (r·d)/|r|²</p></div>
+
+        </section>
+        <section class="doc-entry" id="isNormalized">
+          <h2><code>isNormalized</code></h2>
+          <pre class="doc-signature"><code>function isNormalized(a: ReadonlyMotor, epsilon?: number): boolean</code></pre>
+          <div class="doc-prose"><p>Is it normalized? Checks |r|² = 1 and r·d = 0 within <code>epsilon</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="invert">
+          <h2><code>invert</code></h2>
+          <pre class="doc-signature"><code>function invert(out: Motor, a: ReadonlyMotor): Motor</code></pre>
+          <div class="doc-prose"><p>Inverse M⁻¹: undoes the motion, also for motors that are not normalized. With a normalized motor it equals <a href="#reverse"><code>reverse</code></a>. A null motor gives NaN.</p>
+<p>M⁻¹ = M̃ / (M·M̃), with M·M̃ = a + b·I (a = |r|², b = 2·r·d) and 1/(a + b·I) = 1/a − (b/a²)·I.</p></div>
+
+        </section>
+        <section class="doc-entry" id="exp">
+          <h2><code>exp</code></h2>
+          <pre class="doc-signature"><code>function exp(out: Motor, b: ReadonlyLine): Motor</code></pre>
+          <div class="doc-prose"><p>Exponential: from a bivector (a scaled line, or a sum of a line and a translation) to a normalized motor. <a href="#exp"><code>exp(−θ/2 · L)</code></a> rotates by θ about the line L; <a href="#exp"><code>exp(−½ · (t in e01, e02, e03))</code></a> translates by t. It is exact at angle 0 too (pure translations).</p>
+<p>With B = u + v·I (u = (−B0, −B1, −B2), v = (B3, B4, B5)) and θ = |u|:<br />exp(B) = (u·sinθ/θ, cos θ) + ((v·sinθ/θ + u·(u·v)·(cos θ − sinθ/θ)/θ²), −(u·v)·sinθ/θ)·I</p></div>
+
+        </section>
+        <section class="doc-entry" id="log">
+          <h2><code>log</code></h2>
+          <pre class="doc-signature"><code>function log(out: Line, m: ReadonlyMotor): Line</code></pre>
+          <div class="doc-prose"><p>Logarithm: from a normalized motor to the bivector B with exp(B) = M. It is the inverse of <a href="#exp"><code>exp</code></a>. Returns the principal branch: since M and −M are the same motion, it picks the shorter turn (angle between 0 and π). Works at angle 0 (pure translation) and at angle π.</p></div>
+
+        </section>
+        <section class="doc-entry" id="slerp">
+          <h2><code>slerp</code></h2>
+          <pre class="doc-signature"><code>function slerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number): Motor</code></pre>
+          <div class="doc-prose"><p>Screw interpolation (ScLERP) between two normalized motors: t = 0 gives <code>a</code>, t = 1 gives <code>b</code>, and in between it follows the screw motion that takes <code>a</code> to <code>b</code>, at constant speed. Takes the short way. <code>out</code> may be <code>a</code> or <code>b</code>.</p>
+<p>slerp(a, b, t) = a · exp(t · log(ã · b))</p></div>
+
+        </section>
+        <section class="doc-entry" id="nlerp">
+          <h2><code>nlerp</code></h2>
+          <pre class="doc-signature"><code>function nlerp(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor, t: number): Motor</code></pre>
+          <div class="doc-prose"><p>Linear interpolation, then normalization: cheaper than <a href="#slerp"><code>slerp</code></a> (no sines or arctangents), with the same start and end, but it does not move at constant speed. Takes the short way.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromScrew">
+          <h2><code>fromScrew</code></h2>
+          <pre class="doc-signature"><code>function fromScrew(out: Motor, axis: ReadonlyLine, angle: number, distance: number): Motor</code></pre>
+          <div class="doc-prose"><p>Screw motion (Chasles' theorem): rotates by <code>angle</code> radians about the line <code>axis</code> and advances <code>distance</code> along it. <code>axis</code> must be normalized (unit direction): [direction | moment], with moment = p × direction for a point p on the line.</p>
+<p>M = exp(−θ/2 · L + d/2 · L·I), with L·I = [0, 0, 0, −L0, −L1, −L2].</p></div>
+
+        </section>
+        <section class="doc-entry" id="getScrew">
+          <h2><code>getScrew</code></h2>
+          <pre class="doc-signature"><code>function getScrew(outAxis: Line, outParams: OutArray, m: ReadonlyMotor): Line</code></pre>
+          <div class="doc-prose"><p>The opposite of <a href="#fromScrew"><code>fromScrew</code></a>: breaks a normalized motor into its screw. Writes the axis line (normalized) into <code>outAxis</code> and [angle, distance] into <code>outParams</code>, with the angle between 0 and π. A pure translation gives angle 0 and an axis through the origin in the direction of travel; the identity gives angle 0, distance 0 and a null line.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichPoint">
+          <h2><code>sandwichPoint</code></h2>
+          <pre class="doc-signature"><code>function sandwichPoint(out: Point, m: ReadonlyMotor, p: ReadonlyPoint): Point</code></pre>
+          <div class="doc-prose"><p>Sandwich product M·P·M̃: applies the motor to the point <code>p</code> = [x, y, z, w]. Points (w = 1) rotate and translate; directions (w = 0) only rotate. With a motor that is not normalized the result is scaled by n = |r|², exactly like the sandwich.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichVec3">
+          <h2><code>sandwichVec3</code></h2>
+          <pre class="doc-signature"><code>function sandwichVec3&lt;T extends OutArray&gt;(out: T, m: ReadonlyMotor, v: Vec3Like): T</code></pre>
+          <div class="doc-prose"><p>Applies the motor to the Euclidean point <code>v</code> = [x, y, z] and writes [x', y', z'] into <code>out</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="toMat4">
+          <h2><code>toMat4</code></h2>
+          <pre class="doc-signature"><code>function toMat4&lt;T extends OutArray&gt;(out: T, m: ReadonlyMotor): T</code></pre>
+          <div class="doc-prose"><p>Column-major 4×4 matrix (like three.js, glMatrix and WebGL) that does the same as <a href="#sandwichPoint"><code>sandwichPoint</code></a>. With a normalized motor it is the usual rigid matrix (last entry = 1).</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichDirection">
+          <h2><code>sandwichDirection</code></h2>
+          <pre class="doc-signature"><code>function sandwichDirection&lt;T extends OutArray&gt;(out: T, m: ReadonlyMotor, v: Vec3Like): T</code></pre>
+          <div class="doc-prose"><p>Rotates the direction <code>v</code> = [x, y, z] without translating it (for directions and normals), like <a href="#sandwichPoint"><code>sandwichPoint</code></a> with w = 0. Divides by |r|², so the motor need not be normalized.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichLine">
+          <h2><code>sandwichLine</code></h2>
+          <pre class="doc-signature"><code>function sandwichLine(out: Line, m: ReadonlyMotor, l: ReadonlyLine): Line</code></pre>
+          <div class="doc-prose"><p>Sandwich product M·L·M̃: applies the (normalized) motor to the line <code>l</code> = [d | m]. If the motor is x ↦ R·x + t, it gives d' = R·d and m' = R·m + t × d'. <code>out</code> may be <code>l</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sandwichPlane">
+          <h2><code>sandwichPlane</code></h2>
+          <pre class="doc-signature"><code>function sandwichPlane(out: Plane, m: ReadonlyMotor, p: ReadonlyPlane): Plane</code></pre>
+          <div class="doc-prose"><p>Sandwich product M·p·M̃: applies the (normalized) motor to the plane <code>p</code> = [n, δ]. If the motor is x ↦ R·x + t, it gives n' = R·n and δ' = δ − n'·t. <code>out</code> may be <code>p</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="getRotor">
+          <h2><code>getRotor</code></h2>
+          <pre class="doc-signature"><code>function getRotor(out: Rotor, m: ReadonlyMotor): Rotor</code></pre>
+          <div class="doc-prose"><p>The rotating part of the motor: its first 4 numbers. If M = T·R, it is R.</p></div>
+
+        </section>
+        <section class="doc-entry" id="getTranslation">
+          <h2><code>getTranslation</code></h2>
+          <pre class="doc-signature"><code>function getTranslation&lt;T extends OutArray&gt;(out: T, m: ReadonlyMotor): T</code></pre>
+          <div class="doc-prose"><p>The motor's translation: where it takes the origin. If M = T(v)·R, it is v (the one of <a href="#fromRotationTranslation"><code>fromRotationTranslation</code></a>). Divides by |r|², so the motor need not be normalized.</p></div>
+
+        </section>
+        <section class="doc-entry" id="sqrt">
+          <h2><code>sqrt</code></h2>
+          <pre class="doc-signature"><code>function sqrt(out: Motor, m: ReadonlyMotor): Motor</code></pre>
+          <div class="doc-prose"><p>Square root: the motor that, applied twice, gives <code>m</code> ("halfway"; the same as `slerp(identity, m, 0.5)<code>, but without sines or arctangents). Principal branch, like </code>log`.</p>
+<p>√M = normalize(1 + M) (3D PGA Cheat Sheet, "square root"). It holds for any normalized motor, screws included: if M = exp(B), 1 + M = √M·(2cos a − 2b·sin a·I) is √M times a dual number, and <a href="#normalize"><code>normalize</code></a> removes exactly that factor. <code>out</code> may be <code>m</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="toRotationTranslation">
+          <h2><code>toRotationTranslation</code></h2>
+          <pre class="doc-signature"><code>function toRotationTranslation(outQ: OutArray, outV: OutArray, m: ReadonlyMotor): void</code></pre>
+          <div class="doc-prose"><p>Splits the motor into a quaternion [x, y, z, w] (the rotation, applied first) and a translation vector (the opposite of <a href="#fromRotationTranslation"><code>fromRotationTranslation</code></a>). The quaternion comes out as the motor is: unit if the motor is normalized. The translation divides by |r|².</p></div>
+
+        </section>
+        <section class="doc-entry" id="toMat3x4">
+          <h2><code>toMat3x4</code></h2>
+          <pre class="doc-signature"><code>function toMat3x4&lt;T extends OutArray&gt;(out: T, m: ReadonlyMotor): T</code></pre>
+          <div class="doc-prose"><p>Row-major 3×4 matrix, 12 numbers [row 0 | row 1 | row 2] with each row [R_i0, R_i1, R_i2, t_i]: the rigid <code>mat4</code> without its last row, which is always [0, 0, 0, 1]. It is the compact format for drawing many instances (it fits in 3 vec4). Divides by |r|², so it gives the rigid matrix also for a motor that is not normalized.</p></div>
+
+        </section>
+        <section class="doc-entry" id="fromMat4">
+          <h2><code>fromMat4</code></h2>
+          <pre class="doc-signature"><code>function fromMat4(out: Motor, mat: Mat4Like): Motor</code></pre>
+          <div class="doc-prose"><p>Motor from a column-major 4×4 matrix (three.js, glMatrix, WebGL). Assumes a rigid matrix: rotation + translation, no scale or shear, and last row [0, 0, 0, 1]; it does not check.</p>
+<p>The quaternion comes from Shepperd's method, like three.js's <code>Quaternion.setFromRotationMatrix</code> and glMatrix's <code>mat4.getRotation</code>: depending on the diagonal, it picks the formula that does not divide by a small number (so it also works for rotations close to 180°).</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+  </body>
+</html>

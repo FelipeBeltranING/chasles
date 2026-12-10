@@ -65,8 +65,10 @@ ejemplo `python -m http.server 5180`, y ábrelos desde ahí.
   Klein / bivector.net. Los detalles están en las [Convenciones](README.es.md#convenciones) del
   README y en `docs/API.md`.
 - **Formato:** Biome, con 2 espacios, comillas simples y 100 columnas. Ejecuta `npm run format`.
-- Los comentarios, los nombres de los tests y `docs/` están en español. Si puedes, escribe los
-  nuevos también en español; en inglés también vale.
+- Los comentarios de documentación de las funciones y tipos exportados están en inglés: los
+  muestran los editores y de ellos sale la referencia de la API del sitio. Su versión en español
+  está en `scripts/api-docs.es.json`. El resto de comentarios, los nombres de los tests y `docs/`
+  están en español; si puedes, escribe los nuevos también en español, en inglés también vale.
 
 ## Tests
 
@@ -87,8 +89,10 @@ mayor. Explica por qué es más rápido, o di claramente que no se sabe.
 
 1. Crea una rama desde `main`, con un solo cambio por PR.
 2. Haz que pase `npm run check`. El CI ejecuta lo mismo con Node 22 y 24.
-3. Si cambia la API pública, actualiza `docs/API.md`, los dos README y la sección `## Unreleased`
-   al principio de [`CHANGELOG.md`](CHANGELOG.md). Créala si no existe.
+3. Si cambia la API pública, actualiza `docs/API.md`, los dos README, el texto en español de
+   `scripts/api-docs.es.json` y la sección `## Unreleased` al principio de
+   [`CHANGELOG.md`](CHANGELOG.md) (créala si no existe). Después ejecuta `npm run docs:api` y
+   haz commit de las páginas regeneradas en `site/docs/api/` y `site/es/docs/api/`.
 4. Empieza cada mensaje de commit con un prefijo corto como `feat`, `fix`, `perf`, `docs`, `test`,
    `bench` o `build`, por ejemplo `fix(line): signo del corte con un plano ideal`.
 
