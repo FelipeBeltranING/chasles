@@ -126,7 +126,10 @@ plane.signedDistance(ground, point.fromVec3(point.create(), [0, 0, 2])); // → 
 | `chasles/wgsl`  | `motorWGSL` and `motorWGSLf16`: the same for WebGPU, in f32 and f16                                                                                                        |
 | `chasles/three` | three.js adapter: `Object3D` and `Matrix4` ⇄ motor, and instancing with 8 floats per instance instead of 16                                                                |
 
-The full reference, with conventions and component order, is in [docs/API.md](docs/API.md).
+The [guide](https://felipebeltraning.github.io/chasles/docs/) and the
+[API reference](https://felipebeltraning.github.io/chasles/docs/api/), with every function, are on
+the website. The design specification, with the derivations, is in [docs/API.md](docs/API.md)
+(in Spanish).
 
 ## On the GPU
 
@@ -175,7 +178,8 @@ for (let i = 0; i < count; i++) {
 instances.update();
 ```
 
-Shadows: also patch the `customDepthMaterial`. See the notes in [docs/API.md](docs/API.md) §7.5.
+Shadows: also patch the `customDepthMaterial`. See
+[With three.js](https://felipebeltraning.github.io/chasles/docs/#three) in the guide.
 
 ## Performance and precision
 

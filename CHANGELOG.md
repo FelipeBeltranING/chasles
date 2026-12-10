@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The doc comments of every export are now in English, so editors show them in English.
+- The website has documentation in English and Spanish: a guide at
+  <https://felipebeltraning.github.io/chasles/docs/> and an API reference generated from the code.
+- `chasles/three` warns in English when a material is not a mesh material, and the comments inside
+  `motorGLSL` and `motorWGSL` are in English.
+
 ## 0.1.1 (2026-12-09)
 
 - The package homepage on npm now points to the demo,
