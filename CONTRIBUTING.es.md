@@ -93,7 +93,11 @@ mayor. Explica por qué es más rápido, o di claramente que no se sabe.
    `scripts/api-docs.es.json` y la sección `## Unreleased` al principio de
    [`CHANGELOG.md`](CHANGELOG.md) (créala si no existe). Después ejecuta `npm run docs:api` y
    haz commit de las páginas regeneradas en `site/docs/api/` y `site/es/docs/api/`.
-4. Empieza cada mensaje de commit con un prefijo corto como `feat`, `fix`, `perf`, `docs`, `test`,
+4. Si cambias un script en línea de una página de `site/`, o la versión de chasles o de three.js
+   que una página carga de jsDelivr, ejecuta `npm run site:security` y haz commit de las páginas.
+   Actualiza la política de seguridad de contenido de cada página y los hashes de integridad de
+   los módulos del CDN, y `npm run check` falla hasta que coincidan.
+5. Empieza cada mensaje de commit con un prefijo corto como `feat`, `fix`, `perf`, `docs`, `test`,
    `bench` o `build`, por ejemplo `fix(line): signo del corte con un plano ideal`.
 
 ## Publicar una versión (mantenedores)

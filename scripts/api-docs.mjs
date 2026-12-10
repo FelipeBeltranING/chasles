@@ -10,6 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { contentSecurityPolicy, cspMeta } from './csp.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -267,6 +268,7 @@ function page({ t, depth, title, description, current, otherHref, sidebar, main 
 <html lang="${t.lang}">
   <head>
     <meta charset="utf-8" />
+    ${cspMeta(contentSecurityPolicy())}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(title)} · chasles</title>
     <meta name="description" content="${escapeHtml(description)}" />

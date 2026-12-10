@@ -90,7 +90,11 @@ Explain why it is faster, or say plainly that the cause is unknown.
    `scripts/api-docs.es.json` and the `## Unreleased` section at the top of
    [`CHANGELOG.md`](CHANGELOG.md) (create it if it is missing). Then run `npm run docs:api` and
    commit the regenerated pages in `site/docs/api/` and `site/es/docs/api/`.
-4. Start each commit message with a short prefix such as `feat`, `fix`, `perf`, `docs`, `test`,
+4. If you change an inline script in a page under `site/`, or the chasles or three.js version a
+   page loads from jsDelivr, run `npm run site:security` and commit the pages. It updates each
+   page's Content Security Policy and the integrity hashes of the CDN modules, and
+   `npm run check` fails until they match.
+5. Start each commit message with a short prefix such as `feat`, `fix`, `perf`, `docs`, `test`,
    `bench` or `build`, for example `fix(line): sign of the meet with an ideal plane`.
 
 ## Releasing (maintainers)
