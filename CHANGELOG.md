@@ -11,6 +11,9 @@
   `/es/demo/`, with the design of the rest of the website.
 - New demo scene: a six-joint robot arm whose forward kinematics is a product of motors, with its
   joint axes moved by `motor.sandwichLine`.
+- Every page of the website carries a Content Security Policy, and the pages that load chasles and
+  three.js from jsDelivr check each module against a pinned hash (subresource integrity), so the
+  browser refuses a file changed on the CDN.
 
 ## 0.1.1 (2026-12-09)
 
