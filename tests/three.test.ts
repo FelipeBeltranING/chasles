@@ -71,6 +71,30 @@ describe('Object3D y Matrix4', () => {
     );
   });
 
+  it('applyMotorToObject3D con un motor sin normalizar mueve los puntos igual que su sándwich', () => {
+    // Un motor que ha acumulado deriva: |r|² ≠ 1 y r·d ≠ 0. three.js supone un cuaternión
+    // unitario, así que sin normalizarlo el objeto se deformaría.
+    const drift = fc.tuple(fc.double({ min: 0.2, max: 5, noNaN: true }), vec3);
+    fc.assert(
+      fc.property(rigid, drift, vec3, ({ q, v }, [k, d], p) => {
+        const m = motor.fromRotationTranslation(motor.create(), q.toArray(), v.toArray());
+        const drifted = Array.from(m, (x) => x * k);
+        for (let i = 0; i < 3; i++) drifted[4 + i] += 1e-3 * (d[i] ?? 0);
+        const obj = applyMotorToObject3D(new Object3D(), drifted);
+        obj.updateMatrix();
+        expect(obj.quaternion.length()).toBeCloseTo(1, 12);
+        expectClose(
+          new Vector3(...p).applyMatrix4(obj.matrix).toArray(),
+          motor.sandwichVec3([0, 0, 0], drifted, p),
+        );
+        expectClose(
+          obj.matrix.elements,
+          motor.toMat4(new Float32Array(16), motor.normalize(motor.create(), drifted)),
+        );
+      }),
+    );
+  });
+
   it('applyMotorToObject3D no toca la escala', () => {
     const obj = new Object3D();
     obj.scale.set(2, 3, 4);
