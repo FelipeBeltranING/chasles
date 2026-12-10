@@ -1,6 +1,6 @@
 {
   "name": "chasles",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "3D projective geometric algebra (PGA) for the web: motors, points, lines and planes in TypeScript, with GLSL/WGSL shaders and a three.js adapter.",
   "license": "MIT",
   "author": "Felipe Beltrán",
