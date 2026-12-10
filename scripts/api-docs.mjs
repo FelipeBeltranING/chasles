@@ -262,7 +262,7 @@ const THREAD = `<div class="thread doc-thread" aria-hidden="true"><div class="th
 /** The page frame shared with the hand-written guide (site/docs/index.html). */
 function page({ t, depth, title, description, current, otherHref, sidebar, main }) {
   const up = '../'.repeat(depth);
-  const site = t.lang === 'es' ? `${up}../` : up; // where style.css and the demo live
+  const site = t.lang === 'es' ? `${up}../` : up; // where style.css and docs.css live
   return `<!doctype html>
 <html lang="${t.lang}">
   <head>
@@ -285,7 +285,7 @@ function page({ t, depth, title, description, current, otherHref, sidebar, main 
         <nav class="doc-nav" aria-label="${t.nav}">
           <a href="${up}docs/"${current === 'guide' ? ' aria-current="page"' : ''}>${t.guide}</a>
           <a href="${up}docs/api/"${current === 'api' ? ' aria-current="page"' : ''}>${t.api}</a>
-          <a href="${site}demo/">${t.demo}</a>
+          <a href="${up}demo/">${t.demo}</a>
           <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
           <a href="${otherHref}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a>
         </nav>

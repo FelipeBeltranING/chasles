@@ -7,6 +7,8 @@
   <https://felipebeltraning.github.io/chasles/docs/> and an API reference generated from the code.
 - `chasles/three` warns in English when a material is not a mesh material, and the comments inside
   `motorGLSL` and `motorWGSL` are in English.
+- The demo is in English at <https://felipebeltraning.github.io/chasles/demo/> and in Spanish at
+  `/es/demo/`, with the design of the rest of the website.
 
 ## 0.1.1 (2026-12-09)
 
