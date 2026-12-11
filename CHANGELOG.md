@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `chasles/glsl` and `chasles/wgsl` can build motors inside the shader: `chs_fromAxisAngle`,
+  `chs_fromTranslation` and `chs_fromRotationTranslation` (`chs_from_axis_angle`,
+  `chs_from_translation` and `chs_from_rotation_translation` in WGSL, also in f16). Each does the
+  same arithmetic as its `motor.from*` counterpart; the GPU tests compare them on 1000 cases.
+- `three` is now accepted from 0.150 (it was 0.187). The adapter draws the same pixels as
+  `instanceMatrix` with 0.150, 0.160, 0.174 and 0.187, and CI builds the library and runs the
+  `chasles/three` tests against 0.150 too.
 - New demo scene: skinning a twisting tube with two bones. Blending matrices pinches the joint
   (cos(θ/2) of its thickness at a twist θ); blending motors with `motor.nlerp` keeps every vertex
   rigid, as dual quaternion skinning does.

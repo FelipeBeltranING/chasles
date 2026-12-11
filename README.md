@@ -184,6 +184,9 @@ void main() {
 let p = chs_apply_point(motors[i], position);
 ```
 
+Motors can also be built inside the shader with `chs_fromAxisAngle`, `chs_fromTranslation` and
+`chs_fromRotationTranslation` (`chs_from_*` in WGSL), the same as their `motor.from*` counterparts.
+
 ## With three.js
 
 ```ts

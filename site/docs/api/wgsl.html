@@ -48,6 +48,9 @@
           <li><a href="#motorWGSL"><code>motorWGSL</code></a></li>
           <li><a href="#motorWGSLf16"><code>motorWGSLf16</code></a></li>
           <li><a href="#chs_qmul"><code>chs_qmul</code></a></li>
+          <li><a href="#chs_from_axis_angle"><code>chs_from_axis_angle</code></a></li>
+          <li><a href="#chs_from_translation"><code>chs_from_translation</code></a></li>
+          <li><a href="#chs_from_rotation_translation"><code>chs_from_rotation_translation</code></a></li>
           <li><a href="#chs_to_quat"><code>chs_to_quat</code></a></li>
           <li><a href="#chs_apply_direction"><code>chs_apply_direction</code></a></li>
           <li><a href="#chs_apply_point"><code>chs_apply_point</code></a></li>
@@ -78,6 +81,21 @@
           <h2><code>chs_qmul</code></h2>
           <pre class="doc-signature"><code>fn chs_qmul(a: vec4f, b: vec4f) -&gt; vec4f</code></pre>
           <div class="doc-prose"><p>Product of quaternions stored as (x, y, z, w).</p></div>
+        </section>
+        <section class="doc-entry" id="chs_from_axis_angle">
+          <h2><code>chs_from_axis_angle</code></h2>
+          <pre class="doc-signature"><code>fn chs_from_axis_angle(axis: vec3f, angle: f32) -&gt; Motor</code></pre>
+          <div class="doc-prose"><p>Rotation by angle radians about an axis through the origin (axis must be unit length): motor.fromAxisAngle.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_from_translation">
+          <h2><code>chs_from_translation</code></h2>
+          <pre class="doc-signature"><code>fn chs_from_translation(v: vec3f) -&gt; Motor</code></pre>
+          <div class="doc-prose"><p>Translation by the vector v: motor.fromTranslation.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_from_rotation_translation">
+          <h2><code>chs_from_rotation_translation</code></h2>
+          <pre class="doc-signature"><code>fn chs_from_rotation_translation(q: vec4f, v: vec3f) -&gt; Motor</code></pre>
+          <div class="doc-prose"><p>Rotates by the unit quaternion q = (x, y, z, w) first, then translates by v: motor.fromRotationTranslation.</p></div>
         </section>
         <section class="doc-entry" id="chs_to_quat">
           <h2><code>chs_to_quat</code></h2>

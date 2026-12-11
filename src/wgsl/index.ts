@@ -19,6 +19,24 @@ fn chs_qmul(a: vec4f, b: vec4f) -> vec4f {
   return vec4f(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz));
 }
 
+// Rotation by angle radians about an axis through the origin (axis must be unit length):
+// motor.fromAxisAngle.
+fn chs_from_axis_angle(axis: vec3f, angle: f32) -> Motor {
+  let h = 0.5 * angle;
+  return Motor(vec4f(cos(h), -sin(h) * axis), vec4f(0.0));
+}
+
+// Translation by the vector v: motor.fromTranslation.
+fn chs_from_translation(v: vec3f) -> Motor {
+  return Motor(vec4f(1.0, 0.0, 0.0, 0.0), vec4f(-0.5 * v, 0.0));
+}
+
+// Rotates by the unit quaternion q = (x, y, z, w) first, then translates by v:
+// motor.fromRotationTranslation.
+fn chs_from_rotation_translation(q: vec4f, v: vec3f) -> Motor {
+  return Motor(vec4f(q.w, -q.xyz), chs_qmul(vec4f(-0.5 * v, 0.0), q));
+}
+
 // Quaternion (x, y, z, w) of the rotation, like motor.getRotor + rotor.toQuat.
 fn chs_to_quat(m: Motor) -> vec4f {
   return vec4f(-m.r.yzw, m.r.x);
@@ -77,4 +95,5 @@ export const motorWGSLf16 = motorWGSL
   .replaceAll('vec4f', 'vec4h')
   .replaceAll('vec3f', 'vec3h')
   .replaceAll('mat4x4f', 'mat4x4h')
+  .replaceAll(': f32', ': f16')
   .replace('PGA motors.', 'PGA motors in f16 (needs `enable f16;`).');

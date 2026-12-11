@@ -14,6 +14,9 @@ describe('chasles/glsl', () => {
     'void chs_mul(vec4 ar, vec4 ad, vec4 br, vec4 bd, out vec4 r, out vec4 d)',
     'mat4 chs_toMat4(vec4 r, vec4 d)',
     'vec4 chs_toQuat(vec4 r)',
+    'void chs_fromAxisAngle(vec3 axis, float angle, out vec4 r, out vec4 d)',
+    'void chs_fromTranslation(vec3 v, out vec4 r, out vec4 d)',
+    'void chs_fromRotationTranslation(vec4 q, vec3 v, out vec4 r, out vec4 d)',
   ])('declara %s', (signature) => {
     expect(squash(motorGLSL)).toContain(`${signature} {`);
   });
@@ -38,6 +41,9 @@ describe('chasles/wgsl', () => {
     'fn chs_mul(a: Motor, b: Motor) -> Motor',
     'fn chs_to_mat4(m: Motor) -> mat4x4f',
     'fn chs_to_quat(m: Motor) -> vec4f',
+    'fn chs_from_axis_angle(axis: vec3f, angle: f32) -> Motor',
+    'fn chs_from_translation(v: vec3f) -> Motor',
+    'fn chs_from_rotation_translation(q: vec4f, v: vec3f) -> Motor',
   ])('declara %s', (signature) => {
     expect(squash(motorWGSL)).toContain(`${signature} {`);
   });
@@ -56,9 +62,12 @@ describe('chasles/wgsl', () => {
     expect(motorWGSLf16).not.toMatch(/\b(vec[234]f|mat\dx\df|f32)\b/);
     expect(squash(motorWGSLf16)).toContain('fn chs_apply_point(m: Motor, p: vec3h) -> vec3h {');
     expect(squash(motorWGSLf16)).toContain('struct Motor { r: vec4h, d: vec4h, }');
+    expect(squash(motorWGSLf16)).toContain(
+      'fn chs_from_axis_angle(axis: vec3h, angle: f16) -> Motor {',
+    );
     expect(motorWGSLf16).not.toMatch(/^\s*enable f16;/m); // la directiva la pone el usuario
     const shape = (s: string) =>
-      s.replace(/vec(\d)[fh]|mat4x4[fh]/g, 'T').replace(/^\/\/.*$/gm, '');
+      s.replace(/vec(\d)[fh]|mat4x4[fh]|\bf(?:32|16)\b/g, 'T').replace(/^\/\/.*$/gm, '');
     expect(shape(motorWGSLf16)).toBe(shape(motorWGSL));
   });
 });

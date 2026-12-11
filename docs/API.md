@@ -92,7 +92,7 @@ fromValues(...componentes: number[]): T     // en el orden de la tabla de §3
 set(out: T, ...componentes: number[]): T
 equals(a: Readonly<T>, b: Readonly<T>, epsilon?: number): boolean   // tolerancia relativa
 exactEquals(a: Readonly<T>, b: Readonly<T>): boolean
-str(a: Readonly<T>): string                  // "Motor(0.924 + 0.383e12 − 0.5e01)"
+str(a: Readonly<T>): string                  // "Motor(s, e23, e31, e12 | e01, e02, e03, e0123)", con los números
 ```
 
 ### 4.2 `motor`
@@ -355,6 +355,9 @@ vec3 chs_applyDirection(vec4 r, vec3 v);            // también para normales
 void chs_mul(vec4 ar, vec4 ad, vec4 br, vec4 bd, out vec4 r, out vec4 d);
 mat4 chs_toMat4(vec4 r, vec4 d);
 vec4 chs_toQuat(vec4 r);
+void chs_fromAxisAngle(vec3 axis, float angle, out vec4 r, out vec4 d);
+void chs_fromTranslation(vec3 v, out vec4 r, out vec4 d);
+void chs_fromRotationTranslation(vec4 q, vec3 v, out vec4 r, out vec4 d);
 ```
 
 ### 7.4 `chasles/wgsl`
@@ -370,6 +373,10 @@ fn chs_apply_point(m: Motor, p: vec3f) -> vec3f
 fn chs_apply_direction(m: Motor, v: vec3f) -> vec3f
 fn chs_mul(a: Motor, b: Motor) -> Motor
 fn chs_to_mat4(m: Motor) -> mat4x4f
+fn chs_to_quat(m: Motor) -> vec4f
+fn chs_from_axis_angle(axis: vec3f, angle: f32) -> Motor
+fn chs_from_translation(v: vec3f) -> Motor
+fn chs_from_rotation_translation(q: vec4f, v: vec3f) -> Motor
 ```
 
 Notas de los shaders (§7.3 y §7.4):
@@ -377,7 +384,9 @@ Notas de los shaders (§7.3 y §7.4):
 - Cada función hace la misma cuenta que su equivalente en TypeScript: `chs_applyPoint` es
   `motor.sandwichVec3`, `chs_applyDirection` es `motor.sandwichDirection`, `chs_mul` es
   `motor.mul`, `chs_toMat4` es `motor.toMat4` y `chs_toQuat` es `rotor.toQuat` de la parte que
-  gira. Como en TypeScript, `applyPoint` y `applyDirection` dividen entre `|r|²` y funcionan
+  gira. Los constructores `chs_fromAxisAngle`, `chs_fromTranslation` y
+  `chs_fromRotationTranslation` (en WGSL, `chs_from_*`) son los `motor.from*` del mismo nombre,
+  para construir motores dentro del shader. Como en TypeScript, `applyPoint` y `applyDirection` dividen entre `|r|²` y funcionan
   también con motores sin normalizar.
 - El GLSL no lleva `#version` ni `precision`, así que puede pegarse en cualquier parte del
   shader. Para la versión f16 de WGSL, el usuario pone `enable f16;` al principio del shader
@@ -411,8 +420,11 @@ patchMaterialForMotors<T extends Material>(material: T): T             // onBefo
 
 Notas del adaptador (§7.5):
 
-- `three` es una dependencia _peer_ **opcional** (`>=0.187.0`, la versión probada): solo hace
-  falta si se importa `chasles/three`.
+- `three` es una dependencia _peer_ **opcional** (`>=0.150.0`): solo hace falta si se importa
+  `chasles/three`. Se desarrolla con la 0.187. La CI compila la librería y pasa los tests de
+  `chasles/three` también con la 0.150, y el test en GPU (`tests/gpu/three.html`) dio imágenes
+  idénticas a `instanceMatrix` con 0.150, 0.160, 0.174 y 0.187 (2026-12-11). Con la 0.140 ya no
+  funciona.
 - Los atributos por instancia se llaman `chs_motorR` y `chs_motorD`. `createMotorInstances`
   funciona con un `InstancedMesh` (con su `instanceMatrix` en la identidad) o con una
   `InstancedBufferGeometry`. three.js calcula la esfera envolvente sin los motores: hay que poner
