@@ -4,7 +4,7 @@
 //    import desde 'chasles', 'three'…, resueltos con el importmap de la página, y los import de
 //    esos módulos, hasta el final. Descarga cada uno de jsDelivr y escribe su hash sha384 en la
 //    clave "integrity" del importmap: si alguien cambia el archivo en el CDN, el navegador se
-//    niega a ejecutarlo. Las versiones están fijadas (chasles@0.1.2, three@0.187.0), así que los
+//    niega a ejecutarlo. Las versiones están fijadas (chasles@0.1.3, three@0.187.0), así que los
 //    hashes solo cambian al subir de versión: entonces hay que volver a ejecutar este script.
 // 2. Política de seguridad de contenido (CSP) en un <meta>, con el hash de cada script en línea
 //    (ver scripts/csp.mjs).
