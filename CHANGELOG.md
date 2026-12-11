@@ -5,6 +5,9 @@
 - New demo scene: skinning a twisting tube with two bones. Blending matrices pinches the joint
   (cos(θ/2) of its thickness at a twist θ); blending motors with `motor.nlerp` keeps every vertex
   rigid, as dual quaternion skinning does.
+- README (English and Spanish): an image of the skinning scene at the top and a gallery of the
+  other four scenes, each linking to it in the demo. The images are in `docs/media/` and are not
+  part of the npm package.
 
 ## 0.1.2 (2026-12-10)
 

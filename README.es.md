@@ -13,6 +13,12 @@ PGA.
 
 _[Read in English](README.md)_
 
+<p align="center">
+  <a href="https://felipebeltraning.github.io/chasles/demo/#skin-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/skinning.jpg" width="440" alt="Dos tubos con franjas girados 165° en la articulación: el blanco, con mezcla de matrices, se estrecha al 13 % de su grosor; el verde, con mezcla de motores, conserva el 100 %" /></a>
+  <br />
+  <sub>Mismos huesos, mismos pesos. Mezclar matrices estrecha una articulación girada; mezclar motores la conserva. <a href="https://felipebeltraning.github.io/chasles/demo/#skin-title">Demo en vivo</a></sub>
+</p>
+
 El nombre viene del **teorema de Chasles**: todo movimiento rígido es un movimiento de tornillo,
 un giro alrededor de un eje combinado con un avance a lo largo de él. Un **motor** guarda
 exactamente eso en 8 números. Una matriz 4×4 necesita 16.
@@ -40,6 +46,33 @@ separado. También muestra la deriva de una matriz y de un motor en Float32 dura
 pasos, un brazo robótico de seis articulaciones cuya cinemática directa es un producto de motores,
 skinning que mezcla motores en vez de matrices, y 20 000 instancias movidas por motores con
 three.js.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#screw-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/screw.jpg" alt="Un cuerpo que pasa de una pose a otra siguiendo un tornillo, junto a un camino que interpola por separado la rotación y la posición" /></a>
+      <br />
+      <sub><b>Todo movimiento es un tornillo.</b> El motor sigue el tornillo; interpolar por separado toma otro camino.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#drift-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/drift.jpg" alt="Dos cajas tras millones de pasos en Float32: la blanca, con una matriz, está deformada; la verde, con un motor, sigue siendo una caja" /></a>
+      <br />
+      <sub><b>Deriva en Float32.</b> Tras millones de pasos la matriz deforma la caja; el motor la mantiene rígida.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#arm-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/arm.jpg" alt="Un brazo robótico de seis articulaciones cuya pose es un producto de motores, con la trayectoria de su herramienta" /></a>
+      <br />
+      <sub><b>Un brazo robótico.</b> Cinemática directa como producto de seis motores.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#swarm-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/swarm.jpg" alt="Una nube de 20 000 pequeñas formas verdes, cada una movida por su propio motor" /></a>
+      <br />
+      <sub><b>20 000 instancias.</b> Cada una movida por su propio motor en el shader de vértices.</sub>
+    </td>
+  </tr>
+</table>
 
 El código está en [`site/`](site/), con la demo en [`site/demo/`](site/demo/) (la página en español
 está en [`site/es/demo/`](site/es/demo/)). Los dos cargan
