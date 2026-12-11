@@ -44,6 +44,7 @@ const NO_WEBGL = {
 
 export const INK = 0x232323;
 export const PAPER = 0xffffff;
+export const ACCENT = 0xa1ffcb;
 
 /** Renderer, cámara y controles sobre el `canvas`, ajustados al tamaño de su escenario. */
 export function stage(canvas, cameraPosition, light) {

@@ -38,7 +38,8 @@ El sitio web está en **[felipebeltraning.github.io/chasles/es](https://felipebe
 de Chasles: un motor interpola por el tornillo, comparado con interpolar el giro y la posición por
 separado. También muestra la deriva de una matriz y de un motor en Float32 durante millones de
 pasos, un brazo robótico de seis articulaciones cuya cinemática directa es un producto de motores,
-y 20 000 instancias movidas por motores con three.js.
+skinning que mezcla motores en vez de matrices, y 20 000 instancias movidas por motores con
+three.js.
 
 El código está en [`site/`](site/), con la demo en [`site/demo/`](site/demo/) (la página en español
 está en [`site/es/demo/`](site/es/demo/)). Los dos cargan

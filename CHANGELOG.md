@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New demo scene: skinning a twisting tube with two bones. Blending matrices pinches the joint
+  (cos(θ/2) of its thickness at a twist θ); blending motors with `motor.nlerp` keeps every vertex
+  rigid, as dual quaternion skinning does.
+
 ## 0.1.2 (2026-12-10)
 
 - `applyMotorToObject3D` (`chasles/three`) accepts motors that are not normalized. It used to hand

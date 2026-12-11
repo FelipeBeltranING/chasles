@@ -7,7 +7,7 @@
     <title>Demo · chasles</title>
     <meta
       name="description"
-      content="chasles with three.js: Chasles' theorem live, a matrix and a motor drifting in Float32, a robot arm as a product of motors, and 20,000 instances moved by motors."
+      content="chasles with three.js: Chasles' theorem live, a matrix and a motor drifting in Float32, a robot arm as a product of motors, skinning with motors, and 20,000 instances moved by motors."
     />
     <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/demo/" />
     <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/demo/" />
@@ -72,7 +72,7 @@
       <div class="demo-intro">
         <h1>Motors, live</h1>
         <p>
-          Four scenes built with chasles 0.1.2 from npm and three.js. Drag any of them to
+          Five scenes built with chasles 0.1.2 from npm and three.js. Drag any of them to
           look around.
         </p>
       </div>
@@ -206,6 +206,67 @@
             <span class="stage-buttons">
               <button id="arm-play" type="button" class="stage-button">Pause</button>
               <button id="arm-home" type="button" class="stage-button">Rest pose</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">The scene needs JavaScript.</p></noscript>
+        </figure>
+      </section>
+
+      <section class="demo-scene" aria-labelledby="skin-title">
+        <div class="demo-scene-text">
+          <h2 id="skin-title">Blending motors keeps the volume</h2>
+          <p>
+            Skinning moves each vertex of a mesh with a mix of the bones near it. The usual way
+            mixes their matrices, and where a joint twists, that mix is no longer a rotation: the
+            tube pinches like a candy wrapper. Mixing motors instead gives every vertex a rigid
+            motion. It is the idea of dual quaternion skinning (Kavan et al., 2007), since a motor
+            holds the same 8 numbers as a dual quaternion.
+          </p>
+          <ul class="legend">
+            <li>
+              <span class="key key-naive" aria-hidden="true"></span>
+              <span>
+                <strong>Matrix blend</strong> (linear blend skinning):
+                (1 − w)·A₀v + w·A₁v. Twisted by θ, the joint keeps cos(θ/2) of its thickness.
+              </span>
+            </li>
+            <li>
+              <span class="key key-accent" aria-hidden="true"></span>
+              <span>
+                <strong>Motor blend</strong>: <code>motor.nlerp(M₀, M₁, w)</code>, which adds
+                the two motors and normalizes, then its sandwich.
+              </span>
+            </li>
+          </ul>
+          <p>
+            Both tubes use the same two bones and the same weights; only the blend differs. The
+            motor blend has a known flaw of its own: at a bent joint it can bulge a little.
+          </p>
+          <fieldset class="joints">
+            <legend class="visually-hidden">Joint angles</legend>
+            <div class="joint">
+              <label for="skin-twist">Twist</label>
+              <input id="skin-twist" type="range" min="-170" max="170" step="1" value="0" />
+              <output for="skin-twist">0°</output>
+            </div>
+            <div class="joint">
+              <label for="skin-bend">Bend</label>
+              <input id="skin-bend" type="range" min="-45" max="45" step="1" value="0" />
+              <output for="skin-bend">0°</output>
+            </div>
+          </fieldset>
+          <p class="readout" id="skin-readout" aria-live="off"></p>
+        </div>
+        <figure class="demo-stage demo-stage-ink" data-ui>
+          <canvas
+            id="skin-canvas"
+            aria-label="Two striped tubes bent and twisted by the same two bones: a white one blended with matrices, which pinches at the joint, and a green one blended with motors, which keeps its thickness"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <span></span>
+            <span class="stage-buttons">
+              <button id="skin-play" type="button" class="stage-button">Pause</button>
+              <button id="skin-rest" type="button" class="stage-button">Rest pose</button>
             </span>
           </figcaption>
           <noscript><p class="demo-stage-note">The scene needs JavaScript.</p></noscript>

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { dec, INK, LANG, mount, PAPER, reducedMotion, sci, size, stage, whole } from './common.js';
 import './drift.js';
 import './arm.js';
+import './skinning.js';
 
 const TEXT = {
   en: {
