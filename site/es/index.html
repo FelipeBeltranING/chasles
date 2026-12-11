@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-rVk+3bD0Um0bsuVjJpsob6RXZGRZ9UuVEIPi/JJd/64=' 'sha256-sa2BD07tH4oO53uT1B5vNSLM2+gcrREM4WTXttKp6oU='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-CR09JhzHFmTYMfKAVOQRTIA5vbKdrIc3elfAhHYn3Q8=' 'sha256-sa2BD07tH4oO53uT1B5vNSLM2+gcrREM4WTXttKp6oU='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>chasles · álgebra geométrica proyectiva 3D para la web</title>
     <meta
@@ -21,18 +21,18 @@
     <script type="importmap">
       {
         "imports": {
-          "chasles": "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/index.js",
+          "chasles": "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/index.js",
           "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
         },
         "integrity": {
-          "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/index.js": "sha384-m8RquvxTCdPQpC+ct3eCXGAJG8PhQN5IUM38B1whXLHQsGU2u4IUte3l8QIsfQOr",
-          "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/line.js": "sha384-jL01rH63LyPYaJc6z3NPX4/ka3JIMReLsOduI5VTtEqGRSp7lG//8MGUjBa304Bc",
-          "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/motor.js": "sha384-WKFqTEJkOFYrotS1ZgBAqFmoYxw5j3nD1VunLSWmUpl9IIYlqqKvlaYrXpUR6igU",
-          "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/plane.js": "sha384-5lDfRx7NSIZcPm+Dqntcwu31OLL/WYG49iL4fkks3jWooe8Fmljjghr33Gsa2wpg",
-          "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/point.js": "sha384-XMem3NWDrYCgkM6msZRd/0hkYYZ0vLQrUe17NBGLLFiktKXhrJkdUUIZTst0Oycn",
-          "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/rotor.js": "sha384-cd15CXv/mM1MIYuQvjTzlB8v7I90yg7C9juOnfKk00LIBaf7QQpexKYeIE5O23u2",
-          "https://cdn.jsdelivr.net/npm/chasles@0.1.2/dist/translator.js": "sha384-AzFGQR9hC1hPVo1I3Mg5qcl6NtfWBWrjZzHbB8r/MvDr0cEtXebuIClZz0W1eJX0",
+          "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/index.js": "sha384-m8RquvxTCdPQpC+ct3eCXGAJG8PhQN5IUM38B1whXLHQsGU2u4IUte3l8QIsfQOr",
+          "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/line.js": "sha384-jL01rH63LyPYaJc6z3NPX4/ka3JIMReLsOduI5VTtEqGRSp7lG//8MGUjBa304Bc",
+          "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/motor.js": "sha384-WKFqTEJkOFYrotS1ZgBAqFmoYxw5j3nD1VunLSWmUpl9IIYlqqKvlaYrXpUR6igU",
+          "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/plane.js": "sha384-5lDfRx7NSIZcPm+Dqntcwu31OLL/WYG49iL4fkks3jWooe8Fmljjghr33Gsa2wpg",
+          "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/point.js": "sha384-XMem3NWDrYCgkM6msZRd/0hkYYZ0vLQrUe17NBGLLFiktKXhrJkdUUIZTst0Oycn",
+          "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/rotor.js": "sha384-cd15CXv/mM1MIYuQvjTzlB8v7I90yg7C9juOnfKk00LIBaf7QQpexKYeIE5O23u2",
+          "https://cdn.jsdelivr.net/npm/chasles@0.1.3/dist/translator.js": "sha384-AzFGQR9hC1hPVo1I3Mg5qcl6NtfWBWrjZzHbB8r/MvDr0cEtXebuIClZz0W1eJX0",
           "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
           "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
           "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js": "sha384-ZVBN/wmVxgX0mUGjFJXakzzdZrAF4g4aHfKyusbjoF0WsVXSoGpeM/qRaVnXtaFo"
