@@ -346,7 +346,9 @@ let p = chs_apply_point(motors[i], position);</code></pre>
             at the top of the shader. Every shader function is listed in the reference for
             <a href="./api/glsl.html#chs_applyPoint">GLSL</a> and
             <a href="./api/wgsl.html#chs_apply_point">WGSL</a>, and each one does exactly the same
-            arithmetic as its TypeScript counterpart.
+            arithmetic as its TypeScript counterpart. Motors can also be built inside the shader
+            with <code>chs_fromAxisAngle</code>, <code>chs_fromTranslation</code> and
+            <code>chs_fromRotationTranslation</code> (<code>chs_from_*</code> in WGSL).
           </p>
         </section>
 

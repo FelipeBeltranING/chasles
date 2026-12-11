@@ -350,7 +350,9 @@ let p = chs_apply_point(motors[i], position);</code></pre>
             <code>enable f16;</code> al principio del shader. Todas las funciones del shader están
             en la referencia de <a href="./api/glsl.html#chs_applyPoint">GLSL</a> y
             <a href="./api/wgsl.html#chs_apply_point">WGSL</a>, y cada una hace exactamente la
-            misma cuenta que su equivalente en TypeScript.
+            misma cuenta que su equivalente en TypeScript. Los motores también se pueden construir
+            dentro del shader con <code>chs_fromAxisAngle</code>, <code>chs_fromTranslation</code>
+            y <code>chs_fromRotationTranslation</code> (en WGSL, <code>chs_from_*</code>).
           </p>
         </section>
 

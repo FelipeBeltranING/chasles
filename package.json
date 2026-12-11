@@ -100,7 +100,7 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "three": ">=0.187.0"
+    "three": ">=0.150.0"
   },
   "peerDependenciesMeta": {
     "three": {

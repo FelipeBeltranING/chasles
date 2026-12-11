@@ -17,6 +17,27 @@ vec4 chs_qmul(vec4 a, vec4 b) {
   return vec4(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz));
 }
 
+// Rotation by angle radians about an axis through the origin (axis must be unit length):
+// motor.fromAxisAngle.
+void chs_fromAxisAngle(vec3 axis, float angle, out vec4 r, out vec4 d) {
+  float h = 0.5 * angle;
+  r = vec4(cos(h), -sin(h) * axis);
+  d = vec4(0.0);
+}
+
+// Translation by the vector v: motor.fromTranslation.
+void chs_fromTranslation(vec3 v, out vec4 r, out vec4 d) {
+  r = vec4(1.0, 0.0, 0.0, 0.0);
+  d = vec4(-0.5 * v, 0.0);
+}
+
+// Rotates by the unit quaternion q = (x, y, z, w) first, then translates by v:
+// motor.fromRotationTranslation.
+void chs_fromRotationTranslation(vec4 q, vec3 v, out vec4 r, out vec4 d) {
+  r = vec4(q.w, -q.xyz);
+  d = chs_qmul(vec4(-0.5 * v, 0.0), q);
+}
+
 // Quaternion (x, y, z, w) of the rotation, like motor.getRotor + rotor.toQuat.
 vec4 chs_toQuat(vec4 r) {
   return vec4(-r.yzw, r.x);

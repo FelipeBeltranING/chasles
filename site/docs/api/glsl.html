@@ -47,6 +47,9 @@
         <ul class="doc-side-entries">
           <li><a href="#motorGLSL"><code>motorGLSL</code></a></li>
           <li><a href="#chs_qmul"><code>chs_qmul</code></a></li>
+          <li><a href="#chs_fromAxisAngle"><code>chs_fromAxisAngle</code></a></li>
+          <li><a href="#chs_fromTranslation"><code>chs_fromTranslation</code></a></li>
+          <li><a href="#chs_fromRotationTranslation"><code>chs_fromRotationTranslation</code></a></li>
           <li><a href="#chs_toQuat"><code>chs_toQuat</code></a></li>
           <li><a href="#chs_applyDirection"><code>chs_applyDirection</code></a></li>
           <li><a href="#chs_applyPoint"><code>chs_applyPoint</code></a></li>
@@ -71,6 +74,21 @@
           <h2><code>chs_qmul</code></h2>
           <pre class="doc-signature"><code>vec4 chs_qmul(vec4 a, vec4 b)</code></pre>
           <div class="doc-prose"><p>Product of quaternions stored as (x, y, z, w).</p></div>
+        </section>
+        <section class="doc-entry" id="chs_fromAxisAngle">
+          <h2><code>chs_fromAxisAngle</code></h2>
+          <pre class="doc-signature"><code>void chs_fromAxisAngle(vec3 axis, float angle, out vec4 r, out vec4 d)</code></pre>
+          <div class="doc-prose"><p>Rotation by angle radians about an axis through the origin (axis must be unit length): motor.fromAxisAngle.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_fromTranslation">
+          <h2><code>chs_fromTranslation</code></h2>
+          <pre class="doc-signature"><code>void chs_fromTranslation(vec3 v, out vec4 r, out vec4 d)</code></pre>
+          <div class="doc-prose"><p>Translation by the vector v: motor.fromTranslation.</p></div>
+        </section>
+        <section class="doc-entry" id="chs_fromRotationTranslation">
+          <h2><code>chs_fromRotationTranslation</code></h2>
+          <pre class="doc-signature"><code>void chs_fromRotationTranslation(vec4 q, vec3 v, out vec4 r, out vec4 d)</code></pre>
+          <div class="doc-prose"><p>Rotates by the unit quaternion q = (x, y, z, w) first, then translates by v: motor.fromRotationTranslation.</p></div>
         </section>
         <section class="doc-entry" id="chs_toQuat">
           <h2><code>chs_toQuat</code></h2>

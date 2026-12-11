@@ -38,11 +38,30 @@ jobs:
       # La referencia de la API del sitio sale de dist/: comprueba que está al día y traducida.
       - run: npm run docs:check
 
+  # La versión más antigua de three que admite el peer (>=0.150.0): la librería compila contra sus
+  # tipos y chasles/three pasa sus tests con ella. Los tests en GPU con 0.150 se hicieron a mano.
+  three-oldest:
+    name: check (three 0.150)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save three@0.150.0 @types/three@0.150.0
+      - run: npm run build
+      - run: npx vitest run tests/three.test.ts
+
   # Un único check estable ("ci") para la regla de protección de main,
   # aunque cambien las versiones de Node de la matriz.
   ci:
     if: always()
-    needs: check
+    needs: [check, three-oldest]
     runs-on: ubuntu-latest
     steps:
       - run: test "${{ needs.check.result }}" = "success"
+      - run: test "${{ needs.three-oldest.result }}" = "success"
