@@ -12,6 +12,12 @@ TypeScript, with GLSL/WGSL shaders and a three.js adapter. Think of it as the gl
 
 _[Leer en español](README.es.md)_
 
+<p align="center">
+  <a href="https://felipebeltraning.github.io/chasles/demo/#skin-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/skinning.jpg" width="440" alt="Two striped tubes twisted 165° at the joint: the white one, skinned by blending matrices, pinches to 13 % of its thickness; the green one, skinned by blending motors, keeps 100 %" /></a>
+  <br />
+  <sub>Same bones, same weights. Blending matrices pinches a twisted joint; blending motors keeps it. <a href="https://felipebeltraning.github.io/chasles/demo/#skin-title">Live demo</a></sub>
+</p>
+
 The name comes from **Chasles' theorem**: every rigid motion is a screw motion, a rotation about
 an axis combined with a slide along it. A **motor** stores exactly that in 8 numbers. A 4×4
 matrix needs 16.
@@ -37,6 +43,33 @@ Chasles' theorem: a motor interpolates along the screw, compared with interpolat
 position separately. It also shows a matrix and a motor drifting in Float32 over millions of steps,
 a six-joint robot arm whose forward kinematics is a product of motors, skinning that blends motors
 instead of matrices, and 20 000 instances moved by motors with three.js.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#screw-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/screw.jpg" alt="A body moving between two poses along a screw, next to a path that interpolates rotation and position separately" /></a>
+      <br />
+      <sub><b>Every motion is a screw.</b> The motor follows the screw; separate interpolation takes another path.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#drift-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/drift.jpg" alt="Two boxes after millions of Float32 steps: the white one, a matrix, is sheared; the green one, a motor, is still a box" /></a>
+      <br />
+      <sub><b>Float32 drift.</b> After millions of steps the matrix shears the box; the motor keeps it rigid.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#arm-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/arm.jpg" alt="A six-joint robot arm whose pose is a product of motors, with the path of its tool" /></a>
+      <br />
+      <sub><b>A robot arm.</b> Forward kinematics as a product of six motors.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://felipebeltraning.github.io/chasles/demo/#swarm-title"><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/swarm.jpg" alt="A cloud of 20 000 small green shapes, each moved by its own motor" /></a>
+      <br />
+      <sub><b>20 000 instances.</b> Each moved by its own motor in the vertex shader.</sub>
+    </td>
+  </tr>
+</table>
 
 The code is in [`site/`](site/), with the demo in [`site/demo/`](site/demo/) (its Spanish page is
 [`site/es/demo/`](site/es/demo/)). Both load `chasles`
