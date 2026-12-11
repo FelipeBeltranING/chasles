@@ -7,7 +7,7 @@
     <title>Demo · chasles</title>
     <meta
       name="description"
-      content="chasles con three.js: el teorema de Chasles en vivo, la deriva de una matriz y de un motor en Float32, un brazo robótico como producto de motores y 20 000 instancias movidas por motores."
+      content="chasles con three.js: el teorema de Chasles en vivo, la deriva de una matriz y de un motor en Float32, un brazo robótico como producto de motores, skinning con motores y 20 000 instancias movidas por motores."
     />
     <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/demo/" />
     <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/demo/" />
@@ -72,7 +72,7 @@
       <div class="demo-intro">
         <h1>Motores en vivo</h1>
         <p>
-          Cuatro escenas hechas con chasles 0.1.2 desde npm y three.js. Arrastra cualquiera
+          Cinco escenas hechas con chasles 0.1.2 desde npm y three.js. Arrastra cualquiera
           de ellas para mirar alrededor.
         </p>
       </div>
@@ -209,6 +209,70 @@
             <span class="stage-buttons">
               <button id="arm-play" type="button" class="stage-button">Pausa</button>
               <button id="arm-home" type="button" class="stage-button">Postura de reposo</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">La escena necesita JavaScript.</p></noscript>
+        </figure>
+      </section>
+
+      <section class="demo-scene" aria-labelledby="skin-title">
+        <div class="demo-scene-text">
+          <h2 id="skin-title">Mezclar motores conserva el volumen</h2>
+          <p>
+            El skinning mueve cada vértice de una malla con una mezcla de los huesos cercanos.
+            Lo habitual es mezclar sus matrices, y donde una articulación gira, esa mezcla ya no es
+            una rotación: el tubo se estrecha como el envoltorio de un caramelo. Si se mezclan
+            motores, cada vértice se mueve de forma rígida. Es la idea del dual quaternion
+            skinning (Kavan y otros, 2007), porque un motor guarda los mismos 8 números que un
+            cuaternión dual.
+          </p>
+          <ul class="legend">
+            <li>
+              <span class="key key-naive" aria-hidden="true"></span>
+              <span>
+                <strong>Mezcla de matrices</strong> (linear blend skinning):
+                (1 − w)·A₀v + w·A₁v. Con un giro θ, la articulación conserva cos(θ/2) de su
+                grosor.
+              </span>
+            </li>
+            <li>
+              <span class="key key-accent" aria-hidden="true"></span>
+              <span>
+                <strong>Mezcla de motores</strong>: <code>motor.nlerp(M₀, M₁, w)</code>, que suma
+                los dos motores y normaliza, y luego su sándwich.
+              </span>
+            </li>
+          </ul>
+          <p>
+            Los dos tubos usan los mismos dos huesos y los mismos pesos; solo cambia la mezcla.
+            La mezcla de motores tiene su propio defecto conocido: en una articulación doblada
+            puede abultarse un poco.
+          </p>
+          <fieldset class="joints">
+            <legend class="visually-hidden">Ángulos de la articulación</legend>
+            <div class="joint">
+              <label for="skin-twist">Giro</label>
+              <input id="skin-twist" type="range" min="-170" max="170" step="1" value="0" />
+              <output for="skin-twist">0°</output>
+            </div>
+            <div class="joint">
+              <label for="skin-bend">Flexión</label>
+              <input id="skin-bend" type="range" min="-45" max="45" step="1" value="0" />
+              <output for="skin-bend">0°</output>
+            </div>
+          </fieldset>
+          <p class="readout" id="skin-readout" aria-live="off"></p>
+        </div>
+        <figure class="demo-stage demo-stage-ink" data-ui>
+          <canvas
+            id="skin-canvas"
+            aria-label="Dos tubos con franjas, doblados y girados por los mismos dos huesos: uno blanco mezclado con matrices, que se estrecha en la articulación, y uno verde mezclado con motores, que conserva su grosor"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <span></span>
+            <span class="stage-buttons">
+              <button id="skin-play" type="button" class="stage-button">Pausa</button>
+              <button id="skin-rest" type="button" class="stage-button">Postura de reposo</button>
             </span>
           </figcaption>
           <noscript><p class="demo-stage-note">La escena necesita JavaScript.</p></noscript>

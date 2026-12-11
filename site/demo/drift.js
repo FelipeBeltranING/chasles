@@ -10,7 +10,7 @@
 // queda es el error de cada una.
 import { motor } from 'chasles';
 import * as THREE from 'three';
-import { dec, INK, LANG, mount, PAPER, reducedMotion, stage, whole } from './common.js';
+import { ACCENT, dec, INK, LANG, mount, PAPER, reducedMotion, stage, whole } from './common.js';
 
 const TEXT = {
   en: {
@@ -38,7 +38,6 @@ const AXIS = (() => {
 })();
 const LIMIT = 20_000_000; // pasos; a 60 fotogramas por segundo serían casi cuatro días
 const PER_FRAME = 20_000; // como mucho, y solo mientras quepan en ~5 ms
-const ACCENT = 0xa1ffcb;
 
 /** out = a·b, matrices 4×4 por columnas. */
 function mul4(out, a, b) {
