@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 (2026-12-11)
 
 - `chasles/glsl` and `chasles/wgsl` can build motors inside the shader: `chs_fromAxisAngle`,
   `chs_fromTranslation` and `chs_fromRotationTranslation` (`chs_from_axis_angle`,
