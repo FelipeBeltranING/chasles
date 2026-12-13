@@ -1,4 +1,4 @@
-# chasles
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/logo-dark.svg" /><img src="https://raw.githubusercontent.com/FelipeBeltranING/chasles/main/docs/media/logo.svg" width="44" height="44" align="top" alt="" /></picture> chasles</h1>
 
 [![npm](https://img.shields.io/npm/v/chasles)](https://www.npmjs.com/package/chasles)
 [![CI](https://github.com/FelipeBeltranING/chasles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FelipeBeltranING/chasles/actions/workflows/ci.yml)
