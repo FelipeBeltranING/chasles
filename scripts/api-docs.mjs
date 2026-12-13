@@ -271,6 +271,7 @@ function page({ t, depth, title, description, current, otherHref, sidebar, main 
     ${cspMeta(contentSecurityPolicy())}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(title)} · chasles</title>
+    <link rel="icon" href="${site}favicon.svg" type="image/svg+xml" />
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

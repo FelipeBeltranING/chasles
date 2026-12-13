@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>chasles</title>
+  <!-- chasles: una c cortada con la inclinación de la rosca, y una barra de rosca en su boca. -->
+  <style>.c{fill:#232323}@media (prefers-color-scheme:dark){.c{fill:#ffffff}}</style>
+  <defs>
+    <clipPath id="h"><polygon points="-10,-10 52.4,-10 23.6,74 -10,74"/></clipPath>
+    <clipPath id="o"><circle cx="32" cy="32" r="28"/></clipPath>
+  </defs>
+  <path class="c" clip-path="url(#h)" fill-rule="evenodd" d="M32 4a28 28 0 1 0 0.01 0zM32 18a14 14 0 1 1-0.01 0z"/>
+  <polygon class="c" clip-path="url(#o)" points="60.4,-10 69.4,-10 40.6,74 31.6,74"/>
+</svg>
