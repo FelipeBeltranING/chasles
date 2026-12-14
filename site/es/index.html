@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-CR09JhzHFmTYMfKAVOQRTIA5vbKdrIc3elfAhHYn3Q8=' 'sha256-sa2BD07tH4oO53uT1B5vNSLM2+gcrREM4WTXttKp6oU='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-FbbHJt8/kPzp2pEgYVsbqqSiSJhOih8snayeWpyk56c=' 'sha256-CR09JhzHFmTYMfKAVOQRTIA5vbKdrIc3elfAhHYn3Q8=' 'sha256-sa2BD07tH4oO53uT1B5vNSLM2+gcrREM4WTXttKp6oU='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>chasles · álgebra geométrica proyectiva 3D para la web</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
@@ -10,6 +10,37 @@
       name="description"
       content="chasles es una librería de TypeScript para álgebra geométrica proyectiva 3D (PGA). Los motores mueven puntos, rectas y planos con 8 números, en la CPU y en shaders GLSL y WGSL, con un adaptador para three.js."
     />
+    <link rel="canonical" href="https://felipebeltraning.github.io/chasles/es/" />
+    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/" />
+    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/" />
+    <link rel="alternate" hreflang="x-default" href="https://felipebeltraning.github.io/chasles/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="chasles" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="chasles · álgebra geométrica proyectiva 3D para la web" />
+    <meta property="og:description" content="chasles es una librería de TypeScript para álgebra geométrica proyectiva 3D (PGA). Los motores mueven puntos, rectas y planos con 8 números, en la CPU y en shaders GLSL y WGSL, con un adaptador para three.js." />
+    <meta property="og:url" content="https://felipebeltraning.github.io/chasles/es/" />
+    <meta property="og:image" content="https://felipebeltraning.github.io/chasles/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "chasles",
+        "description": "chasles es una librería de TypeScript para álgebra geométrica proyectiva 3D (PGA). Los motores mueven puntos, rectas y planos con 8 números, en la CPU y en shaders GLSL y WGSL, con un adaptador para three.js.",
+        "url": "https://felipebeltraning.github.io/chasles/es/",
+        "codeRepository": "https://github.com/FelipeBeltranING/chasles",
+        "programmingLanguage": ["TypeScript", "GLSL", "WGSL"],
+        "runtimePlatform": "Web browsers, Node.js",
+        "license": "https://opensource.org/licenses/MIT",
+        "keywords": "projective geometric algebra, PGA, geometric algebra, motors, dual quaternions, screw theory, three.js, WebGPU, WebGL",
+        "inLanguage": "es",
+        "image": "https://felipebeltraning.github.io/chasles/assets/og.png",
+        "author": { "@type": "Person", "name": "Felipe Beltrán", "url": "https://github.com/FelipeBeltranING" }
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,8 +48,6 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/" />
-    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/" />
     <script type="importmap">
       {
         "imports": {
