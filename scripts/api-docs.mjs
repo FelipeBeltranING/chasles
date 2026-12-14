@@ -2,7 +2,7 @@
 // first). The English text is each export's doc comment in src/; the Spanish text lives in
 // scripts/api-docs.es.json, keyed like "motor.mul" or "glsl#chs_applyPoint".
 //
-//   node scripts/api-docs.mjs           writes site/docs/api/ and site/es/docs/api/
+//   node scripts/api-docs.mjs           writes site/docs/api/, site/es/docs/api/ and site/sitemap.xml
 //   node scripts/api-docs.mjs --check   fails if the Spanish file misses an export or has extras,
 //                                       or if the pages on disk are not the ones it would write
 //   node scripts/api-docs.mjs --dump    prints every English description as JSON, by key
@@ -258,10 +258,61 @@ function prose(text, link) {
     .join('\n');
 }
 
+/** Where the site is served. Canonical links, the sitemap and the share cards need full URLs. */
+const SITE_URL = 'https://felipebeltraning.github.io/chasles/';
+
+/** The pages written by hand, as English and Spanish paths under SITE_URL. */
+const HAND_PAGES = [
+  ['', 'es/'],
+  ['docs/', 'es/docs/'],
+  ['demo/', 'es/demo/'],
+];
+
+/**
+ * Head tags for search engines and link previews: canonical URL, the page in each language,
+ * and an Open Graph card. `path` and `other` are paths under SITE_URL.
+ */
+function seoHead({ lang, path, other, title, description }) {
+  const [en, es] = lang === 'es' ? [other, path] : [path, other];
+  return `<link rel="canonical" href="${SITE_URL}${path}" />
+    <link rel="alternate" hreflang="en" href="${SITE_URL}${en}" />
+    <link rel="alternate" hreflang="es" href="${SITE_URL}${es}" />
+    <link rel="alternate" hreflang="x-default" href="${SITE_URL}${en}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="chasles" />
+    <meta property="og:locale" content="${lang === 'es' ? 'es_ES' : 'en_US'}" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:url" content="${SITE_URL}${path}" />
+    <meta property="og:image" content="${SITE_URL}assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />`;
+}
+
+/** sitemap.xml: every page, each with its pair in the other language. */
+function sitemap(apiIds) {
+  const pairs = [
+    ...HAND_PAGES,
+    ['docs/api/', 'es/docs/api/'],
+    ...apiIds.map((id) => [`docs/api/${id}.html`, `es/docs/api/${id}.html`]),
+  ];
+  const entry = (loc, en, es) => `  <url>
+    <loc>${SITE_URL}${loc}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}${en}" />
+    <xhtml:link rel="alternate" hreflang="es" href="${SITE_URL}${es}" />
+  </url>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pairs.flatMap(([en, es]) => [entry(en, en, es), entry(es, en, es)]).join('\n')}
+</urlset>
+`;
+}
+
 const THREAD = `<div class="thread doc-thread" aria-hidden="true"><div class="thread-bars">${'<span></span>'.repeat(40)}</div></div>`;
 
 /** The page frame shared with the hand-written guide (site/docs/index.html). */
-function page({ t, depth, title, description, current, otherHref, sidebar, main }) {
+function page({ t, depth, title, description, current, otherHref, path, other, sidebar, main }) {
   const up = '../'.repeat(depth);
   const site = t.lang === 'es' ? `${up}../` : up; // where style.css and docs.css live
   return `<!doctype html>
@@ -273,6 +324,7 @@ function page({ t, depth, title, description, current, otherHref, sidebar, main 
     <title>${escapeHtml(title)} · chasles</title>
     <link rel="icon" href="${site}favicon.svg" type="image/svg+xml" />
     <meta name="description" content="${escapeHtml(description)}" />
+    ${seoHead({ lang: t.lang, path, other, title: `${title} · chasles`, description })}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
@@ -330,6 +382,8 @@ function apiPages(api, lang, spanish) {
   const t = TEXT[lang];
   const base = lang === 'es' ? 'site/es/docs/api' : 'site/docs/api';
   const otherBase = lang === 'es' ? '../../../docs/api/' : '../../es/docs/api/';
+  const [self, twin] =
+    lang === 'es' ? ['es/docs/api/', 'docs/api/'] : ['docs/api/', 'es/docs/api/'];
   const files = {};
   const text = (key, english) => (lang === 'es' ? (spanish[key] ?? english) : english);
 
@@ -353,6 +407,8 @@ ${rows}
     description: t.description,
     current: 'api',
     otherHref: otherBase,
+    path: self,
+    other: twin,
     sidebar: moduleSidebar(api, t, null),
     main: indexMain,
   });
@@ -413,6 +469,8 @@ ${sections.join('\n')}${
       description: t.blurb[mod.id],
       current: 'api',
       otherHref: `${otherBase}${mod.id}.html`,
+      path: `${self}${mod.id}.html`,
+      other: `${twin}${mod.id}.html`,
       sidebar: moduleSidebar(api, t, mod.id, anchors),
       main,
     });
@@ -430,7 +488,11 @@ if (process.argv.includes('--dump')) {
   process.stdout.write(`${JSON.stringify(english, null, 2)}\n`);
 } else {
   const spanish = JSON.parse(read(spanishPath));
-  const files = { ...apiPages(api, 'en', spanish), ...apiPages(api, 'es', spanish) };
+  const files = {
+    ...apiPages(api, 'en', spanish),
+    ...apiPages(api, 'es', spanish),
+    'site/sitemap.xml': sitemap(api.map((m) => m.id)),
+  };
   if (process.argv.includes('--check')) {
     const problems = [];
     for (const k of Object.keys(english)) {
