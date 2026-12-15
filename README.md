@@ -44,6 +44,9 @@ position separately. It also shows a matrix and a motor drifting in Float32 over
 a six-joint robot arm whose forward kinematics is a product of motors, skinning that blends motors
 instead of matrices, and 20 000 instances moved by motors with three.js.
 
+Why blending matrices pinches a twisted joint, and why motors don't, explained step by step:
+[Why twisted joints pinch in skinning, and how blending motors fixes it](https://dev.to/felipebeltraning/why-twisted-joints-pinch-in-skinning-and-how-blending-motors-fixes-it-1opp) (DEV Community).
+
 <table>
   <tr>
     <td width="50%" valign="top">

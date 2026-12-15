@@ -47,6 +47,10 @@ pasos, un brazo robótico de seis articulaciones cuya cinemática directa es un 
 skinning que mezcla motores en vez de matrices, y 20 000 instancias movidas por motores con
 three.js.
 
+Por qué mezclar matrices estrecha una articulación torcida, y por qué los motores no, explicado paso
+a paso: [Why twisted joints pinch in skinning, and how blending motors fixes it](https://dev.to/felipebeltraning/why-twisted-joints-pinch-in-skinning-and-how-blending-motors-fixes-it-1opp) (DEV
+Community, en inglés).
+
 <table>
   <tr>
     <td width="50%" valign="top">
