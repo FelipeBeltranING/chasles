@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-24)
 
 - New module `chasles/tsl`, for the `WebGPURenderer` of three.js (0.185 or later), which ignores
   `patchMaterialForMotors`. `patchNodeMaterialForMotors` makes a material move each instance by its
