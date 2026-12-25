@@ -119,6 +119,10 @@ npm install three @types/three <span class="c"># solo si usas chasles/three</spa
                 <td><code>chasles/three</code></td>
                 <td>El adaptador de three.js: objetos, matrices e instancing</td>
               </tr>
+              <tr>
+                <td><code>chasles/tsl</code></td>
+                <td>El motor en TSL, para el <code>WebGPURenderer</code> de three.js</td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -404,6 +408,20 @@ instances.update(); <span class="c">// después de cada cambio</span></code></pr
               <code>MeshDistanceMaterial</code> para las luces puntuales.
             </p>
           </div>
+          <p>
+            <code>WebGPURenderer</code> ignora ese parche. Con él, usa
+            <code>patchNodeMaterialForMotors</code> de <code>chasles/tsl</code>, que pide three.js
+            0.185 o posterior. El resto del código es igual, y las sombras no necesitan nada más.
+          </p>
+          <pre class="doc-code"><code>import * as THREE from 'three/webgpu';
+import { createMotorInstances } from 'chasles/three';
+import { patchNodeMaterialForMotors } from 'chasles/tsl';
+
+const material = patchNodeMaterialForMotors(new THREE.MeshStandardNodeMaterial());</code></pre>
+          <p>
+            Para tus propios materiales TSL, <code>motorApplyPoint(r, d, p)</code> y
+            <code>motorApplyDirection(r, v)</code> aplican un motor a un punto o a una dirección.
+          </p>
         </section>
 
         <section class="doc-section doc-prose" id="convenciones" aria-labelledby="convenciones-titulo">

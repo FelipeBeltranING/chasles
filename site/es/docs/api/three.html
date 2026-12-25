@@ -56,6 +56,7 @@
           <li><a href="./glsl.html">glsl</a></li>
           <li><a href="./wgsl.html">wgsl</a></li>
           <li><a href="./three.html" aria-current="page">three</a></li>
+          <li><a href="./tsl.html">tsl</a></li>
         </ul>
         <div class="doc-side-anchors">
         <p class="doc-side-title">En esta página</p>
@@ -140,7 +141,8 @@
         <section class="doc-entry" id="patchMaterialForMotors">
           <h2><code>patchMaterialForMotors</code></h2>
           <pre class="doc-signature"><code>function patchMaterialForMotors&lt;T extends Material&gt;(material: T): T</code></pre>
-          <div class="doc-prose"><p>Hace que el material mueva cada instancia con su motor (<code>chs_motorR</code>, <code>chs_motorD</code>, ver <a href="#createMotorInstances"><code>createMotorInstances</code></a>). Inyecta <code>motorGLSL</code> con <code>onBeforeCompile</code> (conservando el que ya hubiera) y aplica el motor después del skinning y los morph targets, justo donde three.js aplicaría <code>instanceMatrix</code>: la posición con <code>chs_applyPoint</code> y la normal y la tangente con <code>chs_applyDirection</code>. Sirve para los materiales de malla (MeshStandardMaterial, etc.) y para MeshDepthMaterial y MeshDistanceMaterial (úsalos como <code>customDepthMaterial</code> / <code>customDistanceMaterial</code> para que las sombras también se muevan). Devuelve el mismo material.</p></div>
+          <div class="doc-prose"><p>Hace que el material mueva cada instancia con su motor (<code>chs_motorR</code>, <code>chs_motorD</code>, ver <a href="#createMotorInstances"><code>createMotorInstances</code></a>). Inyecta <code>motorGLSL</code> con <code>onBeforeCompile</code> (conservando el que ya hubiera) y aplica el motor después del skinning y los morph targets, justo donde three.js aplicaría <code>instanceMatrix</code>: la posición con <code>chs_applyPoint</code> y la normal y la tangente con <code>chs_applyDirection</code>. Sirve para los materiales de malla (MeshStandardMaterial, etc.) y para MeshDepthMaterial y MeshDistanceMaterial (úsalos como <code>customDepthMaterial</code> / <code>customDistanceMaterial</code> para que las sombras también se muevan). Devuelve el mismo material.</p>
+<p>Solo para <code>WebGLRenderer</code>: <code>WebGPURenderer</code> ignora <code>onBeforeCompile</code>. Con él, usa <code>patchNodeMaterialForMotors</code> de <code>chasles/tsl</code>.</p></div>
 
         </section>
         <section class="doc-entry" id="patchVertexShader">

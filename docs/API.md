@@ -9,7 +9,7 @@ todo movimiento rígido es un movimiento helicoidal, que es exactamente lo que r
 
 ## 1. Principios
 
-1. **Cero dependencias en runtime.** `three` es una _peer dependency_ opcional y solo la usa `chasles/three`.
+1. **Cero dependencias en runtime.** `three` es una _peer dependency_ opcional y solo la usan `chasles/three` y `chasles/tsl`.
 2. **Tipos especializados, no multivectores genéricos.** Cada objeto guarda solo los componentes
    que puede tener (un motor tiene 8, no 16).
 3. **Estilo glMatrix:** funciones puras sobre `Float32Array`, con parámetro de salida `out` como
@@ -302,6 +302,7 @@ chasles            núcleo TS: motor, rotor, translator, point, line, plane
 chasles/glsl       código GLSL ES 3.0 como strings
 chasles/wgsl       código WGSL como strings (con variante f16 opcional)
 chasles/three      adaptador three.js (peer dependency opcional)
+chasles/tsl        el motor en TSL, para WebGPURenderer de three.js (misma peer dependency)
 ```
 
 ### 7.1 Árbol de código previsto
@@ -314,6 +315,7 @@ src/
   glsl/index.ts
   wgsl/index.ts
   three/index.ts
+  tsl/index.ts
 tests/              vitest + fast-check; ganja.js solo como devDependency (oráculo)
 bench/              precisión f16/f32/f64 y velocidad; no se publica
 ```
@@ -330,7 +332,8 @@ bench/              precisión f16/f32/f64 y velocidad; no se publica
     "./motor": { "types": "./dist/motor.d.ts", "import": "./dist/motor.js" },
     "./glsl": { "types": "./dist/glsl/index.d.ts", "import": "./dist/glsl/index.js" },
     "./wgsl": { "types": "./dist/wgsl/index.d.ts", "import": "./dist/wgsl/index.js" },
-    "./three": { "types": "./dist/three/index.d.ts", "import": "./dist/three/index.js" }
+    "./three": { "types": "./dist/three/index.d.ts", "import": "./dist/three/index.js" },
+    "./tsl": { "types": "./dist/tsl/index.d.ts", "import": "./dist/tsl/index.js" }
   },
   "peerDependencies": { "three": ">=0.160.0" },
   "peerDependenciesMeta": { "three": { "optional": true } },
@@ -441,11 +444,41 @@ Notas del adaptador (§7.5):
   Ampere, con `MeshNormalMaterial` y `MeshStandardMaterial`: 1 píxel distinto de 28 441
   dibujados, en un borde.
 
+### 7.6 `chasles/tsl`
+
+```ts
+import type { Material, Node } from 'three/webgpu';
+
+motorApplyPoint(r: Node<'vec4'>, d: Node<'vec4'>, p: Node<'vec3'>): Node<'vec3'>   // chs_applyPoint
+motorApplyDirection(r: Node<'vec4'>, v: Node<'vec3'>): Node<'vec3'>                // chs_applyDirection
+patchNodeMaterialForMotors<T extends Material>(material: T): T                     // escribe positionNode
+```
+
+Notas (§7.6):
+
+- `WebGPURenderer` ignora `onBeforeCompile`, así que `patchMaterialForMotors` no hace nada con él.
+  Los motores se crean igual, con `createMotorInstances` de `chasles/three`.
+- Va en un módulo aparte porque `three/tsl` no existe en las versiones antiguas de three que
+  admite `chasles/three`.
+- Pide **three >= 0.185**. Hasta la 0.184, three.js aplicaba cualquier `positionNode` antes que el
+  skinning y los morph targets (se comprobó sin chasles, con `positionLocal.add(...)`), y el motor
+  saldría mal en esas mallas. La _peer dependency_ sigue en `>=0.150.0` por `chasles/three`.
+- El motor se aplica después de skinning, morph targets, `displacementMap` y el `positionNode` que
+  ya tuviera el material. Mueve la posición, la normal y la tangente, y también las sombras.
+- Admite los materiales normales (`MeshStandardMaterial`), que `WebGPURenderer` convierte.
+- `velocity` (TAA, motion blur) usa el motor actual para el fotograma anterior: ve moverse la
+  cámara y el objeto, pero no un cambio en los motores.
+- **Verificación en GPU:** `tests/gpu/tsl.html` compara cada escena con `instanceMatrix`, o con
+  objetos sueltos, píxel a píxel: normales, luz, flat shading, tangentes con `normalMap`,
+  `displacementMap`, morph targets, skinning, `positionNode` previo, sombras, `update()` y
+  `velocity`. También calcula 1000 casos en un compute shader frente a la librería. Resultado el
+  2026-12-24 en una NVIDIA Ampere, con three 0.185, 0.186, 0.187 y 0.188, en WebGPU y en el WebGL2
+  de reserva: 2 píxeles distintos como mucho por escena y error máximo de 2·10⁻⁶.
+
 ## 8. Fuera de la 0.1 (candidatos para después)
 
 - Operaciones por lotes sobre buffers grandes sin crear vistas: `motor.sandwichPointArray(outBuf, m, pointsBuf, count)`.
 - `motor.between(out, a, b)`: el motor que lleva un punto/recta/plano a otro (raíz cuadrada del cociente).
-- Nodos TSL para `WebGPURenderer` de three.js.
 - Envoltorio orientado a objetos opcional (`chasles/oo`) sobre el núcleo funcional, si lo piden los usuarios.
 - Soporte `Float64Array` (ver decisión 4).
 
@@ -474,7 +507,7 @@ Decisiones menores con propuesta por defecto (dime si alguna no te convence):
 - Nombres `sandwichPoint/Line/Plane` en el módulo del motor, en lugar de `point.transformMotor(out, p, m)` al estilo glMatrix.
 - Solo ESM (sin CommonJS). La CI prueba con las versiones LTS de Node (22 y 24).
 - Prefijo `chs_` en las funciones de los shaders.
-- El adaptador three.js empieza por `WebGLRenderer` (GLSL vía `onBeforeCompile`); TSL/WebGPU después.
+- El adaptador three.js empieza por `WebGLRenderer` (GLSL vía `onBeforeCompile`); TSL/WebGPU después (hecho en `chasles/tsl`, §7.6).
 
 ## Apéndice A: correspondencia con ganja.js (solo para los tests)
 

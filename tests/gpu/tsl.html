@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>chasles: TSL en GPU</title>
+    <script>
+      // tsl.html?three=0.180.0 prueba otra versión de three.js, desde jsDelivr.
+      const version = new URLSearchParams(location.search).get('three');
+      const base = version
+        ? `https://cdn.jsdelivr.net/npm/three@${encodeURIComponent(version)}/build`
+        : '/node_modules/three/build';
+      const map = document.createElement('script');
+      map.type = 'importmap';
+      map.textContent = JSON.stringify({
+        imports: {
+          three: `${base}/three.module.js`,
+          'three/webgpu': `${base}/three.webgpu.js`,
+          'three/tsl': `${base}/three.tsl.js`,
+        },
+      });
+      document.head.append(map);
+    </script>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; }
+      pre { background: #f4f4f4; padding: 1rem; }
+      canvas { border: 1px solid #ccc; margin: 0 0.25rem 0.25rem 0; width: 128px; }
+    </style>
+  </head>
+  <body>
+    <h1>chasles/tsl: motores frente a instanceMatrix en WebGPURenderer</h1>
+    <p>
+      Dibuja cada escena con motores y con su referencia (<code>instanceMatrix</code> u objetos
+      sueltos) y compara las imágenes píxel a píxel, en WebGPU y en el WebGL2 de reserva de
+      <code>WebGPURenderer</code>. Antes: <code>npm run build</code> y servir la raíz del
+      repositorio.
+    </p>
+    <div id="canvases"></div>
+    <pre id="out">Ejecutando…</pre>
+    <script type="module" src="./tsl.js"></script>
+  </body>
+</html>

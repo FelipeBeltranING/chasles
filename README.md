@@ -23,7 +23,7 @@ an axis combined with a slide along it. A **motor** stores exactly that in 8 num
 matrix needs 16.
 
 - **Zero runtime dependencies.** three.js is an optional peer dependency, used only by
-  `chasles/three`.
+  `chasles/three` and `chasles/tsl`.
 - **glMatrix-style API.** Pure functions on `Float32Array` with an `out` parameter first. Nothing
   is allocated on the hot path, and it is tree-shakeable.
 - **Same layout on CPU and GPU.** A motor uploads to a shader as two `vec4` without reordering.
@@ -163,6 +163,7 @@ plane.signedDistance(ground, point.fromVec3(point.create(), [0, 0, 2])); // → 
 | `chasles/glsl`  | `motorGLSL`: the motor in GLSL for WebGL (`chs_applyPoint`, `chs_mul`, `chs_toMat4`…)                                                                                      |
 | `chasles/wgsl`  | `motorWGSL` and `motorWGSLf16`: the same for WebGPU, in f32 and f16                                                                                                        |
 | `chasles/three` | three.js adapter: `Object3D` and `Matrix4` ⇄ motor, and instancing with 8 floats per instance instead of 16                                                                |
+| `chasles/tsl`   | The motor in TSL, for the `WebGPURenderer` of three.js (0.185 or later)                                                                                                    |
 
 The [guide](https://felipebeltraning.github.io/chasles/docs/) and the
 [API reference](https://felipebeltraning.github.io/chasles/docs/api/), with every function, are on
@@ -219,7 +220,10 @@ for (let i = 0; i < count; i++) {
 instances.update();
 ```
 
-Shadows: also patch the `customDepthMaterial`. See
+Shadows: also patch the `customDepthMaterial`.
+
+`WebGPURenderer` ignores that patch: there, use `patchNodeMaterialForMotors` from `chasles/tsl`
+(three.js 0.185 or later). The rest is the same, and shadows need nothing else. See
 [With three.js](https://felipebeltraning.github.io/chasles/docs/#three) in the guide.
 
 ## Performance and precision

@@ -67,6 +67,10 @@
     "./three": {
       "types": "./dist/three/index.d.ts",
       "import": "./dist/three/index.js"
+    },
+    "./tsl": {
+      "types": "./dist/tsl/index.d.ts",
+      "import": "./dist/tsl/index.js"
     }
   },
   "files": [
