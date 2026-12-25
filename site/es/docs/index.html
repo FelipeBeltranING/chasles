@@ -285,6 +285,13 @@ line.meet(line.create(), x1, y2); <span class="c">// → [0, 0, 1, 2, -1, 0]</sp
             <code>point.normalize</code> o lee la posición con <code>point.toVec3</code> cuando la
             necesites. Las funciones de distancia aceptan puntos, rectas y planos sin normalizar.
           </p>
+          <p>
+            Para alinear una cosa con otra, tres funciones dan el motor que lleva <code>a</code> a
+            <code>b</code>:
+          </p>
+          <pre class="doc-code"><code>motor.betweenPoints(M, p, q);
+motor.betweenLines(M, l, k); <span class="c">// tornillo sobre su perpendicular común</span>
+motor.betweenPlanes(M, a, b); <span class="c">// giro sobre la recta donde se cortan</span></code></pre>
         </section>
 
         <section class="doc-section doc-prose" id="deriva" aria-labelledby="deriva-titulo">

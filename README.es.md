@@ -156,18 +156,18 @@ plane.signedDistance(ground, point.fromVec3(point.create(), [0, 0, 2])); // → 
 
 ## Módulos
 
-| Import          | Qué hace                                                                                                                                                                                     |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `motor`         | Movimientos rígidos (8 floats): componer, invertir, normalizar, `exp`/`log`, `slerp`/`nlerp`/`sqrt`, tornillos, aplicarlos a puntos, rectas y planos, y pasar de y a matrices y cuaterniones |
-| `rotor`         | Giros alrededor de ejes por el origen (4 floats). Un motor más barato                                                                                                                        |
-| `translator`    | Traslaciones (3 floats). Componer dos es una suma                                                                                                                                            |
-| `point`         | Puntos `[x, y, z, w]` (con `w = 0` es una dirección): intersecar tres planos o una recta y un plano, proyectar, medir distancias                                                             |
-| `line`          | Rectas en coordenadas de Plücker (6 floats): unir dos puntos, intersecar dos planos, distancia, ángulo                                                                                       |
-| `plane`         | Planos `[a, b, c, d]` con `ax + by + cz + d = 0`: por tres puntos o por una recta y un punto, distancia con signo                                                                            |
-| `chasles/glsl`  | `motorGLSL`: el motor en GLSL para WebGL (`chs_applyPoint`, `chs_mul`, `chs_toMat4`…)                                                                                                        |
-| `chasles/wgsl`  | `motorWGSL` y `motorWGSLf16`: lo mismo para WebGPU, en f32 y f16                                                                                                                             |
-| `chasles/three` | Adaptador para three.js: `Object3D` y `Matrix4` ⇄ motor, e _instancing_ con 8 floats por instancia en vez de 16                                                                              |
-| `chasles/tsl`   | El motor en TSL, para el `WebGPURenderer` de three.js (0.185 o posterior)                                                                                                                    |
+| Import          | Qué hace                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `motor`         | Movimientos rígidos (8 floats): componer, invertir, normalizar, `exp`/`log`, `slerp`/`nlerp`/`sqrt`, tornillos, llevar un punto, recta o plano a otro, aplicarlos a puntos, rectas y planos, y pasar de y a matrices y cuaterniones |
+| `rotor`         | Giros alrededor de ejes por el origen (4 floats). Un motor más barato                                                                                                                                                               |
+| `translator`    | Traslaciones (3 floats). Componer dos es una suma                                                                                                                                                                                   |
+| `point`         | Puntos `[x, y, z, w]` (con `w = 0` es una dirección): intersecar tres planos o una recta y un plano, proyectar, medir distancias                                                                                                    |
+| `line`          | Rectas en coordenadas de Plücker (6 floats): unir dos puntos, intersecar dos planos, distancia, ángulo                                                                                                                              |
+| `plane`         | Planos `[a, b, c, d]` con `ax + by + cz + d = 0`: por tres puntos o por una recta y un punto, distancia con signo                                                                                                                   |
+| `chasles/glsl`  | `motorGLSL`: el motor en GLSL para WebGL (`chs_applyPoint`, `chs_mul`, `chs_toMat4`…)                                                                                                                                               |
+| `chasles/wgsl`  | `motorWGSL` y `motorWGSLf16`: lo mismo para WebGPU, en f32 y f16                                                                                                                                                                    |
+| `chasles/three` | Adaptador para three.js: `Object3D` y `Matrix4` ⇄ motor, e _instancing_ con 8 floats por instancia en vez de 16                                                                                                                     |
+| `chasles/tsl`   | El motor en TSL, para el `WebGPURenderer` de three.js (0.185 o posterior)                                                                                                                                                           |
 
 La [guía](https://felipebeltraning.github.io/chasles/es/docs/) y la
 [referencia de la API](https://felipebeltraning.github.io/chasles/es/docs/api/), con todas las

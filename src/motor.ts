@@ -720,6 +720,159 @@ export function sqrt(out: Motor, m: ReadonlyMotor): Motor {
   return normalize(out, out);
 }
 
+// Motor que lleva un elemento a otro (docs/API.md §4.2): √(b/a) = normalize(1 + b a⁻¹). Con el
+// factor |a||b| en lugar del 1, a y b no tienen que estar normalizados.
+
+/** Por debajo de 1 + cos θ = 1,5e-6 (a menos de 0,1° de la orientación opuesta) se da media vuelta antes. */
+const OPPOSITE = 1.5e-6;
+
+const tmpHalfTurn = create();
+
+/**
+ * `tmpHalfTurn` = media vuelta alrededor de una recta perpendicular a u que pasa por P/|u|²
+ * (−L, con L la recta normalizada).
+ */
+function setHalfTurn(ux: number, uy: number, uz: number, px: number, py: number, pz: number): void {
+  // v = u × x, o u × y si u se parece más al eje x (así |v| nunca es pequeño).
+  let vx = 0;
+  let vy = uz;
+  let vz = -uy;
+  if (ux * ux > uy * uy + uz * uz) {
+    vx = -uz;
+    vy = 0;
+    vz = ux;
+  }
+  const inv = 1 / Math.sqrt(vx * vx + vy * vy + vz * vz);
+  vx *= inv;
+  vy *= inv;
+  vz *= inv;
+  const k = 1 / (ux * ux + uy * uy + uz * uz);
+  set(
+    tmpHalfTurn,
+    0,
+    -vx,
+    -vy,
+    -vz,
+    (pz * vy - py * vz) * k,
+    (px * vz - pz * vx) * k,
+    (py * vx - px * vy) * k,
+    0,
+  );
+}
+
+/** Compone la corrección que hay en `out` con `tmpHalfTurn`, y deja s ≥ 0. */
+function afterHalfTurn(out: Motor): Motor {
+  mul(out, out, tmpHalfTurn);
+  if (out[0] < 0) for (let i = 0; i < 8; i++) out[i] = -(out[i] ?? 0);
+  return out;
+}
+
+/**
+ * The translation that takes the point `a` to the point `b`: `sandwichPoint(M, a)` is `b`. The
+ * points may have any weight other than 0 (not directions).
+ */
+export function betweenPoints(out: Motor, a: ReadonlyPoint, b: ReadonlyPoint): Motor {
+  const ia = 1 / a[3];
+  const ib = 1 / b[3];
+  return set(
+    out,
+    1,
+    0,
+    0,
+    0,
+    -0.5 * (b[0] * ib - a[0] * ia),
+    -0.5 * (b[1] * ib - a[1] * ia),
+    -0.5 * (b[2] * ib - a[2] * ia),
+    0,
+  );
+}
+
+/**
+ * The motion that takes the line `a` onto the line `b`, direction included: `sandwichLine(M, a)`
+ * is `b`. It is the screw about their common perpendicular: it turns by the angle between the
+ * directions and slides by the distance between the lines. For parallel lines with the same
+ * direction, it is the translation perpendicular to them. The result is normalized, with `s ≥ 0`.
+ *
+ * The lines need not be normalized (`a` keeps its own length). When the directions are opposite
+ * (within 0.1°) there is no single answer: it makes a half turn about some perpendicular of `a`
+ * and then whatever is left to reach `b`.
+ */
+export function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor {
+  const ax = a[0];
+  const ay = a[1];
+  const az = a[2];
+  const amx = a[3];
+  const amy = a[4];
+  const amz = a[5];
+  const bx = b[0];
+  const by = b[1];
+  const bz = b[2];
+  const bmx = b[3];
+  const bmy = b[4];
+  const bmz = b[5];
+  const n = Math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz));
+  const c = ax * bx + ay * by + az * bz;
+  const flip = n + c < OPPOSITE * n;
+  const s = flip ? -1 : 1; // con media vuelta, queda por recorrer de −a a b
+  set(
+    out,
+    n + s * c,
+    s * (by * az - bz * ay),
+    s * (bz * ax - bx * az),
+    s * (bx * ay - by * ax),
+    s * (by * amz - bz * amy + bmy * az - bmz * ay),
+    s * (bz * amx - bx * amz + bmz * ax - bmx * az),
+    s * (bx * amy - by * amx + bmx * ay - bmy * ax),
+    -s * (bx * amx + by * amy + bz * amz + bmx * ax + bmy * ay + bmz * az),
+  );
+  normalize(out, out);
+  if (!flip) return out;
+  // Punto de a más cercano al origen: u × m / |u|².
+  setHalfTurn(ax, ay, az, ay * amz - az * amy, az * amx - ax * amz, ax * amy - ay * amx);
+  return afterHalfTurn(out);
+}
+
+/**
+ * The motion that takes the plane `a` onto the plane `b`, orientation included:
+ * `sandwichPlane(M, a)` is `b`. For planes that intersect it is the rotation about their common
+ * line by the angle between the normals; for parallel planes with the same orientation, the
+ * translation along the normal. The result is normalized, with `s ≥ 0`.
+ *
+ * The planes need not be normalized (`a` keeps its own length). When the orientations are
+ * opposite (within 0.1°) there is no single answer: it makes a half turn about some line of `a`
+ * and then whatever is left to reach `b`.
+ */
+export function betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor {
+  const ax = a[0];
+  const ay = a[1];
+  const az = a[2];
+  const ad = a[3];
+  const bx = b[0];
+  const by = b[1];
+  const bz = b[2];
+  const bd = b[3];
+  const n = Math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz));
+  const c = ax * bx + ay * by + az * bz;
+  const flip = n + c < OPPOSITE * n;
+  const s = flip ? -1 : 1; // con media vuelta, queda por recorrer de −a a b
+  set(
+    out,
+    n + s * c,
+    s * (by * az - bz * ay),
+    s * (bz * ax - bx * az),
+    s * (bx * ay - by * ax),
+    s * (bd * ax - ad * bx),
+    s * (bd * ay - ad * by),
+    s * (bd * az - ad * bz),
+    0,
+  );
+  normalize(out, out);
+  if (!flip) return out;
+  // Punto de a más cercano al origen: −δ n / |n|².
+  setHalfTurn(ax, ay, az, -ad * ax, -ad * ay, -ad * az);
+  return afterHalfTurn(out);
+}
+
 /**
  * Splits the motor into a quaternion [x, y, z, w] (the rotation, applied first) and a translation
  * vector (the opposite of `fromRotationTranslation`). The quaternion comes out as the motor is:

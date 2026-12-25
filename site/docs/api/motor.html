@@ -96,6 +96,9 @@
           <li><a href="#getRotor"><code>getRotor</code></a></li>
           <li><a href="#getTranslation"><code>getTranslation</code></a></li>
           <li><a href="#sqrt"><code>sqrt</code></a></li>
+          <li><a href="#betweenPoints"><code>betweenPoints</code></a></li>
+          <li><a href="#betweenLines"><code>betweenLines</code></a></li>
+          <li><a href="#betweenPlanes"><code>betweenPlanes</code></a></li>
           <li><a href="#toRotationTranslation"><code>toRotationTranslation</code></a></li>
           <li><a href="#toMat3x4"><code>toMat3x4</code></a></li>
           <li><a href="#fromMat4"><code>fromMat4</code></a></li>
@@ -324,6 +327,26 @@
           <pre class="doc-signature"><code>function sqrt(out: Motor, m: ReadonlyMotor): Motor</code></pre>
           <div class="doc-prose"><p>Square root: the motor that, applied twice, gives <code>m</code> ("halfway"; the same as `slerp(identity, m, 0.5)<code>, but without sines or arctangents). Principal branch, like </code>log`.</p>
 <p>√M = normalize(1 + M) (3D PGA Cheat Sheet, "square root"). It holds for any normalized motor, screws included: if M = exp(B), 1 + M = √M·(2cos a − 2b·sin a·I) is √M times a dual number, and <a href="#normalize"><code>normalize</code></a> removes exactly that factor. <code>out</code> may be <code>m</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="betweenPoints">
+          <h2><code>betweenPoints</code></h2>
+          <pre class="doc-signature"><code>function betweenPoints(out: Motor, a: ReadonlyPoint, b: ReadonlyPoint): Motor</code></pre>
+          <div class="doc-prose"><p>The translation that takes the point <code>a</code> to the point <code>b</code>: <a href="#sandwichPoint"><code>sandwichPoint(M, a)</code></a> is <code>b</code>. The points may have any weight other than 0 (not directions).</p></div>
+
+        </section>
+        <section class="doc-entry" id="betweenLines">
+          <h2><code>betweenLines</code></h2>
+          <pre class="doc-signature"><code>function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor</code></pre>
+          <div class="doc-prose"><p>The motion that takes the line <code>a</code> onto the line <code>b</code>, direction included: <a href="#sandwichLine"><code>sandwichLine(M, a)</code></a> is <code>b</code>. It is the screw about their common perpendicular: it turns by the angle between the directions and slides by the distance between the lines. For parallel lines with the same direction, it is the translation perpendicular to them. The result is normalized, with <code>s ≥ 0</code>.</p>
+<p>The lines need not be normalized (<code>a</code> keeps its own length). When the directions are opposite (within 0.1°) there is no single answer: it makes a half turn about some perpendicular of <code>a</code> and then whatever is left to reach <code>b</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="betweenPlanes">
+          <h2><code>betweenPlanes</code></h2>
+          <pre class="doc-signature"><code>function betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor</code></pre>
+          <div class="doc-prose"><p>The motion that takes the plane <code>a</code> onto the plane <code>b</code>, orientation included: <a href="#sandwichPlane"><code>sandwichPlane(M, a)</code></a> is <code>b</code>. For planes that intersect it is the rotation about their common line by the angle between the normals; for parallel planes with the same orientation, the translation along the normal. The result is normalized, with <code>s ≥ 0</code>.</p>
+<p>The planes need not be normalized (<code>a</code> keeps its own length). When the orientations are opposite (within 0.1°) there is no single answer: it makes a half turn about some line of <code>a</code> and then whatever is left to reach <code>b</code>.</p></div>
 
         </section>
         <section class="doc-entry" id="toRotationTranslation">

@@ -284,6 +284,13 @@ line.meet(line.create(), x1, y2); <span class="c">// → [0, 0, 1, 2, -1, 0]</sp
             you need it. The distance functions accept points, lines and planes that are not
             normalized.
           </p>
+          <p>
+            To align one thing with another, three functions give the motor that takes
+            <code>a</code> to <code>b</code>:
+          </p>
+          <pre class="doc-code"><code>motor.betweenPoints(M, p, q);
+motor.betweenLines(M, l, k); <span class="c">// screw about their common perpendicular</span>
+motor.betweenPlanes(M, a, b); <span class="c">// rotation about the line where they meet</span></code></pre>
         </section>
 
         <section class="doc-section doc-prose" id="drift" aria-labelledby="drift-title">

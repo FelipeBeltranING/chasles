@@ -96,6 +96,9 @@
           <li><a href="#getRotor"><code>getRotor</code></a></li>
           <li><a href="#getTranslation"><code>getTranslation</code></a></li>
           <li><a href="#sqrt"><code>sqrt</code></a></li>
+          <li><a href="#betweenPoints"><code>betweenPoints</code></a></li>
+          <li><a href="#betweenLines"><code>betweenLines</code></a></li>
+          <li><a href="#betweenPlanes"><code>betweenPlanes</code></a></li>
           <li><a href="#toRotationTranslation"><code>toRotationTranslation</code></a></li>
           <li><a href="#toMat3x4"><code>toMat3x4</code></a></li>
           <li><a href="#fromMat4"><code>fromMat4</code></a></li>
@@ -324,6 +327,26 @@
           <pre class="doc-signature"><code>function sqrt(out: Motor, m: ReadonlyMotor): Motor</code></pre>
           <div class="doc-prose"><p>Raíz cuadrada: el motor que, aplicado dos veces, da <code>m</code> (el "medio camino"; igual que <a href="#slerp"><code>slerp(identidad, m, 0.5)</code></a>, pero sin senos ni arcotangentes). Rama principal, como <a href="#log"><code>log</code></a>.</p>
 <p>√M = normalize(1 + M) (3D PGA Cheat Sheet, "square root"). Vale para cualquier motor normalizado, también tornillos: si M = exp(B), 1 + M = √M·(2cos a − 2b·sin a·I) es √M por un número dual, y <a href="#normalize"><code>normalize</code></a> quita justo ese factor. Admite que <code>out</code> sea <code>m</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="betweenPoints">
+          <h2><code>betweenPoints</code></h2>
+          <pre class="doc-signature"><code>function betweenPoints(out: Motor, a: ReadonlyPoint, b: ReadonlyPoint): Motor</code></pre>
+          <div class="doc-prose"><p>La traslación que lleva el punto <code>a</code> al punto <code>b</code>: <a href="#sandwichPoint"><code>sandwichPoint(M, a)</code></a> es <code>b</code>. Los puntos pueden tener cualquier peso distinto de 0 (no direcciones).</p></div>
+
+        </section>
+        <section class="doc-entry" id="betweenLines">
+          <h2><code>betweenLines</code></h2>
+          <pre class="doc-signature"><code>function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor</code></pre>
+          <div class="doc-prose"><p>El movimiento que lleva la recta <code>a</code> a la recta <code>b</code>, con su sentido: <a href="#sandwichLine"><code>sandwichLine(M, a)</code></a> es <code>b</code>. Es el tornillo sobre su perpendicular común: gira el ángulo entre las direcciones y avanza la distancia entre las rectas. Con rectas paralelas del mismo sentido, es la traslación perpendicular a ellas. El resultado está normalizado, con <code>s ≥ 0</code>.</p>
+<p>Las rectas no tienen que estar normalizadas (<code>a</code> conserva su longitud). Cuando los sentidos son opuestos (a menos de 0,1°) no hay una respuesta única: da media vuelta alrededor de una perpendicular de <code>a</code> y después lo que falte para llegar a <code>b</code>.</p></div>
+
+        </section>
+        <section class="doc-entry" id="betweenPlanes">
+          <h2><code>betweenPlanes</code></h2>
+          <pre class="doc-signature"><code>function betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor</code></pre>
+          <div class="doc-prose"><p>El movimiento que lleva el plano <code>a</code> al plano <code>b</code>, con su orientación: <a href="#sandwichPlane"><code>sandwichPlane(M, a)</code></a> es <code>b</code>. Si los planos se cortan, es el giro alrededor de su recta común por el ángulo entre las normales; si son paralelos con la misma orientación, la traslación a lo largo de la normal. El resultado está normalizado, con <code>s ≥ 0</code>.</p>
+<p>Los planos no tienen que estar normalizados (<code>a</code> conserva su longitud). Cuando las orientaciones son opuestas (a menos de 0,1°) no hay una respuesta única: da media vuelta alrededor de una recta de <code>a</code> y después lo que falte para llegar a <code>b</code>.</p></div>
 
         </section>
         <section class="doc-entry" id="toRotationTranslation">

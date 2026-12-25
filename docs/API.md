@@ -108,6 +108,10 @@ fromTranslator(out: Motor, t: ReadonlyTranslator): Motor
 fromScrew(out: Motor, axis: ReadonlyLine, angle: number, distance: number): Motor  // movimiento helicoidal (Chasles)
 fromMat4(out: Motor, m: Mat4Like): Motor                                  // asume matriz rígida (sin escala)
 
+betweenPoints(out: Motor, a: ReadonlyPoint, b: ReadonlyPoint): Motor      // traslación
+betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor         // tornillo sobre la perpendicular común
+betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor      // giro sobre la recta de corte
+
 // Álgebra
 mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor               // a ∘ b: primero b, luego a
 reverse(out: Motor, a: ReadonlyMotor): Motor                             // M̃
@@ -139,6 +143,11 @@ getTranslation(out: OutArray, m: ReadonlyMotor): OutArray
 - `sqrt` es `normalize(1 + M)` (Cheat Sheet). Vale también para tornillos: si `M = exp(B)`,
   `1 + M` es `√M` por un número dual, y `normalize` quita justo ese factor. Da lo mismo que
   `slerp(identidad, M, 0.5)`, con la misma rama principal.
+- `between*` da el motor `M` con `M a M̃ = b`, orientación incluida: la raíz cuadrada del cociente,
+  `√(b a⁻¹) = normalize(1 + b a⁻¹)` (Cheat Sheet; Roelfs y De Keninck, _Graded Symmetry Groups:
+  Plane and Simple_). Se calcula como `normalize(|a||b| + …)`, así que `a` y `b` no tienen que
+  estar normalizados. Son tres funciones y no una porque en ejecución un `Point` y un `Plane` son
+  iguales: 4 floats.
 - `fromMat4` obtiene el cuaternión por el método de Shepperd, como three.js y glMatrix, y es
   estable también cerca de 180°. Supone una matriz rígida (sin escala) y no lo comprueba.
 - `toMat3x4` y `getTranslation` dividen entre `|r|²`: dan la matriz rígida y la traslación
@@ -294,6 +303,13 @@ mesh.matrix.fromArray(motor.toMat4(new Float32Array(16), half));
 | `NaN` en la entrada                 | Se propaga a la salida. Nunca se lanza una excepción.                                                                                                                                                                                                                                                                               |
 | Punto ideal en `toVec3`             | Devuelve `±Infinity`/`NaN`; usa `point.isIdeal` antes si importa.                                                                                                                                                                                                                                                                   |
 | `out` igual a una entrada           | Permitido (aliasing seguro), como en glMatrix.                                                                                                                                                                                                                                                                                      |
+
+Orientaciones opuestas en `betweenLines` y `betweenPlanes`: la raíz no es única, porque sirve media
+vuelta alrededor de cualquier perpendicular. A menos de 0,1° de la opuesta se da media vuelta
+alrededor de una perpendicular de `a` (elegida siempre igual) y luego se corrige lo que quede hasta
+`b`; el resultado es exacto, pero ya no es el tornillo sobre la perpendicular común. Un poco antes
+de ese margen, el eje queda muy lejos y Float32 pierde precisión: con coordenadas de tamaño 10, el
+error medido llega a 2·10⁻⁴ a 179° y a 2·10⁻³ a 179,9°, frente a 10⁻⁵ en el caso general.
 
 ## 7. Capas y paquetes
 
@@ -478,7 +494,6 @@ Notas (§7.6):
 ## 8. Fuera de la 0.1 (candidatos para después)
 
 - Operaciones por lotes sobre buffers grandes sin crear vistas: `motor.sandwichPointArray(outBuf, m, pointsBuf, count)`.
-- `motor.between(out, a, b)`: el motor que lleva un punto/recta/plano a otro (raíz cuadrada del cociente).
 - Envoltorio orientado a objetos opcional (`chasles/oo`) sobre el núcleo funcional, si lo piden los usuarios.
 - Soporte `Float64Array` (ver decisión 4).
 

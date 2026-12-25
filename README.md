@@ -152,18 +152,18 @@ plane.signedDistance(ground, point.fromVec3(point.create(), [0, 0, 2])); // → 
 
 ## Modules
 
-| Import          | What it does                                                                                                                                                               |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `motor`         | Rigid motions (8 floats): compose, invert, normalize, `exp`/`log`, `slerp`/`nlerp`/`sqrt`, screws, apply to points, lines and planes, to and from matrices and quaternions |
-| `rotor`         | Rotations about axes through the origin (4 floats). A cheaper motor                                                                                                        |
-| `translator`    | Translations (3 floats). Composing two is an addition                                                                                                                      |
-| `point`         | Points `[x, y, z, w]` (`w = 0` is a direction): intersect three planes or a line and a plane, project, measure distance                                                    |
-| `line`          | Lines in Plücker coordinates (6 floats): join two points, intersect two planes, distance, angle                                                                            |
-| `plane`         | Planes `[a, b, c, d]` with `ax + by + cz + d = 0`: through three points or a line and a point, signed distance                                                             |
-| `chasles/glsl`  | `motorGLSL`: the motor in GLSL for WebGL (`chs_applyPoint`, `chs_mul`, `chs_toMat4`…)                                                                                      |
-| `chasles/wgsl`  | `motorWGSL` and `motorWGSLf16`: the same for WebGPU, in f32 and f16                                                                                                        |
-| `chasles/three` | three.js adapter: `Object3D` and `Matrix4` ⇄ motor, and instancing with 8 floats per instance instead of 16                                                                |
-| `chasles/tsl`   | The motor in TSL, for the `WebGPURenderer` of three.js (0.185 or later)                                                                                                    |
+| Import          | What it does                                                                                                                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `motor`         | Rigid motions (8 floats): compose, invert, normalize, `exp`/`log`, `slerp`/`nlerp`/`sqrt`, screws, take one point, line or plane to another, apply to points, lines and planes, to and from matrices and quaternions |
+| `rotor`         | Rotations about axes through the origin (4 floats). A cheaper motor                                                                                                                                                  |
+| `translator`    | Translations (3 floats). Composing two is an addition                                                                                                                                                                |
+| `point`         | Points `[x, y, z, w]` (`w = 0` is a direction): intersect three planes or a line and a plane, project, measure distance                                                                                              |
+| `line`          | Lines in Plücker coordinates (6 floats): join two points, intersect two planes, distance, angle                                                                                                                      |
+| `plane`         | Planes `[a, b, c, d]` with `ax + by + cz + d = 0`: through three points or a line and a point, signed distance                                                                                                       |
+| `chasles/glsl`  | `motorGLSL`: the motor in GLSL for WebGL (`chs_applyPoint`, `chs_mul`, `chs_toMat4`…)                                                                                                                                |
+| `chasles/wgsl`  | `motorWGSL` and `motorWGSLf16`: the same for WebGPU, in f32 and f16                                                                                                                                                  |
+| `chasles/three` | three.js adapter: `Object3D` and `Matrix4` ⇄ motor, and instancing with 8 floats per instance instead of 16                                                                                                          |
+| `chasles/tsl`   | The motor in TSL, for the `WebGPURenderer` of three.js (0.185 or later)                                                                                                                                              |
 
 The [guide](https://felipebeltraning.github.io/chasles/docs/) and the
 [API reference](https://felipebeltraning.github.io/chasles/docs/api/), with every function, are on
