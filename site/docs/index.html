@@ -119,6 +119,10 @@ npm install three @types/three <span class="c"># only if you use chasles/three</
                 <td><code>chasles/three</code></td>
                 <td>The three.js adapter: objects, matrices and instancing</td>
               </tr>
+              <tr>
+                <td><code>chasles/tsl</code></td>
+                <td>The motor in TSL, for the <code>WebGPURenderer</code> of three.js</td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -280,6 +284,13 @@ line.meet(line.create(), x1, y2); <span class="c">// → [0, 0, 1, 2, -1, 0]</sp
             you need it. The distance functions accept points, lines and planes that are not
             normalized.
           </p>
+          <p>
+            To align one thing with another, three functions give the motor that takes
+            <code>a</code> to <code>b</code>:
+          </p>
+          <pre class="doc-code"><code>motor.betweenPoints(M, p, q);
+motor.betweenLines(M, l, k); <span class="c">// screw about their common perpendicular</span>
+motor.betweenPlanes(M, a, b); <span class="c">// rotation about the line where they meet</span></code></pre>
         </section>
 
         <section class="doc-section doc-prose" id="drift" aria-labelledby="drift-title">
@@ -400,6 +411,21 @@ instances.update(); <span class="c">// after every change</span></code></pre>
               <code>MeshDistanceMaterial</code> for point lights.
             </p>
           </div>
+          <p>
+            <code>WebGPURenderer</code> ignores that patch. With it, use
+            <code>patchNodeMaterialForMotors</code> from <code>chasles/tsl</code>, which needs
+            three.js 0.185 or later. The rest of the code stays the same, and shadows need nothing
+            else.
+          </p>
+          <pre class="doc-code"><code>import * as THREE from 'three/webgpu';
+import { createMotorInstances } from 'chasles/three';
+import { patchNodeMaterialForMotors } from 'chasles/tsl';
+
+const material = patchNodeMaterialForMotors(new THREE.MeshStandardNodeMaterial());</code></pre>
+          <p>
+            For your own TSL materials, <code>motorApplyPoint(r, d, p)</code> and
+            <code>motorApplyDirection(r, v)</code> apply a motor to a point or a direction.
+          </p>
         </section>
 
         <section class="doc-section doc-prose" id="conventions" aria-labelledby="conventions-title">

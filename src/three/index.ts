@@ -137,6 +137,9 @@ interface ShaderLike {
  * `chs_applyDirection`. Works for mesh materials (MeshStandardMaterial, etc.) and for
  * MeshDepthMaterial and MeshDistanceMaterial (use them as `customDepthMaterial` /
  * `customDistanceMaterial` so shadows move too). Returns the same material.
+ *
+ * Only for `WebGLRenderer`: `WebGPURenderer` ignores `onBeforeCompile`. There, use
+ * `patchNodeMaterialForMotors` from `chasles/tsl`.
  */
 export function patchMaterialForMotors<T extends Material>(material: T): T {
   const previous = material.onBeforeCompile.bind(material);

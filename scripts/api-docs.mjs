@@ -28,6 +28,7 @@ const MODULES = [
   { id: 'glsl', file: 'glsl/index', import: 'chasles/glsl', shader: 'glsl' },
   { id: 'wgsl', file: 'wgsl/index', import: 'chasles/wgsl', shader: 'wgsl' },
   { id: 'three', file: 'three/index', import: 'chasles/three' },
+  { id: 'tsl', file: 'tsl/index', import: 'chasles/tsl' },
 ];
 
 const TEXT = {
@@ -63,6 +64,7 @@ const TEXT = {
       glsl: 'The motor in GLSL ES 3.00, for WebGL2.',
       wgsl: 'The motor in WGSL, for WebGPU, in f32 and f16.',
       three: 'The three.js adapter: objects, matrices and instancing with 8 floats.',
+      tsl: 'The motor in TSL, for the WebGPURenderer of three.js.',
     },
   },
   es: {
@@ -99,6 +101,7 @@ const TEXT = {
       glsl: 'El motor en GLSL ES 3.00, para WebGL2.',
       wgsl: 'El motor en WGSL, para WebGPU, en f32 y f16.',
       three: 'El adaptador de three.js: objetos, matrices e instancing con 8 floats.',
+      tsl: 'El motor en TSL, para el WebGPURenderer de three.js.',
     },
   },
 };

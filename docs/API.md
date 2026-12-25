@@ -9,7 +9,7 @@ todo movimiento rígido es un movimiento helicoidal, que es exactamente lo que r
 
 ## 1. Principios
 
-1. **Cero dependencias en runtime.** `three` es una _peer dependency_ opcional y solo la usa `chasles/three`.
+1. **Cero dependencias en runtime.** `three` es una _peer dependency_ opcional y solo la usan `chasles/three` y `chasles/tsl`.
 2. **Tipos especializados, no multivectores genéricos.** Cada objeto guarda solo los componentes
    que puede tener (un motor tiene 8, no 16).
 3. **Estilo glMatrix:** funciones puras sobre `Float32Array`, con parámetro de salida `out` como
@@ -108,6 +108,10 @@ fromTranslator(out: Motor, t: ReadonlyTranslator): Motor
 fromScrew(out: Motor, axis: ReadonlyLine, angle: number, distance: number): Motor  // movimiento helicoidal (Chasles)
 fromMat4(out: Motor, m: Mat4Like): Motor                                  // asume matriz rígida (sin escala)
 
+betweenPoints(out: Motor, a: ReadonlyPoint, b: ReadonlyPoint): Motor      // traslación
+betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor         // tornillo sobre la perpendicular común
+betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor      // giro sobre la recta de corte
+
 // Álgebra
 mul(out: Motor, a: ReadonlyMotor, b: ReadonlyMotor): Motor               // a ∘ b: primero b, luego a
 reverse(out: Motor, a: ReadonlyMotor): Motor                             // M̃
@@ -139,6 +143,14 @@ getTranslation(out: OutArray, m: ReadonlyMotor): OutArray
 - `sqrt` es `normalize(1 + M)` (Cheat Sheet). Vale también para tornillos: si `M = exp(B)`,
   `1 + M` es `√M` por un número dual, y `normalize` quita justo ese factor. Da lo mismo que
   `slerp(identidad, M, 0.5)`, con la misma rama principal.
+- `between*` da el motor `M` con `M a M̃ = b`, orientación incluida: la raíz cuadrada del cociente,
+  `√(b a⁻¹) = normalize(1 + b a⁻¹)` (Roelfs y De Keninck, _Graded Symmetry Groups: Plane and
+  Simple_). El Cheat Sheet escribe `ℓ̂₂ℓ̂₁` para rectas, sin la inversa: como `ℓ̂² = −1`, ese motor
+  llega a `−ℓ₂`, y aquí se conserva el sentido. Hay infinitos motores que llevan `a` a `b` (se puede
+  añadir cualquier deslizamiento o giro que deje `b` en su sitio): este es el más simple. El avance
+  del tornillo lleva el signo del eje `dir a × dir b`. Se calcula como `normalize(|a||b| + …)`, así que `a` y `b` no tienen que
+  estar normalizados. Son tres funciones y no una porque en ejecución un `Point` y un `Plane` son
+  iguales: 4 floats.
 - `fromMat4` obtiene el cuaternión por el método de Shepperd, como three.js y glMatrix, y es
   estable también cerca de 180°. Supone una matriz rígida (sin escala) y no lo comprueba.
 - `toMat3x4` y `getTranslation` dividen entre `|r|²`: dan la matriz rígida y la traslación
@@ -295,6 +307,14 @@ mesh.matrix.fromArray(motor.toMat4(new Float32Array(16), half));
 | Punto ideal en `toVec3`             | Devuelve `±Infinity`/`NaN`; usa `point.isIdeal` antes si importa.                                                                                                                                                                                                                                                                   |
 | `out` igual a una entrada           | Permitido (aliasing seguro), como en glMatrix.                                                                                                                                                                                                                                                                                      |
 
+Orientaciones opuestas en `betweenLines` y `betweenPlanes`: la raíz no es única, porque sirve media
+vuelta alrededor de cualquier perpendicular. A menos de 0,1° de la opuesta se da media vuelta
+alrededor de una perpendicular de `a` (elegida siempre igual) y luego se corrige lo que quede hasta
+`b`; llega a `b` con la precisión de Float32, pero ya no es el tornillo sobre la perpendicular común:
+al cruzar ese margen el movimiento **salta** (cualquier elección salta en 180°). Un poco antes
+de ese margen, el eje queda muy lejos y Float32 pierde precisión: con coordenadas de tamaño 10, el
+error medido llega a 2·10⁻⁴ a 179° y a 2·10⁻³ a 179,9°, frente a 10⁻⁵ en el caso general.
+
 ## 7. Capas y paquetes
 
 ```
@@ -302,6 +322,7 @@ chasles            núcleo TS: motor, rotor, translator, point, line, plane
 chasles/glsl       código GLSL ES 3.0 como strings
 chasles/wgsl       código WGSL como strings (con variante f16 opcional)
 chasles/three      adaptador three.js (peer dependency opcional)
+chasles/tsl        el motor en TSL, para WebGPURenderer de three.js (misma peer dependency)
 ```
 
 ### 7.1 Árbol de código previsto
@@ -314,6 +335,7 @@ src/
   glsl/index.ts
   wgsl/index.ts
   three/index.ts
+  tsl/index.ts
 tests/              vitest + fast-check; ganja.js solo como devDependency (oráculo)
 bench/              precisión f16/f32/f64 y velocidad; no se publica
 ```
@@ -330,7 +352,8 @@ bench/              precisión f16/f32/f64 y velocidad; no se publica
     "./motor": { "types": "./dist/motor.d.ts", "import": "./dist/motor.js" },
     "./glsl": { "types": "./dist/glsl/index.d.ts", "import": "./dist/glsl/index.js" },
     "./wgsl": { "types": "./dist/wgsl/index.d.ts", "import": "./dist/wgsl/index.js" },
-    "./three": { "types": "./dist/three/index.d.ts", "import": "./dist/three/index.js" }
+    "./three": { "types": "./dist/three/index.d.ts", "import": "./dist/three/index.js" },
+    "./tsl": { "types": "./dist/tsl/index.d.ts", "import": "./dist/tsl/index.js" }
   },
   "peerDependencies": { "three": ">=0.160.0" },
   "peerDependenciesMeta": { "three": { "optional": true } },
@@ -441,11 +464,41 @@ Notas del adaptador (§7.5):
   Ampere, con `MeshNormalMaterial` y `MeshStandardMaterial`: 1 píxel distinto de 28 441
   dibujados, en un borde.
 
+### 7.6 `chasles/tsl`
+
+```ts
+import type { Material, Node } from 'three/webgpu';
+
+motorApplyPoint(r: Node<'vec4'>, d: Node<'vec4'>, p: Node<'vec3'>): Node<'vec3'>   // chs_applyPoint
+motorApplyDirection(r: Node<'vec4'>, v: Node<'vec3'>): Node<'vec3'>                // chs_applyDirection
+patchNodeMaterialForMotors<T extends Material>(material: T): T                     // escribe positionNode
+```
+
+Notas (§7.6):
+
+- `WebGPURenderer` ignora `onBeforeCompile`, así que `patchMaterialForMotors` no hace nada con él.
+  Los motores se crean igual, con `createMotorInstances` de `chasles/three`.
+- Va en un módulo aparte porque `three/tsl` no existe en las versiones antiguas de three que
+  admite `chasles/three`.
+- Pide **three >= 0.185**. Hasta la 0.184, three.js aplicaba cualquier `positionNode` antes que el
+  skinning y los morph targets (se comprobó sin chasles, con `positionLocal.add(...)`), y el motor
+  saldría mal en esas mallas. La _peer dependency_ sigue en `>=0.150.0` por `chasles/three`.
+- El motor se aplica después de skinning, morph targets, `displacementMap` y el `positionNode` que
+  ya tuviera el material. Mueve la posición, la normal y la tangente, y también las sombras.
+- Admite los materiales normales (`MeshStandardMaterial`), que `WebGPURenderer` convierte.
+- `velocity` (TAA, motion blur) usa el motor actual para el fotograma anterior: ve moverse la
+  cámara y el objeto, pero no un cambio en los motores. Como el propio three.js, tampoco cuenta
+  `displacementMap` ni un `positionNode` previo, así que con ellos la velocidad no es exacta.
+- **Verificación en GPU:** `tests/gpu/tsl.html` compara cada escena con `instanceMatrix`, o con
+  objetos sueltos, píxel a píxel: normales, luz, flat shading, tangentes con `normalMap`,
+  `displacementMap`, morph targets, skinning, `positionNode` previo, sombras, `update()` y
+  `velocity`. También calcula 1000 casos en un compute shader frente a la librería. Resultado el
+  2026-12-24 en una NVIDIA Ampere, con three 0.185, 0.186, 0.187 y 0.188, en WebGPU y en el WebGL2
+  de reserva: 2 píxeles distintos como mucho por escena y error máximo de 2·10⁻⁶.
+
 ## 8. Fuera de la 0.1 (candidatos para después)
 
 - Operaciones por lotes sobre buffers grandes sin crear vistas: `motor.sandwichPointArray(outBuf, m, pointsBuf, count)`.
-- `motor.between(out, a, b)`: el motor que lleva un punto/recta/plano a otro (raíz cuadrada del cociente).
-- Nodos TSL para `WebGPURenderer` de three.js.
 - Envoltorio orientado a objetos opcional (`chasles/oo`) sobre el núcleo funcional, si lo piden los usuarios.
 - Soporte `Float64Array` (ver decisión 4).
 
@@ -474,7 +527,7 @@ Decisiones menores con propuesta por defecto (dime si alguna no te convence):
 - Nombres `sandwichPoint/Line/Plane` en el módulo del motor, en lugar de `point.transformMotor(out, p, m)` al estilo glMatrix.
 - Solo ESM (sin CommonJS). La CI prueba con las versiones LTS de Node (22 y 24).
 - Prefijo `chs_` en las funciones de los shaders.
-- El adaptador three.js empieza por `WebGLRenderer` (GLSL vía `onBeforeCompile`); TSL/WebGPU después.
+- El adaptador three.js empieza por `WebGLRenderer` (GLSL vía `onBeforeCompile`); TSL/WebGPU después (hecho en `chasles/tsl`, §7.6).
 
 ## Apéndice A: correspondencia con ganja.js (solo para los tests)
 

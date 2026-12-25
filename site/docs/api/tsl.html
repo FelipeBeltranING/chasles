@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tsl · API reference · chasles</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="The motor in TSL, for the WebGPURenderer of three.js." />
+    <link rel="canonical" href="https://felipebeltraning.github.io/chasles/docs/api/tsl.html" />
+    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/docs/api/tsl.html" />
+    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/docs/api/tsl.html" />
+    <link rel="alternate" hreflang="x-default" href="https://felipebeltraning.github.io/chasles/docs/api/tsl.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="chasles" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="tsl · API reference · chasles" />
+    <meta property="og:description" content="The motor in TSL, for the WebGPURenderer of three.js." />
+    <meta property="og:url" content="https://felipebeltraning.github.io/chasles/docs/api/tsl.html" />
+    <meta property="og:image" content="https://felipebeltraning.github.io/chasles/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../docs/docs.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true"><div class="thread-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Documentation">
+          <a href="../../docs/">Guide</a>
+          <a href="../../docs/api/" aria-current="page">API</a>
+          <a href="../../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../es/docs/api/tsl.html" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+    <div class="doc-layout">
+      <nav class="doc-side" aria-label="On this page">
+        <p class="doc-side-title">Modules</p>
+        <ul>
+          <li><a href="./motor.html">motor</a></li>
+          <li><a href="./rotor.html">rotor</a></li>
+          <li><a href="./translator.html">translator</a></li>
+          <li><a href="./point.html">point</a></li>
+          <li><a href="./line.html">line</a></li>
+          <li><a href="./plane.html">plane</a></li>
+          <li><a href="./types.html">types</a></li>
+          <li><a href="./glsl.html">glsl</a></li>
+          <li><a href="./wgsl.html">wgsl</a></li>
+          <li><a href="./three.html">three</a></li>
+          <li><a href="./tsl.html" aria-current="page">tsl</a></li>
+        </ul>
+        <div class="doc-side-anchors">
+        <p class="doc-side-title">On this page</p>
+        <ul class="doc-side-entries">
+          <li><a href="#motorApplyPoint"><code>motorApplyPoint</code></a></li>
+          <li><a href="#motorApplyDirection"><code>motorApplyDirection</code></a></li>
+          <li><a href="#patchNodeMaterialForMotors"><code>patchNodeMaterialForMotors</code></a></li>
+        </ul>
+        </div>
+      </nav>
+      <main id="main" class="doc-main">
+        <h1><code>tsl</code></h1>
+        <div class="doc-prose"><p>The motor in TSL, for the WebGPURenderer of three.js.</p></div>
+        <pre class="doc-code"><code>import { motorApplyPoint, motorApplyDirection, patchNodeMaterialForMotors } from 'chasles/tsl';</code></pre>
+        <section class="doc-entry" id="motorApplyPoint">
+          <h2><code>motorApplyPoint</code></h2>
+          <pre class="doc-signature"><code>function motorApplyPoint(r: Node&lt;'vec4'&gt;, d: Node&lt;'vec4'&gt;, p: Node&lt;'vec3'&gt;): Node&lt;'vec3'&gt;</code></pre>
+          <div class="doc-prose"><p>Moves the point <code>p</code> (rotates and translates), in TSL: <a href="./motor.html#sandwichVec3"><code>motor.sandwichVec3</code></a>. <code>r</code> and <code>d</code> are the two halves of the motor, <code>(s, e23, e31, e12)</code> and <code>(e01, e02, e03, e0123)</code>. The motor need not be normalized.</p></div>
+
+        </section>
+        <section class="doc-entry" id="motorApplyDirection">
+          <h2><code>motorApplyDirection</code></h2>
+          <pre class="doc-signature"><code>function motorApplyDirection(r: Node&lt;'vec4'&gt;, v: Node&lt;'vec3'&gt;): Node&lt;'vec3'&gt;</code></pre>
+          <div class="doc-prose"><p>Rotates the direction <code>v</code> without translating it (also for normals), in TSL: <a href="./motor.html#sandwichDirection"><code>motor.sandwichDirection</code></a>. It only needs <code>r</code>, the rotating half of the motor.</p></div>
+
+        </section>
+        <section class="doc-entry" id="patchNodeMaterialForMotors">
+          <h2><code>patchNodeMaterialForMotors</code></h2>
+          <pre class="doc-signature"><code>function patchNodeMaterialForMotors&lt;T extends Material&gt;(material: T): T</code></pre>
+          <div class="doc-prose"><p>Makes the material move each instance by its motor under <code>WebGPURenderer</code>. It does for <code>WebGPURenderer</code> what <code>patchMaterialForMotors</code> does for <code>WebGLRenderer</code>: create the motors with <code>createMotorInstances</code> from <code>chasles/three</code>. Takes node materials (<code>MeshStandardNodeMaterial</code>, etc.) and the plain mesh materials (<code>MeshStandardMaterial</code>, etc.) that <code>WebGPURenderer</code> converts.</p>
+<p>Sets <code>material.positionNode</code>, which moves the position, the normal and the tangent after skinning, morph targets and displacement; if the material already had a <code>positionNode</code>, the motor is applied to its result. Shadows move too, with nothing else to patch. In the <code>velocity</code> pass (TAA, motion blur) the motors count as still: it sees the camera and the object move, but not a change in the motors. As in three.js itself, that pass also ignores <code>displacementMap</code> and a previous <code>positionNode</code>, so with them its values are not exact. Needs three.js 0.185 or later. Returns the same material.</p></div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+  </body>
+</html>

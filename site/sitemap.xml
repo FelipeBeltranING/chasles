@@ -140,4 +140,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/docs/api/three.html" />
     <xhtml:link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/docs/api/three.html" />
   </url>
+  <url>
+    <loc>https://felipebeltraning.github.io/chasles/docs/api/tsl.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/docs/api/tsl.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/docs/api/tsl.html" />
+  </url>
+  <url>
+    <loc>https://felipebeltraning.github.io/chasles/es/docs/api/tsl.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/docs/api/tsl.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/docs/api/tsl.html" />
+  </url>
 </urlset>

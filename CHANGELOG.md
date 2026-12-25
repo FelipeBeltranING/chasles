@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-12-24)
+
+- New module `chasles/tsl`, for the `WebGPURenderer` of three.js (0.185 or later), which ignores
+  `patchMaterialForMotors`. `patchNodeMaterialForMotors` makes a material move each instance by its
+  motor, with shadows included, and `motorApplyPoint` and `motorApplyDirection` are the same
+  arithmetic as TSL nodes. The GPU tests compare it with `instanceMatrix` pixel by pixel, in WebGPU
+  and in the WebGL2 fallback.
+- `motor.betweenPoints`, `motor.betweenLines` and `motor.betweenPlanes`: the simplest
+  motor that takes one element onto another, orientation included. The inputs need not be
+  normalized, and opposite orientations, where there is no single answer, still give a valid motor.
+
 ## 0.1.3 (2026-12-11)
 
 - `chasles/glsl` and `chasles/wgsl` can build motors inside the shader: `chs_fromAxisAngle`,
