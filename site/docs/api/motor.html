@@ -338,15 +338,15 @@
         <section class="doc-entry" id="betweenLines">
           <h2><code>betweenLines</code></h2>
           <pre class="doc-signature"><code>function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor</code></pre>
-          <div class="doc-prose"><p>The motion that takes the line <code>a</code> onto the line <code>b</code>, direction included: <a href="#sandwichLine"><code>sandwichLine(M, a)</code></a> is <code>b</code>. It is the screw about their common perpendicular: it turns by the angle between the directions and slides by the distance between the lines. For parallel lines with the same direction, it is the translation perpendicular to them. The result is normalized, with <code>s ≥ 0</code>.</p>
-<p>The lines need not be normalized (<code>a</code> keeps its own length). When the directions are opposite (within 0.1°) there is no single answer: it makes a half turn about some perpendicular of <code>a</code> and then whatever is left to reach <code>b</code>.</p></div>
+          <div class="doc-prose"><p>The simplest motion that takes the line <code>a</code> onto the line <code>b</code>, direction included: <a href="#sandwichLine"><code>sandwichLine(M, a)</code></a> is <code>b</code>. It is the screw about their common perpendicular: it turns by the angle between the directions and slides by the distance between the lines. For parallel lines with the same direction, it is the translation perpendicular to them. The result is normalized, with <code>s ≥ 0</code>.</p>
+<p>The lines need not be normalized (<code>a</code> keeps its own length), but they must be real lines (direction · moment = 0). For opposite directions there is no single answer. Within 0.1° of that, it makes a half turn about some perpendicular of <code>a</code> and then whatever is left to reach <code>b</code>: it still arrives at <code>b</code>, but the motion jumps when crossing that margin.</p></div>
 
         </section>
         <section class="doc-entry" id="betweenPlanes">
           <h2><code>betweenPlanes</code></h2>
           <pre class="doc-signature"><code>function betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor</code></pre>
-          <div class="doc-prose"><p>The motion that takes the plane <code>a</code> onto the plane <code>b</code>, orientation included: <a href="#sandwichPlane"><code>sandwichPlane(M, a)</code></a> is <code>b</code>. For planes that intersect it is the rotation about their common line by the angle between the normals; for parallel planes with the same orientation, the translation along the normal. The result is normalized, with <code>s ≥ 0</code>.</p>
-<p>The planes need not be normalized (<code>a</code> keeps its own length). When the orientations are opposite (within 0.1°) there is no single answer: it makes a half turn about some line of <code>a</code> and then whatever is left to reach <code>b</code>.</p></div>
+          <div class="doc-prose"><p>The simplest motion that takes the plane <code>a</code> onto the plane <code>b</code>, orientation included: <a href="#sandwichPlane"><code>sandwichPlane(M, a)</code></a> is <code>b</code>. For planes that intersect it is the rotation about their common line by the angle between the normals; for parallel planes with the same orientation, the translation along the normal. The result is normalized, with <code>s ≥ 0</code>.</p>
+<p>The planes need not be normalized (<code>a</code> keeps its own length). For opposite orientations there is no single answer. Within 0.1° of that, it makes a half turn about some line of <code>a</code> and then whatever is left to reach <code>b</code>: it still arrives at <code>b</code>, but the motion jumps when crossing that margin.</p></div>
 
         </section>
         <section class="doc-entry" id="toRotationTranslation">

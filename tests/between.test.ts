@@ -560,7 +560,7 @@ describe('orientaciones opuestas', () => {
 
 describe('propiedades comunes a los tres', () => {
   it('planos y rectas sin normalizar dan el mismo motor que normalizados', () => {
-    const size = between(0.1, 10);
+    const size = between(-18, 18).map((e) => 10 ** e); // el producto no cabe en Float32
     const scaled = <T extends Float32Array>(x: T, k: number) => x.map((c) => c * k) as T;
     fc.assert(
       fc.property(planePair, linePair, size, size, ([a, b], [k, l], s, t) => {

@@ -338,15 +338,15 @@
         <section class="doc-entry" id="betweenLines">
           <h2><code>betweenLines</code></h2>
           <pre class="doc-signature"><code>function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor</code></pre>
-          <div class="doc-prose"><p>El movimiento que lleva la recta <code>a</code> a la recta <code>b</code>, con su sentido: <a href="#sandwichLine"><code>sandwichLine(M, a)</code></a> es <code>b</code>. Es el tornillo sobre su perpendicular común: gira el ángulo entre las direcciones y avanza la distancia entre las rectas. Con rectas paralelas del mismo sentido, es la traslación perpendicular a ellas. El resultado está normalizado, con <code>s ≥ 0</code>.</p>
-<p>Las rectas no tienen que estar normalizadas (<code>a</code> conserva su longitud). Cuando los sentidos son opuestos (a menos de 0,1°) no hay una respuesta única: da media vuelta alrededor de una perpendicular de <code>a</code> y después lo que falte para llegar a <code>b</code>.</p></div>
+          <div class="doc-prose"><p>El movimiento más simple que lleva la recta <code>a</code> a la recta <code>b</code>, con su sentido: <a href="#sandwichLine"><code>sandwichLine(M, a)</code></a> es <code>b</code>. Es el tornillo sobre su perpendicular común: gira el ángulo entre las direcciones y avanza la distancia entre las rectas. Con rectas paralelas del mismo sentido, es la traslación perpendicular a ellas. El resultado está normalizado, con <code>s ≥ 0</code>.</p>
+<p>Las rectas no tienen que estar normalizadas (<code>a</code> conserva su longitud), pero sí ser rectas de verdad (dirección · momento = 0). Con sentidos opuestos no hay una respuesta única. A menos de 0,1° de eso, da media vuelta alrededor de una perpendicular de <code>a</code> y después lo que falte para llegar a <code>b</code>: sigue llegando a <code>b</code>, pero el movimiento salta al cruzar ese margen.</p></div>
 
         </section>
         <section class="doc-entry" id="betweenPlanes">
           <h2><code>betweenPlanes</code></h2>
           <pre class="doc-signature"><code>function betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor</code></pre>
-          <div class="doc-prose"><p>El movimiento que lleva el plano <code>a</code> al plano <code>b</code>, con su orientación: <a href="#sandwichPlane"><code>sandwichPlane(M, a)</code></a> es <code>b</code>. Si los planos se cortan, es el giro alrededor de su recta común por el ángulo entre las normales; si son paralelos con la misma orientación, la traslación a lo largo de la normal. El resultado está normalizado, con <code>s ≥ 0</code>.</p>
-<p>Los planos no tienen que estar normalizados (<code>a</code> conserva su longitud). Cuando las orientaciones son opuestas (a menos de 0,1°) no hay una respuesta única: da media vuelta alrededor de una recta de <code>a</code> y después lo que falte para llegar a <code>b</code>.</p></div>
+          <div class="doc-prose"><p>El movimiento más simple que lleva el plano <code>a</code> al plano <code>b</code>, con su orientación: <a href="#sandwichPlane"><code>sandwichPlane(M, a)</code></a> es <code>b</code>. Si los planos se cortan, es el giro alrededor de su recta común por el ángulo entre las normales; si son paralelos con la misma orientación, la traslación a lo largo de la normal. El resultado está normalizado, con <code>s ≥ 0</code>.</p>
+<p>Los planos no tienen que estar normalizados (<code>a</code> conserva su longitud). Con orientaciones opuestas no hay una respuesta única. A menos de 0,1° de eso, da media vuelta alrededor de una recta de <code>a</code> y después lo que falte para llegar a <code>b</code>: sigue llegando a <code>b</code>, pero el movimiento salta al cruzar ese margen.</p></div>
 
         </section>
         <section class="doc-entry" id="toRotationTranslation">

@@ -65,7 +65,8 @@ interface VelocityBuilder {
  * skinning, morph targets and displacement; if the material already had a `positionNode`, the
  * motor is applied to its result. Shadows move too, with nothing else to patch. In the `velocity`
  * pass (TAA, motion blur) the motors count as still: it sees the camera and the object move, but
- * not a change in the motors. Needs three.js 0.185 or later. Returns the same material.
+ * not a change in the motors. As in three.js itself, that pass also ignores `displacementMap` and a
+ * previous `positionNode`, so with them its values are not exact. Needs three.js 0.185 or later. Returns the same material.
  */
 export function patchNodeMaterialForMotors<T extends Material>(material: T): T {
   const target = material as T & { positionNode?: Node<'vec3'> | null };

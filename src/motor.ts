@@ -721,12 +721,13 @@ export function sqrt(out: Motor, m: ReadonlyMotor): Motor {
 }
 
 // Motor que lleva un elemento a otro (docs/API.md §4.2): √(b/a) = normalize(1 + b a⁻¹). Con el
-// factor |a||b| en lugar del 1, a y b no tienen que estar normalizados.
+// factor |a||b| en lugar del 1, a y b no tienen que estar normalizados (aquí se divide todo entre
+// |a||b|, para que quepa en Float32 sea cual sea el tamaño de a y b).
 
 /** Por debajo de 1 + cos θ = 1,5e-6 (a menos de 0,1° de la orientación opuesta) se da media vuelta antes. */
 const OPPOSITE = 1.5e-6;
 
-const tmpHalfTurn = create();
+const tmpHalfTurn = /* @__PURE__ */ create();
 
 /**
  * `tmpHalfTurn` = media vuelta alrededor de una recta perpendicular a u que pasa por P/|u|²
@@ -788,14 +789,15 @@ export function betweenPoints(out: Motor, a: ReadonlyPoint, b: ReadonlyPoint): M
 }
 
 /**
- * The motion that takes the line `a` onto the line `b`, direction included: `sandwichLine(M, a)`
- * is `b`. It is the screw about their common perpendicular: it turns by the angle between the
- * directions and slides by the distance between the lines. For parallel lines with the same
+ * The simplest motion that takes the line `a` onto the line `b`, direction included:
+ * `sandwichLine(M, a)` is `b`. It is the screw about their common perpendicular: it turns by the
+ * angle between the directions and slides by the distance between the lines. For parallel lines with the same
  * direction, it is the translation perpendicular to them. The result is normalized, with `s ≥ 0`.
  *
- * The lines need not be normalized (`a` keeps its own length). When the directions are opposite
- * (within 0.1°) there is no single answer: it makes a half turn about some perpendicular of `a`
- * and then whatever is left to reach `b`.
+ * The lines need not be normalized (`a` keeps its own length), but they must be real lines
+ * (direction · moment = 0). For opposite directions there is no single answer. Within 0.1° of that,
+ * it makes a half turn about some perpendicular of `a` and then whatever is left to reach `b`: it
+ * still arrives at `b`, but the motion jumps when crossing that margin.
  */
 export function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Motor {
   const ax = a[0];
@@ -813,10 +815,10 @@ export function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Moto
   const n = Math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz));
   const c = ax * bx + ay * by + az * bz;
   const flip = n + c < OPPOSITE * n;
-  const s = flip ? -1 : 1; // con media vuelta, queda por recorrer de −a a b
+  const s = (flip ? -1 : 1) / n; // con media vuelta, queda por recorrer de −a a b
   set(
     out,
-    n + s * c,
+    1 + s * c,
     s * (by * az - bz * ay),
     s * (bz * ax - bx * az),
     s * (bx * ay - by * ax),
@@ -833,14 +835,15 @@ export function betweenLines(out: Motor, a: ReadonlyLine, b: ReadonlyLine): Moto
 }
 
 /**
- * The motion that takes the plane `a` onto the plane `b`, orientation included:
+ * The simplest motion that takes the plane `a` onto the plane `b`, orientation included:
  * `sandwichPlane(M, a)` is `b`. For planes that intersect it is the rotation about their common
  * line by the angle between the normals; for parallel planes with the same orientation, the
  * translation along the normal. The result is normalized, with `s ≥ 0`.
  *
- * The planes need not be normalized (`a` keeps its own length). When the orientations are
- * opposite (within 0.1°) there is no single answer: it makes a half turn about some line of `a`
- * and then whatever is left to reach `b`.
+ * The planes need not be normalized (`a` keeps its own length). For opposite orientations there is
+ * no single answer. Within 0.1° of that, it makes a half turn about some line of `a` and then
+ * whatever is left to reach `b`: it still arrives at `b`, but the motion jumps when crossing that
+ * margin.
  */
 export function betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): Motor {
   const ax = a[0];
@@ -854,10 +857,10 @@ export function betweenPlanes(out: Motor, a: ReadonlyPlane, b: ReadonlyPlane): M
   const n = Math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz));
   const c = ax * bx + ay * by + az * bz;
   const flip = n + c < OPPOSITE * n;
-  const s = flip ? -1 : 1; // con media vuelta, queda por recorrer de −a a b
+  const s = (flip ? -1 : 1) / n; // con media vuelta, queda por recorrer de −a a b
   set(
     out,
-    n + s * c,
+    1 + s * c,
     s * (by * az - bz * ay),
     s * (bz * ax - bx * az),
     s * (bx * ay - by * ax),

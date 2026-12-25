@@ -7,9 +7,9 @@
   motor, with shadows included, and `motorApplyPoint` and `motorApplyDirection` are the same
   arithmetic as TSL nodes. The GPU tests compare it with `instanceMatrix` pixel by pixel, in WebGPU
   and in the WebGL2 fallback.
-- `motor.betweenPoints`, `motor.betweenLines` and `motor.betweenPlanes`: the motor that takes one
-  element onto another, orientation included. The inputs need not be normalized, and opposite
-  orientations, where the answer is not unique, still give a valid motor.
+- `motor.betweenPoints`, `motor.betweenLines` and `motor.betweenPlanes`: the simplest
+  motor that takes one element onto another, orientation included. The inputs need not be
+  normalized, and opposite orientations, where there is no single answer, still give a valid motor.
 
 ## 0.1.3 (2026-12-11)
 

@@ -144,8 +144,11 @@ getTranslation(out: OutArray, m: ReadonlyMotor): OutArray
   `1 + M` es `√M` por un número dual, y `normalize` quita justo ese factor. Da lo mismo que
   `slerp(identidad, M, 0.5)`, con la misma rama principal.
 - `between*` da el motor `M` con `M a M̃ = b`, orientación incluida: la raíz cuadrada del cociente,
-  `√(b a⁻¹) = normalize(1 + b a⁻¹)` (Cheat Sheet; Roelfs y De Keninck, _Graded Symmetry Groups:
-  Plane and Simple_). Se calcula como `normalize(|a||b| + …)`, así que `a` y `b` no tienen que
+  `√(b a⁻¹) = normalize(1 + b a⁻¹)` (Roelfs y De Keninck, _Graded Symmetry Groups: Plane and
+  Simple_). El Cheat Sheet escribe `ℓ̂₂ℓ̂₁` para rectas, sin la inversa: como `ℓ̂² = −1`, ese motor
+  llega a `−ℓ₂`, y aquí se conserva el sentido. Hay infinitos motores que llevan `a` a `b` (se puede
+  añadir cualquier deslizamiento o giro que deje `b` en su sitio): este es el más simple. El avance
+  del tornillo lleva el signo del eje `dir a × dir b`. Se calcula como `normalize(|a||b| + …)`, así que `a` y `b` no tienen que
   estar normalizados. Son tres funciones y no una porque en ejecución un `Point` y un `Plane` son
   iguales: 4 floats.
 - `fromMat4` obtiene el cuaternión por el método de Shepperd, como three.js y glMatrix, y es
@@ -307,7 +310,8 @@ mesh.matrix.fromArray(motor.toMat4(new Float32Array(16), half));
 Orientaciones opuestas en `betweenLines` y `betweenPlanes`: la raíz no es única, porque sirve media
 vuelta alrededor de cualquier perpendicular. A menos de 0,1° de la opuesta se da media vuelta
 alrededor de una perpendicular de `a` (elegida siempre igual) y luego se corrige lo que quede hasta
-`b`; el resultado es exacto, pero ya no es el tornillo sobre la perpendicular común. Un poco antes
+`b`; llega a `b` con la precisión de Float32, pero ya no es el tornillo sobre la perpendicular común:
+al cruzar ese margen el movimiento **salta** (cualquier elección salta en 180°). Un poco antes
 de ese margen, el eje queda muy lejos y Float32 pierde precisión: con coordenadas de tamaño 10, el
 error medido llega a 2·10⁻⁴ a 179° y a 2·10⁻³ a 179,9°, frente a 10⁻⁵ en el caso general.
 
@@ -483,7 +487,8 @@ Notas (§7.6):
   ya tuviera el material. Mueve la posición, la normal y la tangente, y también las sombras.
 - Admite los materiales normales (`MeshStandardMaterial`), que `WebGPURenderer` convierte.
 - `velocity` (TAA, motion blur) usa el motor actual para el fotograma anterior: ve moverse la
-  cámara y el objeto, pero no un cambio en los motores.
+  cámara y el objeto, pero no un cambio en los motores. Como el propio three.js, tampoco cuenta
+  `displacementMap` ni un `positionNode` previo, así que con ellos la velocidad no es exacta.
 - **Verificación en GPU:** `tests/gpu/tsl.html` compara cada escena con `instanceMatrix`, o con
   objetos sueltos, píxel a píxel: normales, luz, flat shading, tangentes con `normalMap`,
   `displacementMap`, morph targets, skinning, `positionNode` previo, sombras, `update()` y
