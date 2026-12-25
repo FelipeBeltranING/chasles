@@ -96,7 +96,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@types/three": "0.187.0",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "ganja.js": "^1.0.204",
     "gl-matrix": "3.4.4",
     "three": "0.187.0",
