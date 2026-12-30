@@ -1,6 +1,6 @@
 // Tests del módulo translator: frente a ganja.js (producto y sándwich exactos, con el escalar 1
 // implícito) y frente al motor.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as line from '../src/line.js';
 import * as motor from '../src/motor.js';

@@ -1,6 +1,6 @@
 // Comprueba contra ganja.js las convenciones de docs/API.md (§2, §3 y apéndice A) antes de
 // escribir el núcleo: si alguna de estas pruebas falla, el documento está mal.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { type Blade, fromGanja, GANJA_INDEX, LAYOUT, PGA, TO_GANJA, toGanja } from './ganja.js';
 import { angle, coord, euclidean, expectClose, rotateByQuat, unitAxis, vec3 } from './helpers.js';

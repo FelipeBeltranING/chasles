@@ -1,6 +1,6 @@
 // Tests del módulo point: cada construcción se compara con su fórmula de PGA calculada con
 // ganja.js (3D PGA Cheat Sheet; Guided Tour §5.4) y con la geometría clásica equivalente.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as motor from '../src/motor.js';
 import * as point from '../src/point.js';

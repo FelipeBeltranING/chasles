@@ -1,7 +1,7 @@
 // Tests del adaptador chasles/three con three.js de verdad (sus clases funcionan en Node).
 // Que el render instanciado coincide con el de instanceMatrix se comprueba en una GPU con
 // tests/gpu/three.html.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   BoxGeometry,
   InstancedBufferGeometry,

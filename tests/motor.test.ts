@@ -1,6 +1,6 @@
 // Tests del módulo motor: cada función se compara con ganja.js (el "juez") usando motores y
 // puntos aleatorios generados por fast-check, incluidos motores sin normalizar.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as line from '../src/line.js';
 import * as motor from '../src/motor.js';
