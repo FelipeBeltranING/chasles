@@ -1,6 +1,6 @@
 // Tests del módulo rotor: frente a ganja.js (producto, reverso, exp y sándwich exactos, incluso
 // sin normalizar) y frente al motor (el rotor debe hacer lo mismo que un motor sin traslación).
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as line from '../src/line.js';
 import * as motor from '../src/motor.js';

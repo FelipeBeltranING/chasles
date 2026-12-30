@@ -1,5 +1,5 @@
 // Herramientas compartidas por los tests: comparación con tolerancia y generadores de fast-check.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect } from 'vitest';
 import type { Line, Motor, Plane, Point } from '../src/types.js';
 

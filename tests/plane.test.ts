@@ -1,6 +1,6 @@
 // Tests del módulo plane: cada construcción frente a su fórmula de PGA en ganja.js (3D PGA
 // Cheat Sheet) y frente a la geometría clásica.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as line from '../src/line.js';
 import * as motor from '../src/motor.js';

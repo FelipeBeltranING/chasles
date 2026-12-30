@@ -1,7 +1,7 @@
 // Tests de motor.betweenPoints, betweenPlanes y betweenLines: el motor M que lleva a hasta b,
 // M·a·M̃ = b. Se comprueban por tres caminos: el sándwich, la geometría (ángulo, avance y eje del
 // tornillo) y ganja.js en doble precisión con la forma cerrada √(b/a) = normalize(1 + b·a⁻¹).
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import Algebra, { type Multivector, type PgaAlgebra } from 'ganja.js';
 import { describe, expect, it } from 'vitest';
 import * as line from '../src/line.js';
