@@ -269,6 +269,7 @@ const HAND_PAGES = [
   ['', 'es/'],
   ['docs/', 'es/docs/'],
   ['demo/', 'es/demo/'],
+  ['chasles-theorem/', 'es/teorema-de-chasles/'],
 ];
 
 /**

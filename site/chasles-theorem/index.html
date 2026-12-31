@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-J7pR96lunRy5vnmFNWnGaJGZNWYLTDm1E7lOrnO1wgs=' 'sha256-OWHwb7BRh2IQxZFyR/QIi3OL5ib21TIiPYckR3nTbME='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chasles' theorem, explained in 3D · chasles</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="Chasles' theorem: every rigid motion in 3D is a turn about one axis plus a slide along it, a screw. An interactive 3D scene, a short proof, a worked example and the code."
+    />
+    <link rel="canonical" href="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/" />
+    <link rel="alternate" hreflang="x-default" href="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="chasles" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Chasles' theorem, explained in 3D · chasles" />
+    <meta property="og:description" content="Chasles' theorem: every rigid motion in 3D is a turn about one axis plus a slide along it, a screw. An interactive 3D scene, a short proof, a worked example and the code." />
+    <meta property="og:url" content="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <meta property="og:image" content="https://felipebeltraning.github.io/chasles/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Chasles' theorem",
+        "description": "Chasles' theorem: every rigid motion in 3D is a turn about one axis plus a slide along it, a screw. An interactive 3D scene, a short proof, a worked example and the code.",
+        "url": "https://felipebeltraning.github.io/chasles/chasles-theorem/",
+        "inLanguage": "en",
+        "image": "https://felipebeltraning.github.io/chasles/assets/tree-steps.jpg",
+        "about": {
+          "@type": "Thing",
+          "name": "Chasles' theorem",
+          "sameAs": "https://en.wikipedia.org/wiki/Chasles%27_theorem_(kinematics)"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Felipe Beltrán",
+          "url": "https://github.com/FelipeBeltranING"
+        }
+      }
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "chasles": "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/index.js",
+          "chasles/three": "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/three/index.js",
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        },
+        "integrity": {
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/glsl/index.js": "sha384-KSpOFDQe52sW5h+VWKW/pmYmvIOc87PIfDTIVJJy1HJtdwrxjkMrAmMy30TEbZZB",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/index.js": "sha384-m8RquvxTCdPQpC+ct3eCXGAJG8PhQN5IUM38B1whXLHQsGU2u4IUte3l8QIsfQOr",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/line.js": "sha384-jL01rH63LyPYaJc6z3NPX4/ka3JIMReLsOduI5VTtEqGRSp7lG//8MGUjBa304Bc",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/motor.js": "sha384-h3mlzp2ZaKd103fH4JisXIFe+XT39OzRbzxAStG7OcQaZeyY7B80fxZruxjNMqxb",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/plane.js": "sha384-5lDfRx7NSIZcPm+Dqntcwu31OLL/WYG49iL4fkks3jWooe8Fmljjghr33Gsa2wpg",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/point.js": "sha384-XMem3NWDrYCgkM6msZRd/0hkYYZ0vLQrUe17NBGLLFiktKXhrJkdUUIZTst0Oycn",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/rotor.js": "sha384-cd15CXv/mM1MIYuQvjTzlB8v7I90yg7C9juOnfKk00LIBaf7QQpexKYeIE5O23u2",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/three/index.js": "sha384-4SozqoRjw9O8II/71GGKX4/5rDA8HiDZKJhqm9nIf4O32jrJM/uJWWFXTGVB8kAw",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/translator.js": "sha384-AzFGQR9hC1hPVo1I3Mg5qcl6NtfWBWrjZzHbB8r/MvDr0cEtXebuIClZz0W1eJX0",
+          "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
+          "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
+          "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js": "sha384-ZVBN/wmVxgX0mUGjFJXakzzdZrAF4g4aHfKyusbjoF0WsVXSoGpeM/qRaVnXtaFo"
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../docs/docs.css" />
+    <link rel="stylesheet" href="../demo/style.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true">
+        <div class="thread-bars">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../" aria-label="chasles home">chasles</a>
+        <nav class="doc-nav" aria-label="Site">
+          <a href="../docs/">Guide</a>
+          <a href="../docs/api/">API</a>
+          <a href="../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../es/teorema-de-chasles/" hreflang="es" lang="es">Español</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="demo-main">
+      <div class="demo-intro">
+        <h1>Chasles' theorem</h1>
+        <p>Every rigid motion in 3D is a screw: a turn about some line, and a slide along that same line.</p>
+      </div>
+
+      <section class="demo-scene" aria-labelledby="screw-title">
+        <div class="demo-scene-text">
+          <h2 id="screw-title">See it move</h2>
+          <p>Take an object from one place to any other, facing any way you like. However it got there, one turn about the right axis and one slide along it leave it in the same place.</p>
+          <ul class="legend">
+            <li>
+              <span class="key" aria-hidden="true"></span>
+              <span><strong>The screw</strong>: the tip turns about the axis and advances along it, both at once.</span>
+            </li>
+            <li>
+              <span class="key key-naive" aria-hidden="true"></span>
+              <span><strong>Another way to get there</strong>: turning the part and moving its centre separately. The start and the end are the same.</span>
+            </li>
+            <li>
+              <span class="key key-axis" aria-hidden="true"></span>
+              <span><strong>The screw axis</strong>: the one line that the motion slides along itself.</span>
+            </li>
+          </ul>
+          <p>Drag the scene to look around, move the slider, or ask for a new motion.</p>
+          <p class="readout" id="screw-readout" aria-live="polite"></p>
+        </div>
+        <figure class="demo-stage" data-ui>
+          <canvas
+            id="screw-canvas"
+            aria-label="A part moving between two poses along its screw, beside another path with the same start and end"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <label class="scrub">t <input id="t" type="range" min="0" max="1" step="0.001" value="0" /></label>
+            <span class="stage-buttons">
+              <button id="play" type="button" class="stage-button">Pause</button>
+              <button id="random" type="button" class="stage-button">New motion</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">The scene needs JavaScript.</p></noscript>
+        </figure>
+      </section>
+
+      <div class="theorem-text">
+        <section class="doc-section doc-prose" id="statement" aria-labelledby="statement-title">
+          <h2 id="statement-title">What the theorem says</h2>
+<p>A <em>rigid motion</em> moves an object without stretching it or turning it into its mirror image. It can always be written as a rotation <code>R</code> followed by a translation <code>t</code>:</p>
+<p class="formula">x′ = R x + t</p>
+<p>That already looks simple, but the axis of <code>R</code> passes through the origin, which has nothing to do with the object. Chasles' theorem says there is a better axis. Move it to the right place and what is left of the translation runs along it:</p>
+<p class="formula">x′ = c + R (x − c) + d n</p>
+<p>Here <code>n</code> is the direction of the axis, <code>c</code> a point on it, and <code>d</code> the distance it slides. The special cases are easy to read:</p>
+<ul><li><code>d = 0</code>: a pure rotation about an axis that can be anywhere.</li><li>No turn at all: a pure translation. Any line in that direction serves as the axis.</li><li>Whenever there is a turn, the axis is one line and no other.</li></ul>
+<div class="doc-note"><p>The theorem compares the start and the end. It does not say that the object really travelled along the screw, only that the screw takes it to the same place.</p></div>
+        </section>
+        <section class="doc-section doc-prose" id="proof" aria-labelledby="proof-title">
+          <h2 id="proof-title">Why it is true</h2>
+<p>The proof is short. Euler showed that a rotation <code>R</code> always has an axis; call its direction <code>n</code> and its angle <code>θ</code>, and suppose <code>θ</code> is not zero.</p>
+<ol><li><strong>Split the translation</strong> into the part along the axis, <code>d n</code> with <code>d = n · t</code>, and the part across it, <code>t⊥ = t − d n</code>.</li><li><strong>Look at the plane across the axis.</strong> There, <code>R</code> is a flat rotation by <code>θ</code> and <code>t⊥</code> is a flat translation. A flat rotation followed by a flat translation is again a rotation by <code>θ</code>, about a different centre <code>c</code>.</li><li><strong>Find that centre.</strong> It is the point that ends where it started, <code>R c + t⊥ = c</code>. Since <code>θ</code> is not zero there is exactly one in the plane:</li></ol>
+<p class="formula">c = ½ ( t⊥ + cot(θ/2) n × t⊥ )</p>
+<p>So <code>t⊥</code> has disappeared into the choice of axis, and only the slide <code>d n</code> is left. If <code>θ</code> is zero there is no turn, and the motion is just the translation.</p>
+        </section>
+        <section class="doc-section doc-prose" id="example" aria-labelledby="example-title">
+          <h2 id="example-title">An example you can check by hand</h2>
+<p>Turn 90° about the vertical axis <code>z</code>, then move by <code>(2, 0, 1)</code>.</p>
+<ul><li>The slide is the part of <code>(2, 0, 1)</code> along <code>z</code>: <code>d = 1</code>.</li><li>The rest is <code>t⊥ = (2, 0, 0)</code>, and <code>n × t⊥ = (0, 2, 0)</code>. Since <code>cot 45° = 1</code>, the centre is <code>c = (2, 2, 0) / 2 = (1, 1, 0)</code>.</li></ul>
+<p>So the whole motion is a 90° turn about the vertical line through <code>(1, 1, 0)</code>, climbing 1. To check it, follow that point: the turn takes <code>(1, 1, 0)</code> to <code>(−1, 1, 0)</code>, and the move takes it to <code>(1, 1, 1)</code>. It went straight up by 1, as a point on the axis should.</p>
+<p>The same in code, with <a href="../">chasles</a>, the library this site is about:</p>
+<pre class="doc-code"><code>import { line, motor } from 'chasles';
+
+<span class="c">// turn 90° about z, then move</span>
+const turn = motor.fromAxisAngle(motor.create(), [0, 0, 1], Math.PI / 2);
+const move = motor.fromTranslation(motor.create(), [2, 0, 1]);
+const M = motor.mul(motor.create(), move, turn);
+
+const axis = line.create();
+const screw = [0, 0];
+motor.getScrew(axis, screw, M);
+<span class="c">// axis: the line through (1, 1, 0) in direction (0, 0, 1)</span>
+<span class="c">// screw: [1.5708, 1]: a quarter turn, and a slide of 1</span></code></pre>
+<p>The product <code>M</code> is a <em>motor</em>: 8 numbers that hold any rigid motion. Its logarithm is the screw, which is why <code>motor.getScrew</code> can read it directly. The <a href="../docs/#screws">guide</a> explains how.</p>
+        </section>
+        <section class="doc-section doc-prose" id="repeated" aria-labelledby="repeated-title">
+          <h2 id="repeated-title">One screw, repeated</h2>
+<p>Repeat the same screw and you get a helix. Repeat it with a turn of 137.5° and a branch at each step, making them shorter as they go up, and you get a tree:</p>
+<img class="theorem-picture" src="../assets/tree-steps.jpg" width="1600" height="760" loading="lazy" alt="The same tree with 1, 5, 40 and 320 branches. Each new branch turns 137.5° around the trunk and sits slightly higher than the last one." />
+<p>All 320 branches come from one motion. <a href="https://dev.to/felipebeltraning/this-christmas-tree-is-one-screw-motion-repeated-320-times-382f">The code is in this article</a>.</p>
+        </section>
+        <section class="doc-section doc-prose" id="uses" aria-labelledby="uses-title">
+          <h2 id="uses-title">Where it is used</h2>
+<ul><li><strong>Robotics.</strong> The joints of most arms turn about a line or slide along one, and both are screws. A whole arm is a product of them, as in the <a href="../demo/#arm-title">robot arm of the demo</a>.</li><li><strong>Animation.</strong> Following the screw between two poses gives a steady motion that does not depend on which point of the object you call its centre.</li><li><strong>Mechanics.</strong> At each instant, a moving body is turning about a line and sliding along it: the instantaneous screw axis.</li></ul>
+        </section>
+        <section class="doc-section doc-prose" id="history" aria-labelledby="history-title">
+          <h2 id="history-title">Who found it</h2>
+<p>The theorem carries the name of Michel Chasles, who published it in 1830. Giulio Mozzi had already described the screw axis in 1763, and in Italy it is still called <em lang="it">asse di Mozzi</em>. Some authors say the Mozzi–Chasles theorem.</p>
+<p>Chasles gave his name to other results too: one about the gravity of shells and another about curves that cross. This page is about the one on motion.</p>
+        </section>
+        <section class="doc-section doc-prose" id="references" aria-labelledby="references-title">
+          <h2 id="references-title">References</h2>
+<ul><li>G. Mozzi, <cite lang="it">Discorso matematico sopra il rotamento momentaneo dei corpi</cite>, Naples, 1763.</li><li>M. Chasles, <cite lang="fr">Note sur les propriétés générales du système de deux corps semblables entr'eux</cite>, Bulletin des Sciences Mathématiques 14, 321–326, 1830.</li><li>M. Ceccarelli, <a href="https://doi.org/10.1016/S0094-114X(99)00046-4">Screw axis defined by Giulio Mozzi in 1763 and early studies on helicoidal motion</a>, Mechanism and Machine Theory 35 (6), 761–770, 2000.</li></ul>
+        </section>
+        <p class="doc-next">
+          <a class="button" href="../demo/">More scenes in the demo</a>
+          <a class="button" href="../docs/#motor">How motors work</a>
+        </p>
+      </div>
+    </main>
+
+    <footer class="doc-footer"><p>MIT License · Felipe Beltrán</p></footer>
+    <script type="module" src="../demo/screw.js"></script>
+  </body>
+</html>
