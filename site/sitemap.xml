@@ -31,6 +31,16 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/demo/" />
   </url>
   <url>
+    <loc>https://felipebeltraning.github.io/chasles/chasles-theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/" />
+  </url>
+  <url>
+    <loc>https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/" />
+  </url>
+  <url>
     <loc>https://felipebeltraning.github.io/chasles/docs/api/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/docs/api/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/docs/api/" />

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-MQeO9ALH3nq0ug4e2k237jVXBW5o8nBJPX24c7HDo4w=' 'sha256-OWHwb7BRh2IQxZFyR/QIi3OL5ib21TIiPYckR3nTbME='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>El teorema de Chasles, explicado en 3D · chasles</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="El teorema de Chasles: todo movimiento rígido en 3D es un giro alrededor de un eje más un avance a lo largo de él, un tornillo. Con escena 3D, demostración corta, ejemplo y código."
+    />
+    <link rel="canonical" href="https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/" />
+    <link rel="alternate" hreflang="en" href="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <link rel="alternate" hreflang="es" href="https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/" />
+    <link rel="alternate" hreflang="x-default" href="https://felipebeltraning.github.io/chasles/chasles-theorem/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="chasles" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="El teorema de Chasles, explicado en 3D · chasles" />
+    <meta property="og:description" content="El teorema de Chasles: todo movimiento rígido en 3D es un giro alrededor de un eje más un avance a lo largo de él, un tornillo. Con escena 3D, demostración corta, ejemplo y código." />
+    <meta property="og:url" content="https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/" />
+    <meta property="og:image" content="https://felipebeltraning.github.io/chasles/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "El teorema de Chasles",
+        "description": "El teorema de Chasles: todo movimiento rígido en 3D es un giro alrededor de un eje más un avance a lo largo de él, un tornillo. Con escena 3D, demostración corta, ejemplo y código.",
+        "url": "https://felipebeltraning.github.io/chasles/es/teorema-de-chasles/",
+        "inLanguage": "es",
+        "image": "https://felipebeltraning.github.io/chasles/assets/tree-steps.jpg",
+        "about": {
+          "@type": "Thing",
+          "name": "El teorema de Chasles",
+          "sameAs": "https://en.wikipedia.org/wiki/Chasles%27_theorem_(kinematics)"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Felipe Beltrán",
+          "url": "https://github.com/FelipeBeltranING"
+        }
+      }
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "chasles": "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/index.js",
+          "chasles/three": "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/three/index.js",
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        },
+        "integrity": {
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/glsl/index.js": "sha384-KSpOFDQe52sW5h+VWKW/pmYmvIOc87PIfDTIVJJy1HJtdwrxjkMrAmMy30TEbZZB",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/index.js": "sha384-m8RquvxTCdPQpC+ct3eCXGAJG8PhQN5IUM38B1whXLHQsGU2u4IUte3l8QIsfQOr",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/line.js": "sha384-jL01rH63LyPYaJc6z3NPX4/ka3JIMReLsOduI5VTtEqGRSp7lG//8MGUjBa304Bc",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/motor.js": "sha384-h3mlzp2ZaKd103fH4JisXIFe+XT39OzRbzxAStG7OcQaZeyY7B80fxZruxjNMqxb",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/plane.js": "sha384-5lDfRx7NSIZcPm+Dqntcwu31OLL/WYG49iL4fkks3jWooe8Fmljjghr33Gsa2wpg",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/point.js": "sha384-XMem3NWDrYCgkM6msZRd/0hkYYZ0vLQrUe17NBGLLFiktKXhrJkdUUIZTst0Oycn",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/rotor.js": "sha384-cd15CXv/mM1MIYuQvjTzlB8v7I90yg7C9juOnfKk00LIBaf7QQpexKYeIE5O23u2",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/three/index.js": "sha384-4SozqoRjw9O8II/71GGKX4/5rDA8HiDZKJhqm9nIf4O32jrJM/uJWWFXTGVB8kAw",
+          "https://cdn.jsdelivr.net/npm/chasles@0.2.0/dist/translator.js": "sha384-AzFGQR9hC1hPVo1I3Mg5qcl6NtfWBWrjZzHbB8r/MvDr0cEtXebuIClZz0W1eJX0",
+          "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
+          "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
+          "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js": "sha384-ZVBN/wmVxgX0mUGjFJXakzzdZrAF4g4aHfKyusbjoF0WsVXSoGpeM/qRaVnXtaFo"
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../docs/docs.css" />
+    <link rel="stylesheet" href="../../demo/style.css" />
+  </head>
+  <body class="doc">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="doc-header">
+      <div class="thread doc-thread" aria-hidden="true">
+        <div class="thread-bars">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="doc-bar">
+        <a class="doc-wordmark" href="../" aria-label="Inicio de chasles">chasles</a>
+        <nav class="doc-nav" aria-label="Sitio">
+          <a href="../docs/">Guía</a>
+          <a href="../docs/api/">API</a>
+          <a href="../demo/">Demo</a>
+          <a href="https://github.com/FelipeBeltranING/chasles">GitHub</a>
+          <a href="../../chasles-theorem/" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="demo-main">
+      <div class="demo-intro">
+        <h1>El teorema de Chasles</h1>
+        <p>Todo movimiento rígido en 3D es un tornillo: un giro alrededor de una recta y un avance a lo largo de esa misma recta.</p>
+      </div>
+
+      <section class="demo-scene" aria-labelledby="screw-title">
+        <div class="demo-scene-text">
+          <h2 id="screw-title">Míralo moverse</h2>
+          <p>Lleva un objeto de un sitio a cualquier otro, mirando hacia donde quieras. Da igual cómo haya llegado: un giro alrededor del eje adecuado y un avance a lo largo de él lo dejan en el mismo lugar.</p>
+          <ul class="legend">
+            <li>
+              <span class="key" aria-hidden="true"></span>
+              <span><strong>El tornillo</strong>: la punta gira alrededor del eje y avanza a lo largo de él, todo a la vez.</span>
+            </li>
+            <li>
+              <span class="key key-naive" aria-hidden="true"></span>
+              <span><strong>Otra forma de llegar</strong>: girar la pieza y mover su centro por separado. El principio y el final son los mismos.</span>
+            </li>
+            <li>
+              <span class="key key-axis" aria-hidden="true"></span>
+              <span><strong>El eje del tornillo</strong>: la recta que el movimiento desliza sobre sí misma.</span>
+            </li>
+          </ul>
+          <p>Arrastra la escena para mirar alrededor, mueve el control o pide otro movimiento.</p>
+          <p class="readout" id="screw-readout" aria-live="polite"></p>
+        </div>
+        <figure class="demo-stage" data-ui>
+          <canvas
+            id="screw-canvas"
+            aria-label="Una pieza que va de una posición a otra por su tornillo, junto a otro camino con el mismo principio y el mismo final"
+          ></canvas>
+          <figcaption class="stage-bar">
+            <label class="scrub">t <input id="t" type="range" min="0" max="1" step="0.001" value="0" /></label>
+            <span class="stage-buttons">
+              <button id="play" type="button" class="stage-button">Pausa</button>
+              <button id="random" type="button" class="stage-button">Otro movimiento</button>
+            </span>
+          </figcaption>
+          <noscript><p class="demo-stage-note">La escena necesita JavaScript.</p></noscript>
+        </figure>
+      </section>
+
+      <div class="theorem-text">
+        <section class="doc-section doc-prose" id="statement" aria-labelledby="statement-title">
+          <h2 id="statement-title">Qué dice el teorema</h2>
+<p>Un <em>movimiento rígido</em> mueve un objeto sin estirarlo ni convertirlo en su imagen en el espejo. Siempre se puede escribir como una rotación <code>R</code> seguida de una traslación <code>t</code>:</p>
+<p class="formula">x′ = R x + t</p>
+<p>Ya parece sencillo, pero el eje de <code>R</code> pasa por el origen, que no tiene nada que ver con el objeto. El teorema de Chasles dice que hay un eje mejor. Si se lleva al sitio adecuado, lo que queda de la traslación va a lo largo de él:</p>
+<p class="formula">x′ = c + R (x − c) + d n</p>
+<p>Aquí <code>n</code> es la dirección del eje, <code>c</code> un punto suyo y <code>d</code> la distancia que avanza. Los casos especiales se leen enseguida:</p>
+<ul><li><code>d = 0</code>: una rotación pura, alrededor de un eje que puede estar en cualquier parte.</li><li>Sin giro: una traslación pura. Cualquier recta en esa dirección sirve de eje.</li><li>Siempre que hay giro, el eje es una sola recta.</li></ul>
+<div class="doc-note"><p>El teorema compara el principio y el final. No dice que el objeto haya viajado de verdad por el tornillo, solo que el tornillo lo lleva al mismo sitio.</p></div>
+        </section>
+        <section class="doc-section doc-prose" id="proof" aria-labelledby="proof-title">
+          <h2 id="proof-title">Por qué es verdad</h2>
+<p>La demostración es corta. Euler probó que una rotación <code>R</code> siempre tiene un eje; llamemos <code>n</code> a su dirección y <code>θ</code> a su ángulo, y supongamos que <code>θ</code> no es cero.</p>
+<ol><li><strong>Se separa la traslación</strong> en la parte que va por el eje, <code>d n</code> con <code>d = n · t</code>, y la parte perpendicular, <code>t⊥ = t − d n</code>.</li><li><strong>Se mira el plano perpendicular al eje.</strong> Ahí, <code>R</code> es un giro plano de ángulo <code>θ</code> y <code>t⊥</code> es una traslación plana. Un giro plano seguido de una traslación plana vuelve a ser un giro de ángulo <code>θ</code>, alrededor de otro centro <code>c</code>.</li><li><strong>Se busca ese centro.</strong> Es el punto que acaba donde empezó, <code>R c + t⊥ = c</code>. Como <code>θ</code> no es cero, en el plano hay exactamente uno:</li></ol>
+<p class="formula">c = ½ ( t⊥ + cot(θ/2) n × t⊥ )</p>
+<p>Así, <code>t⊥</code> desaparece al elegir bien el eje y solo queda el avance <code>d n</code>. Si <code>θ</code> es cero no hay giro, y el movimiento es solo la traslación.</p>
+        </section>
+        <section class="doc-section doc-prose" id="example" aria-labelledby="example-title">
+          <h2 id="example-title">Un ejemplo para comprobar a mano</h2>
+<p>Gira 90° alrededor del eje vertical <code>z</code> y después muévete <code>(2, 0, 1)</code>.</p>
+<ul><li>El avance es la parte de <code>(2, 0, 1)</code> que va por <code>z</code>: <code>d = 1</code>.</li><li>El resto es <code>t⊥ = (2, 0, 0)</code>, y <code>n × t⊥ = (0, 2, 0)</code>. Como <code>cot 45° = 1</code>, el centro es <code>c = (2, 2, 0) / 2 = (1, 1, 0)</code>.</li></ul>
+<p>Es decir, todo el movimiento es un giro de 90° alrededor de la recta vertical que pasa por <code>(1, 1, 0)</code>, subiendo 1. Para comprobarlo, sigue a ese punto: el giro lleva <code>(1, 1, 0)</code> a <code>(−1, 1, 0)</code>, y el desplazamiento lo lleva a <code>(1, 1, 1)</code>. Ha subido 1 en línea recta, como debe hacer un punto del eje.</p>
+<p>Lo mismo en código, con <a href="../">chasles</a>, la librería de este sitio:</p>
+<pre class="doc-code"><code>import { line, motor } from 'chasles';
+
+<span class="c">// girar 90° alrededor de z y luego mover</span>
+const turn = motor.fromAxisAngle(motor.create(), [0, 0, 1], Math.PI / 2);
+const move = motor.fromTranslation(motor.create(), [2, 0, 1]);
+const M = motor.mul(motor.create(), move, turn);
+
+const axis = line.create();
+const screw = [0, 0];
+motor.getScrew(axis, screw, M);
+<span class="c">// axis: la recta que pasa por (1, 1, 0) con dirección (0, 0, 1)</span>
+<span class="c">// screw: [1.5708, 1]: un cuarto de vuelta y un avance de 1</span></code></pre>
+<p>El producto <code>M</code> es un <em>motor</em>: 8 números que guardan cualquier movimiento rígido. Su logaritmo es el tornillo, y por eso <code>motor.getScrew</code> puede leerlo directamente. La <a href="../docs/#tornillos">guía</a> explica cómo.</p>
+        </section>
+        <section class="doc-section doc-prose" id="repeated" aria-labelledby="repeated-title">
+          <h2 id="repeated-title">Un tornillo, repetido</h2>
+<p>Al repetir el mismo tornillo sale una hélice. Al repetirlo con un giro de 137,5° y una rama en cada paso, más corta cuanto más arriba, sale un árbol:</p>
+<img class="theorem-picture" src="../../assets/tree-steps.jpg" width="1600" height="760" loading="lazy" alt="El mismo árbol con 1, 5, 40 y 320 ramas. Cada rama nueva gira 137,5° alrededor del tronco y queda un poco más alta que la anterior." />
+<p>Las 320 ramas salen de un solo movimiento. <a href="https://dev.to/felipebeltraning/this-christmas-tree-is-one-screw-motion-repeated-320-times-382f" hreflang="en">El código está en este artículo</a> (en inglés).</p>
+        </section>
+        <section class="doc-section doc-prose" id="uses" aria-labelledby="uses-title">
+          <h2 id="uses-title">Para qué sirve</h2>
+<ul><li><strong>Robótica.</strong> Las articulaciones de la mayoría de los brazos giran alrededor de una recta o se deslizan por ella, y las dos cosas son tornillos. Un brazo entero es un producto de ellos, como en el <a href="../demo/#arm-title">brazo robótico de la demo</a>.</li><li><strong>Animación.</strong> Seguir el tornillo entre dos posiciones da un movimiento constante, que no depende de qué punto del objeto se tome como centro.</li><li><strong>Mecánica.</strong> En cada instante, un cuerpo que se mueve está girando alrededor de una recta y avanzando por ella: el eje instantáneo del tornillo.</li></ul>
+        </section>
+        <section class="doc-section doc-prose" id="history" aria-labelledby="history-title">
+          <h2 id="history-title">Quién lo descubrió</h2>
+<p>El teorema lleva el nombre de Michel Chasles, que lo publicó en 1830. Giulio Mozzi ya había descrito el eje del tornillo en 1763, y en Italia todavía se llama <em lang="it">asse di Mozzi</em>. Algunos autores hablan del teorema de Mozzi–Chasles.</p>
+<p>Chasles también dio nombre a otros resultados: uno sobre la gravedad de las cáscaras y otro sobre curvas que se cortan. Esta página trata del que habla de movimiento.</p>
+        </section>
+        <section class="doc-section doc-prose" id="references" aria-labelledby="references-title">
+          <h2 id="references-title">Referencias</h2>
+<ul><li>G. Mozzi, <cite lang="it">Discorso matematico sopra il rotamento momentaneo dei corpi</cite>, Nápoles, 1763.</li><li>M. Chasles, <cite lang="fr">Note sur les propriétés générales du système de deux corps semblables entr'eux</cite>, Bulletin des Sciences Mathématiques 14, 321–326, 1830.</li><li>M. Ceccarelli, <a href="https://doi.org/10.1016/S0094-114X(99)00046-4" hreflang="en">Screw axis defined by Giulio Mozzi in 1763 and early studies on helicoidal motion</a>, Mechanism and Machine Theory 35 (6), 761–770, 2000.</li></ul>
+        </section>
+        <p class="doc-next">
+          <a class="button" href="../demo/">Más escenas en la demo</a>
+          <a class="button" href="../docs/#motor">Cómo funcionan los motores</a>
+        </p>
+      </div>
+    </main>
+
+    <footer class="doc-footer"><p>Licencia MIT · Felipe Beltrán</p></footer>
+    <script type="module" src="../../demo/screw.js"></script>
+  </body>
+</html>

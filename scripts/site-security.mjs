@@ -28,6 +28,8 @@ const PAGES = [
   'site/es/docs/index.html',
   'site/demo/index.html',
   'site/es/demo/index.html',
+  'site/chasles-theorem/index.html',
+  'site/es/teorema-de-chasles/index.html',
 ];
 const CDN = 'https://cdn.jsdelivr.net/';
 
